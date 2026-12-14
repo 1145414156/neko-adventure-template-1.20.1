@@ -10,7 +10,7 @@ import net.minecraft.util.Identifier;
 
 public class SandWormEntityRenderer extends MobEntityRenderer<SandWormEntity, SandWormEntityModel> {
     private static final Identifier TEXTURE = new Identifier(
-            NekoAdventure.MOD_ID, "textures/entity/boss/sand_worm.png");
+            NekoAdventure.MOD_ID, "textures/entity/boss/sand_worm/sand_worm.png");
 
     public SandWormEntityRenderer(EntityRendererFactory.Context context) {
         super(context, new SandWormEntityModel(context.getPart(ModEntityModelLayers.SAND_WORM)), 0.5F);

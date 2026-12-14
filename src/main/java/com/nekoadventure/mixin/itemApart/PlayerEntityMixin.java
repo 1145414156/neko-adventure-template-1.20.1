@@ -1,9 +1,7 @@
 package com.nekoadventure.mixin.itemApart;
 
-import com.nekoadventure.item.nekoItem.attackTypeItem.AbstractNekoSpecificItem;
 import com.nekoadventure.item.other.NekoPackageItem;
 import com.nekoadventure.other.mazeApart.PlayerBlackScreenState;
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.EntityAttributeInstance;
@@ -23,7 +21,6 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-import java.util.ArrayList;
 import java.util.UUID;
 
 @Mixin(PlayerEntity.class)
@@ -98,25 +95,6 @@ public abstract class PlayerEntityMixin extends LivingEntity {
             }
         }
         return hasNekoPackAgeItem;
-    }
-
-    //这里是所有攻击特效注入原版的方法
-	@Inject(at = @At(value = "HEAD"), method = "attack")
-	private void disableAttack(Entity target, CallbackInfo info) {
-        if (target instanceof LivingEntity&&target.isAttackable()) {
-            PlayerEntity player = (PlayerEntity) (Object) this;
-            if (NekoPackageItem.getIsFinished(player.getOffHandStack())!=2 &&
-                    !NekoPackageItem.getNekoItems(player.getOffHandStack(), false, 1).isEmpty()) {
-                if (player.getAttackCooldownProgress(0.0f) == 1) {
-                    ArrayList specificItems = NekoPackageItem.getNekoItems(player.getOffHandStack(),
-                            false, 1);
-                    for (int i = specificItems.size(); i >= 1; i--) {
-                        AbstractNekoSpecificItem nekoAttackTypeItem = (AbstractNekoSpecificItem) specificItems.get(i - 1);
-                        nekoAttackTypeItem.applySpecificItem(player, (LivingEntity) target);
-                    }
-                }
-            }
-        }
     }
 
     //这里是所有受伤类道具注入原版的方法

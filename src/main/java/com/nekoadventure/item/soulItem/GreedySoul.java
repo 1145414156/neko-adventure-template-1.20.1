@@ -17,7 +17,7 @@ public class GreedySoul extends AbstractSoulItem{
     }
 
     @Override
-    public void onUseEffect(World world, PlayerEntity player, ItemStack stack) {
+    public boolean onUseEffect(World world, PlayerEntity player, ItemStack stack) {
         List<ItemStack> stacksToRemove = new ArrayList<>();
         int totalItems = 0;
         collectAbstractNekoStacks(player, stacksToRemove);
@@ -25,19 +25,20 @@ public class GreedySoul extends AbstractSoulItem{
             totalItems += itemStack.getCount();
         }
 
-        if (totalItems > 0) {
-            for (int i = 0; i < totalItems; i++) {
-                int c = world.random.nextInt(8);
-                for (int z = 0; z < c; z++) {
-                    player.giveItemStack(ModItems.BINDING_SOUL_SUBSTANCE.getDefaultStack());
-                }
-            }
-            for (ItemStack itemStack : stacksToRemove) {
-                itemStack.setCount(0);
-            }
-        } else {
-            player.giveItemStack(stack);
+        // 背包内没有可转化的道具时不生效，不消耗魂石
+        if (totalItems <= 0) {
+            return false;
         }
+        for (int i = 0; i < totalItems; i++) {
+            int c = world.random.nextInt(8);
+            for (int z = 0; z < c; z++) {
+                player.giveItemStack(ModItems.BINDING_SOUL_SUBSTANCE.getDefaultStack());
+            }
+        }
+        for (ItemStack itemStack : stacksToRemove) {
+            itemStack.setCount(0);
+        }
+        return true;
     }
 
     private void collectAbstractNekoStacks(PlayerEntity player, List<ItemStack> output) {

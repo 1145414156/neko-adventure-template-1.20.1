@@ -16,7 +16,7 @@ import net.minecraft.util.math.RotationAxis;
 
 public class SandWormEntityBodyEntityRenderer extends EntityRenderer<SandWormBodyEntity> {
     private static final Identifier TEXTURE = new Identifier(
-            NekoAdventure.MOD_ID, "textures/entity/boss/sand_worm_body.png");
+            NekoAdventure.MOD_ID, "textures/entity/boss/sand_worm/sand_worm_body.png");
 
     private final SandWormBodyEntityModel model;
 

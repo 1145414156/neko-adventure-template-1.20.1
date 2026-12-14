@@ -37,7 +37,9 @@ public class AttackTypes {
         ZENITH,
         MISSILE,
         SINGULARITY,
-        SINGULARITY_HOLD
+        SINGULARITY_HOLD,
+        GRAVITY,
+        PARABOLA
     }
 
     private final AttackType type;
@@ -50,9 +52,6 @@ public class AttackTypes {
     public AttackType getType() {
         return type;
     }
-
-    // 注意：本方法在 MissileEntity.tick 中于 super.tick 之后调用，此时 age 已自增，
-    // 需要 age - 1 才能与旧的存活时长语义保持一致
     public void executeMovement(MissileEntity entity,double range,double speed) {
         switch (type) {
             case BULLET -> bulletMovement(entity, speed);
@@ -66,6 +65,8 @@ public class AttackTypes {
             case ZENITH -> zenithMovement(entity, range);
             case MISSILE -> missileMovement(entity,range);
             case SINGULARITY, SINGULARITY_HOLD -> singularMovement(entity, range);
+            case GRAVITY -> gravityMovement(entity);
+            case PARABOLA -> parabolaMovement(entity,speed);
         }
     }
     // ==============================================================
@@ -354,6 +355,16 @@ public class AttackTypes {
             target.velocityModified = true;
         }
     }
+
+    private void gravityMovement(MissileEntity entity) {
+        entity.addVelocity(0,-0.1,0);
+    }
+
+    private void parabolaMovement(MissileEntity entity,double speed) {
+        bulletMovement(entity,speed);
+        gravityMovement(entity);
+    }
+
 
     //===================================================================================================
     private LivingEntity findNearestTarget(MissileEntity entity, double range) {

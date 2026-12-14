@@ -6,8 +6,11 @@ import com.nekoadventure.item.ModItems;
 import com.nekoadventure.item.nekoItem.AbstractNekoItem;
 import com.nekoadventure.item.other.NekoPackageItem;
 import com.nekoadventure.item.soulItem.AbstractSoulItem;
+import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.minecraft.item.ItemGroup;
+import net.minecraft.item.ItemGroups;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
@@ -22,6 +25,7 @@ public class ModItemGroups {
     public static final RegistryKey<ItemGroup> NEKO_GROUP=register("neko_group");
     public static final RegistryKey<ItemGroup> SOUL_ITEM_GROUP =register("soul_item_group");
     public static final RegistryKey<ItemGroup> MAZE_GROUP =register("maze_group");
+    public static final RegistryKey<ItemGroup> SPAWN_EGG_GROUP =register("spawn_egg_group");
 
     private static RegistryKey<ItemGroup> register(String id){
         return RegistryKey.of(RegistryKeys.ITEM_GROUP,new Identifier(NekoAdventure.MOD_ID,id));
@@ -68,6 +72,7 @@ public class ModItemGroups {
                             entries.add(ModBlocks.GATE_BLOCK);
                             entries.add(ModBlocks.MAZE_BLOCK);
                             entries.add(ModBlocks.SPAWN_MOB_BLOCK);
+                            entries.add(ModBlocks.STORED_MOB_BLOCK);
                             entries.add(ModBlocks.MAZE_STRUCTURE_BLOCK);
                             entries.add(ModBlocks.TP_NEXT_LEVEL_BLOCK);
                             entries.add(ModBlocks.MAZE_ROOM_STAGE_BLOCK);
@@ -120,8 +125,48 @@ public class ModItemGroups {
                         .entries((displayContext, entries) -> {
                             entries.add(ModBlocks.TP_DUNGEON_BLOCK);
                             entries.add(ModItems.BROKEN_SWORD);
+                            entries.add(ModBlocks.TP_DESERT_BLOCK);
+                            entries.add(Items.DIAMOND_BLOCK);
                         })
                         .build());
+
+        Registry.register(
+                Registries.ITEM_GROUP,
+                SPAWN_EGG_GROUP,
+                ItemGroup.create(ItemGroup.Row.TOP, 11)
+                        .displayName(Text.translatable("itemgroup.spawn_egg_group"))
+                        .icon(() -> new ItemStack(ModItems.TWINE_SOUL_SPAWN_EGG))
+                        .entries((displayContext, entries) -> {
+                            entries.add(ModItems.TWINE_SOUL_SPAWN_EGG);
+                            entries.add(ModItems.TREASURE_HUNTER_SPAWN_EGG);
+                            entries.add(ModItems.MUDDY_SPIDER_SPAWN_EGG);
+                            entries.add(ModItems.STONE_GOLEM_SPAWN_EGG);
+                            entries.add(ModItems.MINDER_SPAWN_EGG);
+                            entries.add(ModItems.SHOOTER_SPAWN_EGG);
+                            entries.add(ModItems.SCARAB_BEETLE_SPAWN_EGG);
+                            entries.add(ModItems.JAR_GREMLIN_SPAWN_EGG);
+                            entries.add(ModItems.COBRA_SPAWN_EGG);
+                            entries.add(ModItems.CHEST_MIMIC_SPAWN_EGG);
+                            entries.add(ModItems.COIN_MONSTER_SPAWN_EGG);
+                            entries.add(ModItems.HUSK_VILLAGER_SPAWN_EGG);
+                            entries.add(ModItems.DUST_HUSK_SPAWN_EGG);
+                            entries.add(ModItems.HUGE_SLIME_SPAWN_EGG);
+                            entries.add(ModItems.PRIEST_SKELETON_SPAWN_EGG);
+                            entries.add(ModItems.GRAND_KNIGHT_SPAWN_EGG);
+                            entries.add(ModItems.SAND_WORM_SPAWN_EGG);
+                            entries.add(ModItems.BARBARIAN_KING_SPAWN_EGG);
+                            entries.add(ModItems.HORUS_EYE_SPAWN_EGG);
+                            entries.add(ModItems.GREEDY_SPAWN_EGG);
+                        })
+                        .build());
+
+        ItemGroupEvents.modifyEntriesEvent(ItemGroups.BUILDING_BLOCKS).register(entries ->
+                entries.addAfter(Items.CHISELED_SANDSTONE,
+                        ModBlocks.GOLDEN_SANDSTONE,
+                        ModBlocks.GOLDEN_SANDSTONE_STAIRS,
+                        ModBlocks.GOLDEN_SANDSTONE_SLAB,
+                        ModBlocks.GOLDEN_SANDSTONE_WALL,
+                        ModBlocks.GOLDEN_CHISELED_SANDSTONE));
 
     }
 }

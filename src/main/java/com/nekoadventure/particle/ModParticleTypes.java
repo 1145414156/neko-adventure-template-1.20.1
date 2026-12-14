@@ -11,6 +11,7 @@ public class ModParticleTypes {
     public static final DefaultParticleType LANCE_ATTACK = FabricParticleTypes.simple();
     public static final DefaultParticleType BRIMSTONE_ATTACK1= FabricParticleTypes.simple();
     public static final DefaultParticleType BRIMSTONE_ATTACK2=FabricParticleTypes.simple();
+    public static final DefaultParticleType GREEDY_COIN= FabricParticleTypes.simple();
     public static void initialize() {
         Registry.register(
                 Registries.PARTICLE_TYPE,
@@ -26,6 +27,11 @@ public class ModParticleTypes {
                 Registries.PARTICLE_TYPE,
                 new Identifier(NekoAdventure.MOD_ID,"brimstone_attack2"),
                 BRIMSTONE_ATTACK2
+        );
+        Registry.register(
+                Registries.PARTICLE_TYPE,
+                new Identifier(NekoAdventure.MOD_ID,"greedy_coin"),
+                GREEDY_COIN
         );
     }
 }

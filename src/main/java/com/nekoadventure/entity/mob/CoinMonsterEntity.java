@@ -1,5 +1,6 @@
 package com.nekoadventure.entity.mob;
 
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityGroup;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
@@ -30,13 +31,10 @@ public class CoinMonsterEntity extends HostileEntity implements Monster {
                 .add(EntityAttributes.GENERIC_ARMOR, 0.0D)
                 .add(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, 0.0D);
     }
-
     @Override
     protected void initGoals() {
         this.targetSelector.add(0, new RevengeGoal(this));
         this.targetSelector.add(1, new ActiveTargetGoal<>(this, PlayerEntity.class, false));
-        this.targetSelector.add(2, new ActiveTargetGoal<>(this, LivingEntity.class, false));
-
         this.goalSelector.add(1, new MeleeAttackGoal(this, 1.0D, false));
         this.goalSelector.add(2, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
     }

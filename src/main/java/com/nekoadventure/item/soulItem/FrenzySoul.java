@@ -13,9 +13,12 @@ public class FrenzySoul extends AbstractSoulItem{
     }
 
     @Override
-    public void onUseEffect(World world, PlayerEntity player, ItemStack stack) {
+    public boolean onUseEffect(World world, PlayerEntity player, ItemStack stack) {
         if (player.getOffHandStack().getItem() instanceof NekoPackageItem nekoPackageItem){
             nekoPackageItem.addTickData(player,new double[]{0,0,3,3,0,0,0});
+            return true;
         }
+        // 副手没有攻击道具时无法生效，不消耗魂石
+        return false;
     }
 }

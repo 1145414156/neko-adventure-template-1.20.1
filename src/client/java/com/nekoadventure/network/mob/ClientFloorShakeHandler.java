@@ -13,10 +13,10 @@ import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.WorldRenderer;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Random;
 
@@ -24,7 +24,8 @@ import java.util.Random;
 public class ClientFloorShakeHandler {
     private static final float RISE_SPEED = 0.5F;
     private static final int HOLD_TICKS = 5;
-    private static final int MAX_BLOCKS = 512;
+    private static final int MAX_BLOCKS = 1024;
+    private static final int SURFACE_SEARCH_DEPTH = 3;
 
     private static final List<BouncingBlock> BOUNCING_BLOCKS = new ArrayList<>();
     private static final Random RANDOM = new Random();
@@ -50,36 +51,41 @@ public class ClientFloorShakeHandler {
         ClientPlayNetworking.registerGlobalReceiver(FloorShakeNetworking.CHANNEL,
                 (client, handler, buf, responseSender) -> {
                     BlockPos center = buf.readBlockPos();
-                    double radius = buf.readDouble();
+                    double innerRadius = buf.readDouble();
+                    double outerRadius = buf.readDouble();
                     float minHeight = buf.readFloat();
                     float maxHeight = buf.readFloat();
-                    client.execute(() -> startEffect(client, center, radius, minHeight, maxHeight));
+                    client.execute(() -> startEffect(client, center, innerRadius, outerRadius,
+                            minHeight, maxHeight));
                 });
         ClientTickEvents.END_CLIENT_TICK.register(client -> tick());
         WorldRenderEvents.AFTER_ENTITIES.register(ClientFloorShakeHandler::render);
     }
-    private static void startEffect(MinecraftClient client, BlockPos center, double radius,
+    private static void startEffect(MinecraftClient client, BlockPos center,
+                                    double innerRadius, double outerRadius,
                                     float minHeight, float maxHeight) {
         List<BouncingBlock> blocks = new ArrayList<>();
         World world = client.world;
         if (world == null) {
             return;
         }
-        int r = (int) Math.ceil(radius);
+        int r = (int) Math.ceil(outerRadius);
+        double innerSq = innerRadius * innerRadius;
+        double outerSq = outerRadius * outerRadius;
         for (int dx = -r; dx <= r; dx++) {
             for (int dz = -r; dz <= r; dz++) {
-                if (dx * dx + dz * dz > radius * radius) {
+                double distSq = dx * dx + dz * dz;
+                if (distSq > outerSq) {
                     continue;
                 }
-                BlockPos pos = center.add(dx, 0, dz);
-                BlockState state = world.getBlockState(pos);
-                if (state.isAir() || state.getRenderType() == BlockRenderType.INVISIBLE) {
+                if (innerSq > 0 && distSq < innerSq) {
                     continue;
                 }
-                if (state.getHardness(world, pos) < 0) {
+                BlockPos pos = findSurface(world, center.add(dx, 0, dz));
+                if (pos == null || isBusy(pos)) {
                     continue;
                 }
-                blocks.add(new BouncingBlock(pos, state, minHeight, maxHeight));
+                blocks.add(new BouncingBlock(pos, world.getBlockState(pos), minHeight, maxHeight));
             }
         }
         Random random = new Random();
@@ -89,9 +95,29 @@ public class ClientFloorShakeHandler {
         }
         BOUNCING_BLOCKS.addAll(blocks);
         if (BOUNCING_BLOCKS.size() > MAX_BLOCKS) {
-            BOUNCING_BLOCKS.sort(Comparator.comparingDouble(rb -> rb.pos.getSquaredDistance(center)));
-            BOUNCING_BLOCKS.subList(MAX_BLOCKS, BOUNCING_BLOCKS.size()).clear();
+            BOUNCING_BLOCKS.subList(0, BOUNCING_BLOCKS.size() - MAX_BLOCKS).clear();
         }
+    }
+    private static BlockPos findSurface(World world, BlockPos start) {
+        BlockPos.Mutable pos = start.mutableCopy();
+        for (int i = 0; i <= SURFACE_SEARCH_DEPTH; i++) {
+            BlockState state = world.getBlockState(pos);
+            if (!state.isAir()
+                    && state.getRenderType() != BlockRenderType.INVISIBLE
+                    && state.getHardness(world, pos) >= 0) {
+                return pos.toImmutable();
+            }
+            pos.move(Direction.DOWN);
+        }
+        return null;
+    }
+    private static boolean isBusy(BlockPos pos) {
+        for (BouncingBlock rb : BOUNCING_BLOCKS) {
+            if (rb.pos.equals(pos)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static void tick() {

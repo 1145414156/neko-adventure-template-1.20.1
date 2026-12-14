@@ -35,7 +35,9 @@ public abstract class AbstractSoulPoolItem extends AbstractSoulItem {
     }
 
     @Override
-    public void onUseEffect(World world, PlayerEntity player, ItemStack stack) {}
+    public boolean onUseEffect(World world, PlayerEntity player, ItemStack stack) {
+        return true;
+    }
 
     public abstract List<Item> getStoragePoolItems(List<Item> inputPools, PlayerEntity player);
 

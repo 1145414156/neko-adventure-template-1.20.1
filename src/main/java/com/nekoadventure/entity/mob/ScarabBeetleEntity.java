@@ -169,7 +169,7 @@ public class ScarabBeetleEntity extends HostileEntity implements Monster {
         double yaw = Math.toDegrees(Math.atan2(-direction.x, direction.z));
         double pitch = Math.toDegrees(Math.atan2(-direction.y,
                 Math.sqrt(direction.x * direction.x + direction.z * direction.z)));
-        missile.setMissileModelType(MissileModelType.BULLET);
+        missile.setMissileModelType(MissileModelType.TEXTURE);
         missile.setPosition(pos);
         missile.setYaw((float) yaw);
         missile.setPitch((float) pitch);

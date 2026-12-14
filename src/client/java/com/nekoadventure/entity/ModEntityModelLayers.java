@@ -8,12 +8,10 @@ public class ModEntityModelLayers {
     //missile
     public static final EntityModelLayer BOOMERANG=
             new EntityModelLayer(new Identifier(NekoAdventure.MOD_ID, "boomerang"), "main");
+    public static final EntityModelLayer TORNADO=
+            new EntityModelLayer(new Identifier(NekoAdventure.MOD_ID, "tornado"), "main");
     public static final EntityModelLayer MISSILE=
             new EntityModelLayer(new Identifier(NekoAdventure.MOD_ID, "missile"), "main");
-
-    //particle
-    public static final EntityModelLayer PARTICLE_TEXT=
-            new EntityModelLayer(new Identifier(NekoAdventure.MOD_ID,"particle_text"),"main");
 
     //mob
     public static final EntityModelLayer TWINE_SOUL=
@@ -40,7 +38,10 @@ public class ModEntityModelLayers {
             new EntityModelLayer(new Identifier(NekoAdventure.MOD_ID,"cobra"),"main");
     public static final EntityModelLayer CHEST_MIMIC=
             new EntityModelLayer(new Identifier(NekoAdventure.MOD_ID,"chest_mimic"),"main");
-
+    public static final EntityModelLayer HUSK_VILLAGER=
+            new EntityModelLayer(new Identifier(NekoAdventure.MOD_ID,"husk_villager"),"main");
+    public static final EntityModelLayer DUST_HUSK=
+            new EntityModelLayer(new Identifier(NekoAdventure.MOD_ID,"dust_husk"),"main");
 
 
     //boss
@@ -58,4 +59,10 @@ public class ModEntityModelLayers {
             new EntityModelLayer(new Identifier(NekoAdventure.MOD_ID,"sand_worm"),"main");
     public static final EntityModelLayer SAND_WORM_BODY=
             new EntityModelLayer(new Identifier(NekoAdventure.MOD_ID,"sand_worm_body"),"main");
+    public static final EntityModelLayer BARBARIAN_KING=
+            new EntityModelLayer(new Identifier(NekoAdventure.MOD_ID,"barbarian_king"),"main");
+    public static final EntityModelLayer HORUS_EYE=
+            new EntityModelLayer(new Identifier(NekoAdventure.MOD_ID,"horus_eye"),"main");
+    public static final EntityModelLayer GREEDY=
+            new EntityModelLayer(new Identifier(NekoAdventure.MOD_ID,"greedy"),"main");
 }

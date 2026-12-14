@@ -45,6 +45,7 @@ public class Parry extends AbstractNekoAttackItem {
         if (!contactedMissiles.isEmpty()) {
             for (MissileEntity missile : contactedMissiles) {
                 missile.setOwner(player);
+                missile.setRealOwner(player);
                 missile.setDamage(Math.max(missile.getDamage(), damage));
                 missile.setVelocity(missile.getVelocity().x * -1, missile.getVelocity().y * -1, missile.getVelocity().z * -1);
                 missile.move(MovementType.SELF, missile.getVelocity());

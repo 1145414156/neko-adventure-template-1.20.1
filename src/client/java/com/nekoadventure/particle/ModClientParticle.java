@@ -1,8 +1,8 @@
 package com.nekoadventure.particle;
 
+import net.fabricmc.fabric.api.client.particle.v1.FabricSpriteProvider;
 import net.fabricmc.fabric.api.client.particle.v1.ParticleFactoryRegistry;
-import net.minecraft.client.particle.FlameParticle;
-import net.minecraft.client.particle.SweepAttackParticle;
+import net.minecraft.client.particle.*;
 
 public class ModClientParticle {
     public static void init() {
@@ -17,6 +17,12 @@ public class ModClientParticle {
         ParticleFactoryRegistry.getInstance().register(
                 ModParticleTypes.BRIMSTONE_ATTACK2,
                 FlameParticle.Factory::new
+        );
+        ParticleFactoryRegistry.getInstance().register(
+                ModParticleTypes.GREEDY_COIN,
+                (FabricSpriteProvider provider) -> (parameters, world, x, y, z,
+                                                     velocityX, velocityY, velocityZ) ->
+                        new GreedyCoinParticle(world, x, y, z, provider)
         );
     }
 }

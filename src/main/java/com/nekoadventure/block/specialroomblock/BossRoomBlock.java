@@ -77,7 +77,7 @@ public class BossRoomBlock extends AbstractRoomBlock {
             level = mazeDataManager.getLevelData();
         }
     if (level%2==0){
-        placeBossStructure(new BlockPos(-22,0,-22),world);
+        placeBossStructure(new BlockPos(-22,1,-22),world);
     }
     else {
         world.setBlockState(pos, ModBlocks.TP_NEXT_LEVEL_BLOCK.getDefaultState());

@@ -1,5 +1,6 @@
 package com.nekoadventure.item.nekoItem.attackTypeItem.attackItems;
 
+import com.nekoadventure.NekoAdventure;
 import com.nekoadventure.client.ShiftKeyHelper;
 import com.nekoadventure.entity.ModEntities;
 import com.nekoadventure.entity.missile.MissileEntity;
@@ -19,6 +20,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.text.Text;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
@@ -109,7 +111,6 @@ public class BrimStone extends AbstractNekoAttackItem {
             ArrayList<AbstractNekoItem> attackItems=NekoPackageItem.getNekoItems(player.getOffHandStack(),true,3);
             if (attackItems.get(attackItems.size()-1).equals(ModItems.BRIMSTONE)) return;
             if (attackItems.get(attackItems.size()-1).equals(ModItems.MISSILE)) {
-                // changeOffAttackType 在 tick 前段执行，age 已自增，等价于旧 aliveDuration == 62
                 if (missile.age == 63&&brimStones.size()<=12) {
                     specialAttackWithMissile(player, missile, world, damage);
                 }
@@ -219,6 +220,11 @@ public class BrimStone extends AbstractNekoAttackItem {
                 flag,
                 realOwner);
         missile.setMissileModelType(MissileModelType.BRIMSTONE);
+
+        //todo
+        missile.setHitboxSize(1.2f,0.8f);
+        missile.setMissileModelType(MissileModelType.JSON_MODEL,new Identifier(NekoAdventure.MOD_ID,"models/entity/missile/json_model/greedy/greedy_stalagmite"));
+
         return  missile;
     }
     private @NotNull MissileEntity getMissileEntity(MissileEntity owner, double range, double damage, PlayerEntity realOwner) {

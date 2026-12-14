@@ -56,16 +56,14 @@ public class HugeSlimeEntity extends HostileEntity implements Monster {
 
     @Environment(EnvType.CLIENT)
     public final AnimationState TRAMPLE_SKILL_ANI=new AnimationState();
-    private static final int TRAMPLE_SKILL_DURATION=180;
     @Environment(EnvType.CLIENT)
     public final AnimationState SUMMON_SKILL_ANI=new AnimationState();
-    private static final int SUMMON_SKILL_DURATION=40;
     @Environment(EnvType.CLIENT)
     public final AnimationState BULLET_SKILL_ANI=new AnimationState();
-    private static final int BULLET_SKILL_DURATION=100;
     @Environment(EnvType.CLIENT)
     public final AnimationState DASH_SKILL_ANI=new AnimationState();
-    private static final int DASH_SKILL_DURATION=60;
+    // 0.践踏 1.召唤 2.弹幕 3.冲刺
+    private static final int[] SKILL_DURATIONS = {180, 40, 100, 60};
 
     @Environment(EnvType.CLIENT)
     public final AnimationState SUMMONING_ANI=new AnimationState();
@@ -126,6 +124,12 @@ public class HugeSlimeEntity extends HostileEntity implements Monster {
                 livingEntity -> Math.abs(livingEntity.getY() - this.getY()) <= 8.0));
         this.targetSelector.add(3, new ActiveTargetGoal<>(this, IronGolemEntity.class, true));
     }
+
+    @Override
+    public EntityGroup getGroup() {
+        return EntityGroup.ARTHROPOD;
+    }
+
 
     @Override
     public void tick() {
@@ -296,12 +300,8 @@ public class HugeSlimeEntity extends HostileEntity implements Monster {
                 return;
             }
             skill=this.random.nextInt(4);
-            switch (skill) {
-                case 0 -> skillTick = TRAMPLE_SKILL_DURATION;
-                case 1 -> skillTick = SUMMON_SKILL_DURATION;
-                case 2 -> skillTick = BULLET_SKILL_DURATION;
-                case 3 -> skillTick = DASH_SKILL_DURATION;
-            }
+            // 0.践踏，1.召唤，2.弹幕，3.冲刺
+            skillTick = SKILL_DURATIONS[skill];
             skillStage++;
             this.dataTracker.set(ACTIVE_SKILL, skill);
         }
@@ -318,7 +318,7 @@ public class HugeSlimeEntity extends HostileEntity implements Monster {
             skillTick=0;
             return;
         }
-        int time=-(skillTick-DASH_SKILL_DURATION);
+        int time=-(skillTick-SKILL_DURATIONS[3]);
         Vec3d direction;
         if (time==10){
             LivingEntity target = this.getTarget();
@@ -360,7 +360,7 @@ public class HugeSlimeEntity extends HostileEntity implements Monster {
             skillTick=0;
             return;
         }
-        int time = -(skillTick - SUMMON_SKILL_DURATION);
+        int time = -(skillTick - SKILL_DURATIONS[1]);
         if (time >= 10 && time <= 14) {
             if (this.summonCount < 20) {
                 this.playSound(SoundEvents.ENTITY_SLIME_ATTACK, 2.0F, 0.8F);
@@ -407,7 +407,7 @@ public class HugeSlimeEntity extends HostileEntity implements Monster {
             skillTick=0;
             return;
         }
-        int times=-(skillTick-TRAMPLE_SKILL_DURATION);
+        int times=-(skillTick-SKILL_DURATIONS[0]);
         int cycle=60;
         int time=times;
         List<? extends PlayerEntity> playerEntities=this.getWorld().getPlayers();
@@ -479,7 +479,7 @@ public class HugeSlimeEntity extends HostileEntity implements Monster {
             skillTick=0;
             return;
         }
-        int time=-(skillTick-BULLET_SKILL_DURATION);
+        int time=-(skillTick-SKILL_DURATIONS[2]);
         if (time>30&&time<100){
             this.playSound(SoundEvents.BLOCK_DISPENSER_LAUNCH, 1.0F, 0.5F);
             MissileEntity missile=getMissileEntity(this,this.random.nextInt(24)+8,this.random.nextInt(40)+20);
@@ -530,7 +530,7 @@ public class HugeSlimeEntity extends HostileEntity implements Monster {
                 range,
                 time,
                 this.getDamageAmount());
-        missile.setMissileModelType(MissileModelType.BULLET);
+        missile.setMissileModelType(MissileModelType.TEXTURE);
         return missile;
     }
 

@@ -6,9 +6,17 @@ import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricModelProvider;
 import net.minecraft.data.client.BlockStateModelGenerator;
 import net.minecraft.data.client.ItemModelGenerator;
+import net.minecraft.data.client.Model;
 import net.minecraft.data.client.Models;
+import net.minecraft.util.Identifier;
+
+import java.util.Optional;
 
 public class ModModelProvider extends FabricModelProvider {
+    //刷怪蛋直接套用原版模板模型，颜色由 SpawnEggItem 的俩个颜色控制
+    private static final Model TEMPLATE_SPAWN_EGG =
+            new Model(Optional.of(new Identifier("minecraft", "item/template_spawn_egg")), Optional.empty());
+
     public ModModelProvider(FabricDataOutput output) {
         super(output);
     }
@@ -29,6 +37,7 @@ public class ModModelProvider extends FabricModelProvider {
      blockStateModelGenerator.registerSimpleCubeAll(ModBlocks.SOUL_ROOM_BLOCK);
      blockStateModelGenerator.registerSimpleCubeAll(ModBlocks.FOOD_ROOM_BLOCK);
      blockStateModelGenerator.registerSimpleCubeAll(ModBlocks.CONCEAL_ROOM_BLOCK);
+     blockStateModelGenerator.registerSimpleCubeAll(ModBlocks.STORED_MOB_BLOCK);
 
      //自定义的方块模型
      blockStateModelGenerator.registerSimpleState(ModBlocks.TP_NEXT_LEVEL_BLOCK);
@@ -173,11 +182,36 @@ public class ModModelProvider extends FabricModelProvider {
         itemModelGenerator.register(ModItems.GET_BOSS_POOL_SOUL,Models.GENERATED);
         itemModelGenerator.register(ModItems.RESTORE_SOUL,Models.GENERATED);
         itemModelGenerator.register(ModItems.FRENZY_SOUL,Models.GENERATED);
+        itemModelGenerator.register(ModItems.ATTACK_SOUL,Models.GENERATED);
+        itemModelGenerator.register(ModItems.DISCOUNT_SOUL,Models.GENERATED);
         itemModelGenerator.register(ModItems.GET_CENTROSYMMETRY_SOUL,Models.GENERATED);
         itemModelGenerator.register(ModItems.RESET_SOUL,Models.GENERATED);
         itemModelGenerator.register(ModItems.GET_FORGE_POOL_SOUL,Models.GENERATED);
+        itemModelGenerator.register(ModItems.GET_GAMBLE_POOL_SOUL,Models.GENERATED);
 
         itemModelGenerator.register(ModItems.BROKEN_SWORD,Models.GENERATED);
         itemModelGenerator.register(ModItems.BINDING_SOUL_SUBSTANCE,Models.GENERATED);
+
+        //刷怪蛋模型
+        itemModelGenerator.register(ModItems.TWINE_SOUL_SPAWN_EGG,TEMPLATE_SPAWN_EGG);
+        itemModelGenerator.register(ModItems.TREASURE_HUNTER_SPAWN_EGG,TEMPLATE_SPAWN_EGG);
+        itemModelGenerator.register(ModItems.MUDDY_SPIDER_SPAWN_EGG,TEMPLATE_SPAWN_EGG);
+        itemModelGenerator.register(ModItems.STONE_GOLEM_SPAWN_EGG,TEMPLATE_SPAWN_EGG);
+        itemModelGenerator.register(ModItems.MINDER_SPAWN_EGG,TEMPLATE_SPAWN_EGG);
+        itemModelGenerator.register(ModItems.SHOOTER_SPAWN_EGG,TEMPLATE_SPAWN_EGG);
+        itemModelGenerator.register(ModItems.SCARAB_BEETLE_SPAWN_EGG,TEMPLATE_SPAWN_EGG);
+        itemModelGenerator.register(ModItems.JAR_GREMLIN_SPAWN_EGG,TEMPLATE_SPAWN_EGG);
+        itemModelGenerator.register(ModItems.COBRA_SPAWN_EGG,TEMPLATE_SPAWN_EGG);
+        itemModelGenerator.register(ModItems.CHEST_MIMIC_SPAWN_EGG,TEMPLATE_SPAWN_EGG);
+        itemModelGenerator.register(ModItems.COIN_MONSTER_SPAWN_EGG,TEMPLATE_SPAWN_EGG);
+        itemModelGenerator.register(ModItems.HUSK_VILLAGER_SPAWN_EGG,TEMPLATE_SPAWN_EGG);
+        itemModelGenerator.register(ModItems.DUST_HUSK_SPAWN_EGG,TEMPLATE_SPAWN_EGG);
+        itemModelGenerator.register(ModItems.HUGE_SLIME_SPAWN_EGG,TEMPLATE_SPAWN_EGG);
+        itemModelGenerator.register(ModItems.PRIEST_SKELETON_SPAWN_EGG,TEMPLATE_SPAWN_EGG);
+        itemModelGenerator.register(ModItems.GRAND_KNIGHT_SPAWN_EGG,TEMPLATE_SPAWN_EGG);
+        itemModelGenerator.register(ModItems.SAND_WORM_SPAWN_EGG,TEMPLATE_SPAWN_EGG);
+        itemModelGenerator.register(ModItems.BARBARIAN_KING_SPAWN_EGG,TEMPLATE_SPAWN_EGG);
+        itemModelGenerator.register(ModItems.HORUS_EYE_SPAWN_EGG,TEMPLATE_SPAWN_EGG);
+        itemModelGenerator.register(ModItems.GREEDY_SPAWN_EGG,TEMPLATE_SPAWN_EGG);
     }
 }

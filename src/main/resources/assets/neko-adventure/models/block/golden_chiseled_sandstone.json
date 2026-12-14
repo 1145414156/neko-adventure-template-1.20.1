@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "neko-adventure:block/golden_sandstone_top",
+    "side": "neko-adventure:block/golden_chiseled_sandstone"
+  }
+}

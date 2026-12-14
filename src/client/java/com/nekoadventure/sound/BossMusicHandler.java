@@ -1,8 +1,10 @@
 package com.nekoadventure.sound;
 
 import com.nekoadventure.entity.boss.GrandKnightEntity;
+import com.nekoadventure.entity.boss.GreedyEntity;
 import com.nekoadventure.entity.boss.HugeSlimeEntity;
 import com.nekoadventure.entity.boss.PriestSkeletonEntity;
+import com.nekoadventure.entity.boss.SandWormEntity;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayerEntity;
@@ -15,11 +17,11 @@ import net.minecraft.sound.MusicSound;
 import java.util.List;
 
 /**
- * Boss 战斗背景音乐：玩家处于 Boss 32 格范围内且非创造/旁观时循环播放 boss_fight。
+ * Boss 战斗背景音乐：玩家处于 Boss BOSS_MUSIC_RANGE 格范围内且非创造/旁观时循环播放 boss_fight。
  * 该类由AI辅助完成
  */
 public class BossMusicHandler {
-    private static final double BOSS_MUSIC_RANGE = 32.0D;
+    private static final double BOSS_MUSIC_RANGE = 64.0D;
     private static final MusicSound BOSS_MUSIC =
             new MusicSound(RegistryEntry.of(ModSoundEvents.BOSS_FIGHT), 0, 0, true);
     private static boolean bossMusicActive;
@@ -68,6 +70,8 @@ public class BossMusicHandler {
     private static boolean isBoss(Entity entity) {
         return entity instanceof GrandKnightEntity
                 || entity instanceof HugeSlimeEntity
-                || entity instanceof PriestSkeletonEntity;
+                || entity instanceof PriestSkeletonEntity
+                || entity instanceof SandWormEntity
+                || entity instanceof GreedyEntity;
     }
 }

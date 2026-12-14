@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "neko-adventure:block/golden_sandstone_slab"
+    },
+    "type=double": {
+      "model": "neko-adventure:block/golden_sandstone"
+    },
+    "type=top": {
+      "model": "neko-adventure:block/golden_sandstone_slab_top"
+    }
+  }
+}

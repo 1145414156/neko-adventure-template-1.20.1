@@ -58,7 +58,7 @@ public class CrushedIce extends AbstractNekoSpecificItem {
                 16,
                 60,
                 damage);
-        missileEntity.setMissileModelType(MissileModelType.BULLET);
+        missileEntity.setMissileModelType(MissileModelType.TEXTURE);
         missileEntity.setPos(player.getX(), player.getEyeY(), player.getZ());
         missileEntity.setYaw(player.getYaw());
         missileEntity.setPitch(player.getPitch());

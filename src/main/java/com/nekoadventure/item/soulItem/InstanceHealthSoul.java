@@ -12,8 +12,13 @@ public class InstanceHealthSoul extends AbstractSoulItem{
     }
 
     @Override
-    public void onUseEffect(World world, PlayerEntity player, ItemStack stack) {
+    public boolean onUseEffect(World world, PlayerEntity player, ItemStack stack) {
+        // 满血时没有可回复的生命值，不消耗魂石
+        if (player.getHealth() >= player.getMaxHealth()) {
+            return false;
+        }
         player.heal(player.getMaxHealth()-player.getHealth());
+        return true;
     }
 
 }

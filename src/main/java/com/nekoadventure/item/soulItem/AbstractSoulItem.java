@@ -32,17 +32,22 @@ public abstract class AbstractSoulItem extends Item {
         this.maxCharge = maxCharge;
     }
 
-    public abstract void onUseEffect(World world, PlayerEntity player, ItemStack stack);
+    // 返回true表示效果已生效，魂石会被消耗
+    public abstract boolean onUseEffect(World world, PlayerEntity player, ItemStack stack);
     public boolean isFullyCharged(ItemStack stack) {
         return stack.getDamage() == 0;
     }
 
     public void addCharged(ItemStack stack, int amount) {
-        // 使用原版耐久系统增加充能（即修复耐久）
+        // 拿原版的耐久系统当充能了
         if (maxCharge == 0) {return;}
         int currentDamage = stack.getDamage();
         int newDamage = Math.max(0, currentDamage - amount);
         stack.setDamage(newDamage);
+    }
+    public void setCharged(ItemStack stack, int amount) {
+        if (maxCharge == 0) {return;}
+        stack.setDamage(Math.max(0,amount));
     }
     @Override
     public TypedActionResult<ItemStack> use(World world, PlayerEntity player, Hand hand) {
@@ -59,7 +64,10 @@ public abstract class AbstractSoulItem extends Item {
                     return TypedActionResult.fail(stack);
                 }
 
-                onUseEffect(world, player, stack);
+                // 效果未生效时不消耗魂石
+                if (!onUseEffect(world, player, stack)) {
+                    return TypedActionResult.fail(stack);
+                }
 
                 stack.decrement(1);
 

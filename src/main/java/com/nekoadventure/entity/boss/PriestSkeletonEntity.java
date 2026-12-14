@@ -49,16 +49,14 @@ public class PriestSkeletonEntity extends HostileEntity implements Monster {
 
     @Environment(EnvType.CLIENT)
     public final AnimationState FIRE_SKILL =new AnimationState();
-    private static final int FIRE_SKILL_DURATION =80;
     @Environment(EnvType.CLIENT)
     public final AnimationState SWEEP_SKILL =new AnimationState();
-    private static final int SWEEP_SKILL_DURATION =45;
     @Environment(EnvType.CLIENT)
     public final AnimationState SPIKE_SKILL =new AnimationState();
-    private static final int SPIKE_SKILL_DURATION =50;
     @Environment(EnvType.CLIENT)
     public final AnimationState BULLET_SKILL =new AnimationState();
-    private static final int BULLET_SKILL_DURATION =70;
+    // 0.火球术 1.横扫 2.尖刺 3.弹幕
+    private static final int[] SKILL_DURATIONS = {80, 45, 50, 70};
     @Environment(EnvType.CLIENT)
     public final AnimationState SUMMON_ANI =new AnimationState();
     private static final int SUMMON_DURATION =80;
@@ -248,12 +246,7 @@ public class PriestSkeletonEntity extends HostileEntity implements Monster {
             }
             skill=this.random.nextInt(4);
             //0.火球术，1.横扫，2.尖刺，3.弹幕
-            switch (skill) {
-                case 0 -> skillTick = FIRE_SKILL_DURATION;
-                case 1 -> skillTick = SWEEP_SKILL_DURATION;
-                case 2 -> skillTick = SPIKE_SKILL_DURATION;
-                case 3 -> skillTick = BULLET_SKILL_DURATION;
-            }
+            skillTick = SKILL_DURATIONS[skill];
             skillStage++;
             this.dataTracker.set(ACTIVE_SKILL, skill);
         }
@@ -269,7 +262,7 @@ public class PriestSkeletonEntity extends HostileEntity implements Monster {
 
     private void fireballSkill(){
         if (this.getTarget()==null&&targetPos==null){return;}
-        int times=-(skillTick-FIRE_SKILL_DURATION);
+        int times=-(skillTick-SKILL_DURATIONS[0]);
         if (times==1){this.playSound(SoundEvents.ENTITY_EVOKER_CAST_SPELL, 1.0F, 1.0F);}
         if (times == 10) {
             if (getWorld() instanceof ServerWorld serverWorld) {
@@ -320,7 +313,7 @@ public class PriestSkeletonEntity extends HostileEntity implements Monster {
 
     private void sweepSkill(){
         if (this.getTarget()==null&&targetPos==null){return;}
-        int times = -(skillTick - SWEEP_SKILL_DURATION);
+        int times = -(skillTick - SKILL_DURATIONS[1]);
         if (times==1){this.playSound(SoundEvents.ENTITY_EVOKER_CAST_SPELL, 0.7F, 1.0F);}
         if (times == 10) {
             if (getWorld() instanceof ServerWorld serverWorld) {
@@ -391,13 +384,13 @@ public class PriestSkeletonEntity extends HostileEntity implements Monster {
                 range,
                 time,
                 this.getDamageAmount());
-        missile.setMissileModelType(MissileModelType.BULLET);
+        missile.setMissileModelType(MissileModelType.TEXTURE);
         return missile;
     }
 
     private void spikeSkill(){
         if (this.getTarget()==null&&targetPos==null){return;}
-        int times = -(skillTick - SPIKE_SKILL_DURATION);
+        int times = -(skillTick - SKILL_DURATIONS[2]);
         if (times==1){this.playSound(SoundEvents.ENTITY_EVOKER_CAST_SPELL, 0.7F, 1.0F);}
         if (times>10&&times<35){
                 LivingEntity target = this.getTarget();
@@ -436,7 +429,7 @@ public class PriestSkeletonEntity extends HostileEntity implements Monster {
     }
     private void bulletSkill(){
         if (this.getTarget()==null&&targetPos==null){return;}
-        int times = -(skillTick - BULLET_SKILL_DURATION);
+        int times = -(skillTick - SKILL_DURATIONS[3]);
         if (times==1){
             this.playSound(SoundEvents.ENTITY_EVOKER_CAST_SPELL, 0.7F, 1.0F);
         }

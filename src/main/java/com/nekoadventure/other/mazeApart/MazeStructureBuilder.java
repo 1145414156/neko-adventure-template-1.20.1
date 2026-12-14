@@ -246,15 +246,16 @@ public class MazeStructureBuilder {
         }
         //第一层不会刷新其他全部特殊房间
         if (level>1) {
-            record RoomConfig(java.util.function.Function<World, String> provider, int probability) {}
+            record RoomConfig(java.util.function.Function<World, String> provider, int probability, List<String> roomTypes) {}
 
             List<RoomConfig> roomConfigs = new ArrayList<>(List.of(
-                    new RoomConfig(this::placeStrangeRoomOrGambleRoom, 75),
-                    new RoomConfig(this::placeConcealRoomOrSoulRoom, 75),
-                    new RoomConfig(this::placeResetRoomOrSmeltRoom, 75),
-                    new RoomConfig(this::placeForgeRoomOrFoodRoom, 75),
-                    new RoomConfig(this::placeMineralRoom, 75)
+                    new RoomConfig(this::placeStrangeRoomOrGambleRoom, 75, List.of("strange_room", "gamble_room")),
+                    new RoomConfig(this::placeConcealRoomOrSoulRoom, 75, List.of("conceal_room", "soul_room")),
+                    new RoomConfig(this::placeResetRoomOrSmeltRoom, 75, List.of("reset_room", "smelt_room")),
+                    new RoomConfig(this::placeForgeRoomOrFoodRoom, 75, List.of("forge_room", "food_room")),
+                    new RoomConfig(this::placeMineralRoom, 75, List.of("mineral_room"))
             ));
+            roomConfigs.removeIf(config -> config.roomTypes().stream().noneMatch(type -> hasRoomStructure(world, type)));
             Collections.shuffle(roomConfigs);
             int maxRooms = Math.min(roomCount, roomConfigs.size());
 
@@ -263,8 +264,11 @@ public class MazeStructureBuilder {
                 RoomConfig config = roomConfigs.get(i);
 
                 if (Random.create().nextInt(100) + 1 <= config.probability()) {
-                    BlockPos roomPos = roomData.get(roomIndex).roomCenter();
                     String roomType = config.provider().apply(world);
+                    if (roomType == null) {
+                        continue;
+                    }
+                    BlockPos roomPos = roomData.get(roomIndex).roomCenter();
                     placeStructure(world, roomPos, roomType, this.roomRange);
                     placeGateForRoom(world, roomPos, roomRange, roomType.equals("conceal_room"));
                     if (world.getBlockState(roomPos).getBlock() instanceof AbstractRoomBlock roomBlock){
@@ -277,6 +281,17 @@ public class MazeStructureBuilder {
     }
 
     private String placeStrangeRoomOrGambleRoom(World world){
+        boolean strangeExists = hasRoomStructure(world, "strange_room");
+        boolean gambleExists = hasRoomStructure(world, "gamble_room");
+        if (!strangeExists && !gambleExists) {
+            return null;
+        }
+        if (!gambleExists) {
+            return "strange_room";
+        }
+        if (!strangeExists) {
+            return "gamble_room";
+        }
         String room = "strange_room";
         if (world instanceof ServerWorld serverWorld) {
             for (PlayerEntity player : serverWorld.getPlayers()) {
@@ -297,6 +312,17 @@ public class MazeStructureBuilder {
         return room;
     }
     private String placeConcealRoomOrSoulRoom(World world) {
+        boolean concealExists = hasRoomStructure(world, "conceal_room");
+        boolean soulExists = hasRoomStructure(world, "soul_room");
+        if (!concealExists && !soulExists) {
+            return null;
+        }
+        if (!soulExists) {
+            return "conceal_room";
+        }
+        if (!concealExists) {
+            return "soul_room";
+        }
         String room = "conceal_room";
         boolean haveSoul =false;
         if (world instanceof ServerWorld serverWorld) {
@@ -315,6 +341,17 @@ public class MazeStructureBuilder {
         return room;
     }
     private String placeResetRoomOrSmeltRoom(World world) {
+        boolean resetExists = hasRoomStructure(world, "reset_room");
+        boolean smeltExists = hasRoomStructure(world, "smelt_room");
+        if (!resetExists && !smeltExists) {
+            return null;
+        }
+        if (!smeltExists) {
+            return "reset_room";
+        }
+        if (!resetExists) {
+            return "smelt_room";
+        }
         String room = "reset_room";
         if (world instanceof ServerWorld serverWorld) {
             for (PlayerEntity player : serverWorld.getPlayers()) {
@@ -337,6 +374,17 @@ public class MazeStructureBuilder {
         return room;
     }
     private String placeForgeRoomOrFoodRoom(World world) {
+        boolean forgeExists = hasRoomStructure(world, "forge_room");
+        boolean foodExists = hasRoomStructure(world, "food_room");
+        if (!forgeExists && !foodExists) {
+            return null;
+        }
+        if (!foodExists) {
+            return "forge_room";
+        }
+        if (!forgeExists) {
+            return "food_room";
+        }
         String room = "forge_room";
         if (world instanceof ServerWorld serverWorld) {
             for (PlayerEntity player : serverWorld.getPlayers()) {
@@ -359,7 +407,18 @@ public class MazeStructureBuilder {
 
     //矿场
     private String placeMineralRoom(World world) {
+        if (!hasRoomStructure(world, "mineral_room")) {
+            return null;
+        }
         return "mineral_room";
+    }
+
+    private boolean hasRoomStructure(World world, String roomType) {
+        if (!(world instanceof ServerWorld serverWorld)) {
+            return false;
+        }
+        StructureTemplateManager structureManager = serverWorld.getStructureTemplateManager();
+        return structureManager.getTemplate(getPath(world, roomType)).isPresent();
     }
 
     public void placeStructure(World world, BlockPos pos, String roomType,int roomRange) {

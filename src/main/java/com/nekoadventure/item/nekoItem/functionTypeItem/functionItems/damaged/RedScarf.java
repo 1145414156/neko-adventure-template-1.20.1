@@ -86,7 +86,7 @@ public class RedScarf extends AbstractNekoFunctionItem {
                 range,
                 60,
                 damage);
-        missile.setMissileModelType(MissileModelType.BULLET);
+        missile.setMissileModelType(MissileModelType.TEXTURE);
         return missile;
     }
 

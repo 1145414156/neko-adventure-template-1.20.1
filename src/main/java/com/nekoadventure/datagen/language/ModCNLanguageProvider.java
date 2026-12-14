@@ -128,15 +128,38 @@ public class ModCNLanguageProvider extends FabricLanguageProvider {
         translationBuilder.add(ModItems.BATTERY,"电池");
         translationBuilder.add(ModItems.BROKEN_CROWN,"坏掉的皇冠");
         translationBuilder.add(ModItems.SANDWORM_FANG,"沙虫之牙");
+        //刷怪蛋
+        translationBuilder.add(ModItems.TWINE_SOUL_SPAWN_EGG,"缠绕冤魂刷怪蛋");
+        translationBuilder.add(ModItems.TREASURE_HUNTER_SPAWN_EGG,"宝藏猎人刷怪蛋");
+        translationBuilder.add(ModItems.MUDDY_SPIDER_SPAWN_EGG,"泥泞蜘蛛刷怪蛋");
+        translationBuilder.add(ModItems.STONE_GOLEM_SPAWN_EGG,"石头傀儡刷怪蛋");
+        translationBuilder.add(ModItems.MINDER_SPAWN_EGG,"看守者刷怪蛋");
+        translationBuilder.add(ModItems.SHOOTER_SPAWN_EGG,"射击者刷怪蛋");
+        translationBuilder.add(ModItems.SCARAB_BEETLE_SPAWN_EGG,"圣甲虫刷怪蛋");
+        translationBuilder.add(ModItems.JAR_GREMLIN_SPAWN_EGG,"陶罐小鬼刷怪蛋");
+        translationBuilder.add(ModItems.COBRA_SPAWN_EGG,"眼镜蛇刷怪蛋");
+        translationBuilder.add(ModItems.CHEST_MIMIC_SPAWN_EGG,"宝箱怪刷怪蛋");
+        translationBuilder.add(ModItems.COIN_MONSTER_SPAWN_EGG,"金币怪刷怪蛋");
+        translationBuilder.add(ModItems.HUSK_VILLAGER_SPAWN_EGG,"尸壳村民刷怪蛋");
+        translationBuilder.add(ModItems.DUST_HUSK_SPAWN_EGG,"尘土僵尸刷怪蛋");
+        translationBuilder.add(ModItems.HUGE_SLIME_SPAWN_EGG,"史莱姆(巨无霸款)刷怪蛋");
+        translationBuilder.add(ModItems.PRIEST_SKELETON_SPAWN_EGG,"骷髅祭司刷怪蛋");
+        translationBuilder.add(ModItems.GRAND_KNIGHT_SPAWN_EGG,"大骑士刷怪蛋");
+        translationBuilder.add(ModItems.SAND_WORM_SPAWN_EGG,"沙漠蠕虫刷怪蛋");
+        translationBuilder.add(ModItems.BARBARIAN_KING_SPAWN_EGG,"野蛮王刷怪蛋");
+        translationBuilder.add(ModItems.HORUS_EYE_SPAWN_EGG,"荷鲁斯之眼刷怪蛋");
+        translationBuilder.add(ModItems.GREEDY_SPAWN_EGG,"贪婪者刷怪蛋");
         //物品栏
         translationBuilder.add(ModItemGroups.NEKO_GROUP,"猫的旅途：其他方块和物品");
         translationBuilder.add(ModItemGroups.NUM_ITEM_GROUP,"猫的旅途：全部道具");
         translationBuilder.add(ModItemGroups.SOUL_ITEM_GROUP,"猫的旅途：全部魂石");
         translationBuilder.add(ModItemGroups.MAZE_GROUP,"猫的旅途:传送所需方块与物品");
+        translationBuilder.add(ModItemGroups.SPAWN_EGG_GROUP,"猫的旅途：刷怪蛋");
         //方块
         translationBuilder.add(ModBlocks.GATE_BLOCK,"大门方块");
         translationBuilder.add(ModBlocks.MAZE_BLOCK,"迷宫方块");
         translationBuilder.add(ModBlocks.SPAWN_MOB_BLOCK,"怪物生成方块");
+        translationBuilder.add(ModBlocks.STORED_MOB_BLOCK,"怪物储存方块");
         translationBuilder.add(ModBlocks.TP_NEXT_LEVEL_BLOCK,"传送方块");
         translationBuilder.add(ModBlocks.MAZE_ROOM_STAGE_BLOCK,"迷宫状态方块");
         translationBuilder.add(ModBlocks.ITEM_BASE_BLOCK,"物品底座");
@@ -157,6 +180,11 @@ public class ModCNLanguageProvider extends FabricLanguageProvider {
         translationBuilder.add(ModBlocks.RESET_FURNACE_BLOCK,"还原熔炉");
         translationBuilder.add(ModBlocks.MONUMENT_BLOCK,"纪念碑");
         translationBuilder.add(ModBlocks.TP_DUNGEON_BLOCK,"地牢———传送门");
+        translationBuilder.add(ModBlocks.GOLDEN_SANDSTONE,"金砂岩");
+        translationBuilder.add(ModBlocks.GOLDEN_CHISELED_SANDSTONE,"雕纹金砂岩");
+        translationBuilder.add(ModBlocks.GOLDEN_SANDSTONE_STAIRS,"金砂岩楼梯");
+        translationBuilder.add(ModBlocks.GOLDEN_SANDSTONE_SLAB,"金砂岩台阶");
+        translationBuilder.add(ModBlocks.GOLDEN_SANDSTONE_WALL,"金砂岩墙");
 
         //魂石
         translationBuilder.add(ModItems.INSTANCE_HEALTH_SOUL,"生命之魂石");
@@ -175,11 +203,14 @@ public class ModCNLanguageProvider extends FabricLanguageProvider {
         translationBuilder.add(ModItems.GET_BOSS_POOL_SOUL,"获取首领池的魂石");
         translationBuilder.add(ModItems.RESTORE_SOUL,"恢复之魂石");
         translationBuilder.add(ModItems.FRENZY_SOUL,"狂乱之魂石");
+        translationBuilder.add(ModItems.ATTACK_SOUL,"攻击之魂石");
+        translationBuilder.add(ModItems.DISCOUNT_SOUL,"打折之魂石");
         translationBuilder.add(ModItems.GET_CENTROSYMMETRY_SOUL,"中心对称的魂石");
         translationBuilder.add(ModItems.RESET_SOUL,"重置之魂石");
         translationBuilder.add(ModItems.GET_FIRST_POOL_SOUL,"获取首个物品的魂石");
         translationBuilder.add(ModItems.GET_LAST_POOL_SOUL,"获取末尾物品的魂石");
         translationBuilder.add(ModItems.GET_FORGE_POOL_SOUL,"获取锻造池的魂石");
+        translationBuilder.add(ModItems.GET_GAMBLE_POOL_SOUL,"获得赌博池的魂石");
 
         //药水效果
         translationBuilder.add(ModStatusEffects.MAZE_CURSE,"迷宫诅咒");
@@ -209,6 +240,10 @@ public class ModCNLanguageProvider extends FabricLanguageProvider {
         translationBuilder.add(ModEntities.HUGE_SLIME,"史莱姆(巨无霸款)");
         translationBuilder.add(ModEntities.PRIEST_SKELETON,"骷髅祭司");
         translationBuilder.add(ModEntities.GRAND_KNIGHT,"大骑士");
+        translationBuilder.add(ModEntities.SAND_WORM,"沙漠蠕虫");
+        translationBuilder.add(ModEntities.BARBARIAN_KING,"野蛮王");
+        translationBuilder.add(ModEntities.HORUS_EYE,"荷鲁斯之眼(?)");
+        translationBuilder.add(ModEntities.GREEDY,"贪婪者");
         translationBuilder.add(ModEntities.MISSILE,"弹幕");
         translationBuilder.add(ModEntities.MINDER,"看守者");
         translationBuilder.add(ModEntities.SHOOTER,"射击者");
@@ -216,6 +251,12 @@ public class ModCNLanguageProvider extends FabricLanguageProvider {
         translationBuilder.add(ModEntities.MUDDY_SPIDER,"泥泞蜘蛛");
         translationBuilder.add(ModEntities.TREASURE_HUNTER,"宝藏猎人");
         translationBuilder.add(ModEntities.TWINE_SOUL,"缠绕冤魂");
+        translationBuilder.add(ModEntities.CHEST_MIMIC,"宝箱怪");
+        translationBuilder.add(ModEntities.COBRA,"眼镜蛇");
+        translationBuilder.add(ModEntities.COIN_MONSTER,"金币怪");
+        translationBuilder.add(ModEntities.HUSK_VILLAGER,"尸壳村民");
+        translationBuilder.add(ModEntities.JAR_GREMLIN,"陶罐小鬼");
+        translationBuilder.add(ModEntities.SCARAB_BEETLE,"圣甲虫");
 
         //按键绑定
         translationBuilder.add("category.neko-adventure","猫的旅途");

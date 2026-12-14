@@ -283,10 +283,10 @@ public class MazeBlockEntity extends AbstractMazeBlockEntity{
                     world.setBlockState(wallPos,Blocks.AIR.getDefaultState());
                 }
                 else if (!currentState.isAir()) {
-                    if (currentState.equals(Blocks.BARRIER.getDefaultState())) {
-                        world.setBlockState(wallPos, Blocks.BARRIER.getDefaultState());
-                    }
-                    world.setBlockState(wallPos, sourceState);
+                    //房间里面的屏障就是空气
+                    world.setBlockState(wallPos, currentState.isOf(Blocks.BARRIER)
+                            ? Blocks.AIR.getDefaultState()
+                            : sourceState);
                 }
             }
         }

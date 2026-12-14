@@ -8,8 +8,12 @@ import com.nekoadventure.item.ModItems;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.SlabBlock;
+import net.minecraft.block.StairsBlock;
+import net.minecraft.block.WallBlock;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
+import net.minecraft.item.Items;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.util.Identifier;
@@ -33,6 +37,9 @@ public class ModBlocks {
     );
     public static final MazeRoomStageBlock MAZE_ROOM_STAGE_BLOCK=register(
             "maze_room_stage_block",new MazeRoomStageBlock(AbstractBlock.Settings.copy(Blocks.BEDROCK))
+    );
+    public static final StoredMobBlock STORED_MOB_BLOCK=register(
+            "stored_mob_block",new StoredMobBlock(AbstractBlock.Settings.copy(Blocks.BEDROCK))
     );
 
     //房间方块
@@ -93,6 +100,26 @@ public class ModBlocks {
     //传送至迷宫维度方块
     public static final CommonTPMazeBlock TP_DUNGEON_BLOCK =register(
             "tp_dungeon_block",new CommonTPMazeBlock(AbstractBlock.Settings.copy(Blocks.BEDROCK).nonOpaque(),"dungeon", ModItems.BROKEN_SWORD)
+    );
+    public static final CommonTPMazeBlock TP_DESERT_BLOCK =register(
+            "tp_desert_block",new CommonTPMazeBlock(AbstractBlock.Settings.copy(Blocks.BEDROCK).nonOpaque(),"desert", Items.DIAMOND_BLOCK)
+    );
+
+    //装饰性建筑方块
+    public static final Block GOLDEN_SANDSTONE = register(
+            "golden_sandstone",new Block(AbstractBlock.Settings.copy(Blocks.SANDSTONE))
+    );
+    public static final Block GOLDEN_CHISELED_SANDSTONE = register(
+            "golden_chiseled_sandstone",new Block(AbstractBlock.Settings.copy(Blocks.CHISELED_SANDSTONE))
+    );
+    public static final StairsBlock GOLDEN_SANDSTONE_STAIRS = register(
+            "golden_sandstone_stairs",new StairsBlock(Blocks.SANDSTONE.getDefaultState(),AbstractBlock.Settings.copy(Blocks.SANDSTONE))
+    );
+    public static final SlabBlock GOLDEN_SANDSTONE_SLAB = register(
+            "golden_sandstone_slab",new SlabBlock(AbstractBlock.Settings.copy(Blocks.SANDSTONE))
+    );
+    public static final WallBlock GOLDEN_SANDSTONE_WALL = register(
+            "golden_sandstone_wall",new WallBlock(AbstractBlock.Settings.copy(Blocks.SANDSTONE).solid())
     );
 
 

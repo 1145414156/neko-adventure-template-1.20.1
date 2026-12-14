@@ -4,7 +4,6 @@ import com.nekoadventure.NekoAdventure;
 import com.nekoadventure.entity.boss.*;
 import com.nekoadventure.entity.missile.MissileEntity;
 import com.nekoadventure.entity.mob.*;
-import com.nekoadventure.entity.particle.AbstractParticleEntity;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricEntityTypeBuilder;
 import net.minecraft.entity.EntityDimensions;
@@ -24,15 +23,6 @@ public class ModEntities  {
             FabricEntityTypeBuilder.create(SpawnGroup.MISC,
                             (EntityType<MissileEntity> entityType, World world) -> new MissileEntity(entityType, world))
                     .dimensions(EntityDimensions.fixed(0.2f, 0.2f))
-                    .disableSummon()
-                    .build()
-    );
-    public static final EntityType<AbstractParticleEntity> NEKO_PARTICLE_ENTITY = Registry.register(
-            Registries.ENTITY_TYPE,
-            new Identifier(NekoAdventure.MOD_ID, "neko_particle"),
-            FabricEntityTypeBuilder.create(SpawnGroup.MISC,
-                            (EntityType<AbstractParticleEntity> entityType, World world) -> new AbstractParticleEntity(entityType, world))
-                    .dimensions(EntityDimensions.fixed(0.0f, 0.0f))
                     .disableSummon()
                     .build()
     );
@@ -132,7 +122,20 @@ public class ModEntities  {
                             CoinMonsterEntity::new)
                     .dimensions(EntityDimensions.fixed(0.5f,0.75f)).build()
     );
-
+    public static final EntityType<HuskVillagerEntity> HUSK_VILLAGER=Registry.register(
+            Registries.ENTITY_TYPE,
+            new Identifier(NekoAdventure.MOD_ID,"husk_villager"),
+            FabricEntityTypeBuilder.create(SpawnGroup.MONSTER,
+                    HuskVillagerEntity::new)
+                    .dimensions(EntityDimensions.fixed(0.6f,2.1f)).build()
+    );
+    public static final EntityType<DustHuskEntity> DUST_HUSK=Registry.register(
+            Registries.ENTITY_TYPE,
+            new Identifier(NekoAdventure.MOD_ID,"dust_husk"),
+            FabricEntityTypeBuilder.create(SpawnGroup.MONSTER,
+                            DustHuskEntity::new)
+                    .dimensions(EntityDimensions.fixed(0.6f,2.1f)).build()
+    );
 
     //boss
     public static final EntityType<HugeSlimeEntity> HUGE_SLIME=Registry.register(
@@ -173,7 +176,30 @@ public class ModEntities  {
                     .disableSummon()
                     .build()
     );
-
+    public static final EntityType<BarbarianKingEntity> BARBARIAN_KING=Registry.register(
+            Registries.ENTITY_TYPE,
+            new Identifier(NekoAdventure.MOD_ID,"barbarian_king"),
+            FabricEntityTypeBuilder.create(SpawnGroup.MONSTER,
+                            BarbarianKingEntity::new)
+                    .dimensions(EntityDimensions.fixed(2.1f, 5.25f))
+                    .build()
+    );
+    public static final EntityType<HorusEyeEntity> HORUS_EYE=Registry.register(
+            Registries.ENTITY_TYPE,
+            new Identifier(NekoAdventure.MOD_ID,"horus_eye"),
+            FabricEntityTypeBuilder.create(SpawnGroup.MONSTER,
+                            HorusEyeEntity::new)
+                    .dimensions(EntityDimensions.fixed(2.1f, 2.1f))
+                    .build()
+    );
+    public static final EntityType<GreedyEntity> GREEDY=Registry.register(
+            Registries.ENTITY_TYPE,
+            new Identifier(NekoAdventure.MOD_ID,"greedy"),
+            FabricEntityTypeBuilder.create(SpawnGroup.MONSTER,
+                            GreedyEntity::new)
+                    .dimensions(EntityDimensions.fixed(0.6f, 1.99f))
+                    .build()
+    );
     public static void initialize(){
         FabricDefaultAttributeRegistry.register(ModEntities.TWINE_SOUL, TwineSoulEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(ModEntities.TREASURE_HUNTER, TreasureHunterEntity.createAttributes());
@@ -188,11 +214,16 @@ public class ModEntities  {
         FabricDefaultAttributeRegistry.register(ModEntities.JAR_GREMLIN_BODY,JarGremlinBodyEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(ModEntities.CHEST_MIMIC,ChestMimicEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(ModEntities.COIN_MONSTER,CoinMonsterEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(ModEntities.BARBARIAN_KING,BarbarianKingEntity.createBarbarianKingAttributes());
+        FabricDefaultAttributeRegistry.register(ModEntities.HUSK_VILLAGER,HuskVillagerEntity.createHuskVillagerAttributes());
+        FabricDefaultAttributeRegistry.register(ModEntities.DUST_HUSK,DustHuskEntity.createDustHuskAttributes());
 
         FabricDefaultAttributeRegistry.register(ModEntities.HUGE_SLIME,HugeSlimeEntity.createHugeSlimeAttributes());
         FabricDefaultAttributeRegistry.register(ModEntities.PRIEST_SKELETON,PriestSkeletonEntity.createPriestSkeletonAttributes());
         FabricDefaultAttributeRegistry.register(ModEntities.GRAND_KNIGHT,GrandKnightEntity.createGrandKnightAttributes());
         FabricDefaultAttributeRegistry.register(ModEntities.SAND_WORM,SandWormEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(ModEntities.HORUS_EYE,HorusEyeEntity.createHorusEyeAttributes());
+        FabricDefaultAttributeRegistry.register(ModEntities.GREEDY,GreedyEntity.createGreedyAttributes());
     }
 
 }

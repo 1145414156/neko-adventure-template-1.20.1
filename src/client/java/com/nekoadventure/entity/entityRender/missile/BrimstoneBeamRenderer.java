@@ -15,7 +15,7 @@ import java.util.Comparator;
 import java.util.List;
 
 /**
- * 为硫磺火光柱制作的专门的弧形段渲染。
+ * 为硫磺火/激光光柱制作的专门的弧形段渲染。
  * 每节以自身位置为起点、沿自身视野出发，弯向下一节：终点取下一节视野前方一格，
  */
 public final class BrimstoneBeamRenderer {
@@ -31,16 +31,18 @@ public final class BrimstoneBeamRenderer {
     }
     @Nullable
     public static MissileEntity findNext(MissileEntity entity) {
-        if (entity.getFlag() >= (int) entity.getRange()) {
+        if (!(entity.getMissileModelType()==MissileModelType.BRIMSTONE||
+                entity.getMissileModelType()==MissileModelType.VERTICAL_TEXTURE )|| entity.getFlag() >= (int) entity.getRange()) {
             return null;
         }
+        MissileModelType type = entity.getMissileModelType();
         int nextFlag = entity.getFlag() + 1;
         Entity owner = entity.getOwner();
         List<MissileEntity> candidates = entity.getWorld().getEntitiesByClass(
                 MissileEntity.class,
                 entity.getBoundingBox().expand(SEARCH_RADIUS),
                 e -> e != entity
-                        && e.getMissileModelType() == MissileModelType.BRIMSTONE
+                        && e.getMissileModelType() == type
                         && e.getFlag() == nextFlag
                         && e.getOwner() == owner
         );

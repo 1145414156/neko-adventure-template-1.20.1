@@ -86,7 +86,7 @@ public class SandWormEntityModel extends SinglePartEntityModel<SandWormEntity> {
 		this.updateAnimation(entity.ACCELERATION_SKILL_ANI, SandWormEntityModelAnimation.acceleration,animationProgress,1.0f);
 		this.updateAnimation(entity.BARRAGE_SKILL_ANI, SandWormEntityModelAnimation.barrage,animationProgress,1.0f);
 
-
+		this.main.pitch = -headPitch * (float) (Math.PI / 180.0);
 	}
 
 	@Override

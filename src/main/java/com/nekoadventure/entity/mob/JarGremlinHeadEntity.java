@@ -226,7 +226,7 @@ public class JarGremlinHeadEntity extends HostileEntity implements Monster {
                 32.0,
                 20,
                 5.0);
-        missile.setMissileModelType(MissileModelType.BULLET);
+        missile.setMissileModelType(MissileModelType.TEXTURE);
         double pitch = Math.toDegrees(Math.atan2(-direction.y,
                 Math.sqrt(direction.x * direction.x + direction.z * direction.z)));
         missile.setPosition(pos);

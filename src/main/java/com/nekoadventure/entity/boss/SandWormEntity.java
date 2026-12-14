@@ -4,13 +4,16 @@ import com.nekoadventure.effect.ModStatusEffects;
 import com.nekoadventure.entity.ModEntities;
 import com.nekoadventure.entity.missile.MissileEntity;
 import com.nekoadventure.item.ModItems;
+import com.nekoadventure.network.mob.FloorShakeNetworking;
 import com.nekoadventure.network.mob.ScreenShakeNetworking;
 import com.nekoadventure.other.itemApart.SpawnRandomSoulItems;
 import com.nekoadventure.other.mobApart.AttackTypes;
+import com.nekoadventure.other.mobApart.BulletEffectHandler;
 import com.nekoadventure.other.mobApart.MissileModelType;
 import com.nekoadventure.sound.ModSoundEvents;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.Blocks;
 import net.minecraft.entity.*;
 import net.minecraft.entity.ai.control.MoveControl;
 import net.minecraft.entity.ai.goal.*;
@@ -19,6 +22,7 @@ import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.boss.BossBar;
 import net.minecraft.entity.boss.ServerBossBar;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.damage.DamageTypes;
 import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
@@ -27,7 +31,9 @@ import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.Monster;
+import net.minecraft.entity.mob.PathAwareEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.projectile.FireballEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -36,27 +42,30 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayDeque;
-import java.util.ArrayList;
-import java.util.Deque;
-import java.util.List;
-public class SandWormEntity extends HostileEntity implements Monster {
-    public static final int SEGMENT_COUNT = 10;
-    public static final double SEGMENT_SPACING = 2.5;
-    private static final double SAMPLE_DISTANCE = 0.25;
+import java.util.*;
+import java.util.stream.Stream;
+
+public class SandWormEntity extends HostileEntity implements Monster, BulletEffectHandler {
+    public static final int BODY_COUNT = 10;
+    public static final double BODY_SPACING = 2.5;
+    private static final double BODY_DISTANCE = 0.25;
     private static final double FOLLOW_FACTOR = 0.6;
     private static final float CLIENT_TURN_STRENGTH = 0.4F;
+    private static final float MAX_YAW_CHANGE_PER_TICK = 3.0F;
 
     private final Deque<Vec3d> positionHistory = new ArrayDeque<>();
     private final List<SandWormBodyEntity> body = new ArrayList<>();
     private Vec3d lastRecordedPos;
     private long lastHurtTime = Long.MIN_VALUE;
+    private float tickStartYaw;
 
     private final ServerBossBar bossBar = new ServerBossBar(
             this.getDisplayName(), BossBar.Color.PURPLE, BossBar.Style.PROGRESS);
@@ -70,11 +79,10 @@ public class SandWormEntity extends HostileEntity implements Monster {
     public final AnimationState ACCELERATION_SKILL_ANI = new AnimationState();
     @Environment(EnvType.CLIENT)
     public final AnimationState BARRAGE_SKILL_ANI = new AnimationState();
-    public static final int DASH_SKILL_DURATION = 60;
-    public static final int BULLET_SKILL_DURATION = 90;
-    public static final int SUCK_SKILL_DURATION = 100;
-    public static final int ACCELERATION_SKILL_DURATION = 20;
-    public static final int BARRAGE_SKILL_DURATION = 80;
+    // 0.冲刺 1.弹幕 2.吸取 3.加速 4.弹幕齐射 5.钻地
+    private static final int[] SKILL_DURATIONS = {60, 90, 100, 20, 80, 200};
+    private static final int[] BURROW_ATTACK_TICKS = {40, 80, 120, 160, 200};
+
     private static final TrackedData<Integer> ACTIVE_SKILL =
             DataTracker.registerData(SandWormEntity.class, TrackedDataHandlerRegistry.INTEGER);
     private int playedSkill = -1;
@@ -84,7 +92,7 @@ public class SandWormEntity extends HostileEntity implements Monster {
     private Vec3d dashStartPos;
     private Vec3d dashDirection;
     private boolean isDashing = false;
-
+    private double burrowSurfaceY;
     public SandWormEntity(EntityType<? extends HostileEntity> entityType, World world) {
         super(entityType, world);
         this.moveControl = new SmoothMoveControl(this);
@@ -92,25 +100,39 @@ public class SandWormEntity extends HostileEntity implements Monster {
 
     public static DefaultAttributeContainer.Builder createAttributes() {
         return MobEntity.createMobAttributes()
-                .add(EntityAttributes.GENERIC_MAX_HEALTH, 200.0D)
-                .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 8.0D)
-                .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.29D)
+                .add(EntityAttributes.GENERIC_MAX_HEALTH, 250.0D)
+                .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 5.0D)
+                .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.27D)
                 .add(EntityAttributes.GENERIC_FOLLOW_RANGE, 64.0D)
-                .add(EntityAttributes.GENERIC_ARMOR, 4.0D)
-                .add(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, 0.5D);
+                .add(EntityAttributes.GENERIC_ARMOR, 6.0D)
+                .add(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, 0.9D);
     }
 
     @Override
     protected void initGoals() {
         this.targetSelector.add(0, new RevengeGoal(this));
         this.targetSelector.add(1, new ActiveTargetGoal<>(this, PlayerEntity.class, 10, false, false,
-                livingEntity -> Math.abs(livingEntity.getY() - this.getY()) <= 12.0));
+                livingEntity -> Math.abs(livingEntity.getY() - this.getY()) <= 48.0));
         this.goalSelector.add(1, new SwimGoal(this));
-        this.goalSelector.add(2, new MeleeAttackGoal(this, 1.0D, false));
+        this.goalSelector.add(2, new CustomMeleeAttackGoal(this, 1.0D, false));
         this.goalSelector.add(3, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
         this.goalSelector.add(4, new LookAroundGoal(this));
         this.goalSelector.add(5, new WanderAroundGoal(this, 0.8D));
     }
+
+    private static class CustomMeleeAttackGoal extends MeleeAttackGoal {
+        private static final double MELEE_RANGE = 3.0;
+
+        public CustomMeleeAttackGoal(PathAwareEntity mob, double speed, boolean pauseWhenMobIdle) {
+            super(mob, speed, pauseWhenMobIdle);
+        }
+
+        @Override
+        protected double getSquaredMaxAttackDistance(LivingEntity target) {
+            return MELEE_RANGE * MELEE_RANGE;
+        }
+    }
+
     @Override
     protected void initDataTracker() {
         super.initDataTracker();
@@ -119,7 +141,7 @@ public class SandWormEntity extends HostileEntity implements Monster {
 
     @Override
     public EntityGroup getGroup() {
-        return EntityGroup.UNDEAD;
+        return EntityGroup.ARTHROPOD;
     }
 
     @Override
@@ -143,8 +165,9 @@ public class SandWormEntity extends HostileEntity implements Monster {
     @Override
     public void tick() {
         float bodyYawBefore = this.bodyYaw;
+        this.tickStartYaw = this.getYaw();
         super.tick();
-
+        this.noClip=false;
         if (this.getWorld().isClient) {
             if (this.dataTracker.get(ACTIVE_SKILL) == 2) {
                 spawnSuckParticle(this.getWorld());
@@ -155,37 +178,44 @@ public class SandWormEntity extends HostileEntity implements Monster {
             this.smoothClientHeadRotation(bodyYawBefore);
             return;
         }
-
         this.bossBar.setPercent(this.getHealth() / this.getMaxHealth());
         if (this.isDead()) {
             return;
         }
-
-
-        if (this.skillStage != 0 && this.skill >= 0&&skill!=0&&skill!=3&&skill!=4) {
-            this.setVelocity(new Vec3d(0,this.getVelocity().y,0));
+        List<? extends PlayerEntity> players=this.getWorld().getPlayers();
+        if (!players.isEmpty()){
+            players.forEach(p-> p.addStatusEffect(new StatusEffectInstance(ModStatusEffects.BOSS_FIGHT,40,0,false,false,true)));
         }
+
+        if (this.skillStage != 0 && this.skill >= 0 && skill != 0 && skill != 3 && skill != 4) {
+            this.setVelocity(Vec3d.ZERO);
+        }
+        this.limitYawChange();
         this.applySkill();
         this.syncHeadRotation();
         Vec3d currentPos = this.getPos();
+        this.body.removeIf(Entity::isRemoved);
+        if (this.isBurrowBodyMode()) {
+            this.updateBurrowBodyChain(currentPos);
+            return;
+        }
         if (this.lastRecordedPos == null) {
             this.lastRecordedPos = currentPos;
             this.positionHistory.addFirst(currentPos);
-        } else if (currentPos.distanceTo(this.lastRecordedPos) >= SAMPLE_DISTANCE) {
+        } else if (currentPos.distanceTo(this.lastRecordedPos) >= BODY_DISTANCE) {
             this.lastRecordedPos = currentPos;
             this.positionHistory.addFirst(currentPos);
         }
-        double neededLength = (SEGMENT_COUNT + 1) * SEGMENT_SPACING;
-        int maxHistory = (int) Math.ceil(neededLength / SAMPLE_DISTANCE) + 4;
+        double neededLength = (BODY_COUNT + 1) * BODY_SPACING;
+        int maxHistory = (int) Math.ceil(neededLength / BODY_DISTANCE) + 4;
         while (this.positionHistory.size() > maxHistory) {
             this.positionHistory.removeLast();
         }
-        this.body.removeIf(Entity::isRemoved);
-        for (int index = 0; index < SEGMENT_COUNT; index++) {
-            if (getSegmentByIndex(index) != null) {
+        for (int index = 0; index < BODY_COUNT; index++) {
+            if (getBodyByIndex(index) != null) {
                 continue;
             }
-            Vec3d initPos = getPointBehind((index + 1) * SEGMENT_SPACING);
+            Vec3d initPos = getPointBehind((index + 1) * BODY_SPACING);
             if (initPos == null) {
                 break;
             }
@@ -196,12 +226,12 @@ public class SandWormEntity extends HostileEntity implements Monster {
             this.body.add(seg);
             this.getWorld().spawnEntity(seg);
         }
-        for (int index = 0; index < SEGMENT_COUNT; index++) {
-            SandWormBodyEntity seg = getSegmentByIndex(index);
+        for (int index = 0; index < BODY_COUNT; index++) {
+            SandWormBodyEntity seg = getBodyByIndex(index);
             if (seg == null) {
                 continue;
             }
-            Vec3d target = getPointBehind((index + 1) * SEGMENT_SPACING);
+            Vec3d target = getPointBehind((index + 1) * BODY_SPACING);
             if (target == null) {
                 seg.setVelocity(Vec3d.ZERO);
                 seg.velocityModified = true;
@@ -211,7 +241,7 @@ public class SandWormEntity extends HostileEntity implements Monster {
             seg.setVelocity(velocity);
             seg.velocityModified = true;
 
-            Vec3d prevPos = index == 0 ? currentPos : getSegmentPos(index - 1, currentPos);
+            Vec3d prevPos = index == 0 ? currentPos : getBodyPos(index - 1, currentPos);
             Vec3d dir = prevPos.subtract(seg.getPos());
             if (dir.lengthSquared() > 0.001) {
                 dir = dir.normalize();
@@ -223,12 +253,62 @@ public class SandWormEntity extends HostileEntity implements Monster {
             }
         }
     }
+
+    private boolean isBurrowBodyMode() {
+        return this.skillStage != 0 && this.skill == 5;
+    }
+
+    private void updateBurrowBodyChain(Vec3d headPos) {
+        for (int index = 0; index < BODY_COUNT; index++) {
+            Vec3d anchor = new Vec3d(
+                    headPos.x,
+                    headPos.y - (index + 1) * BODY_SPACING,
+                    headPos.z);
+            SandWormBodyEntity seg = getBodyByIndex(index);
+            if (seg == null) {
+                seg = new SandWormBodyEntity(ModEntities.SAND_WORM_BODY, this.getWorld());
+                seg.setHead(this);
+                seg.setBodyIndex(index);
+                seg.setPosition(anchor.x, anchor.y, anchor.z);
+                this.body.add(seg);
+                this.getWorld().spawnEntity(seg);
+            } else {
+                seg.setPosition(anchor.x, anchor.y, anchor.z);
+                seg.setVelocity(Vec3d.ZERO);
+                seg.velocityModified = true;
+            }
+            seg.setYaw(this.getYaw());
+            seg.setPitch(-90.0F);
+        }
+        this.positionHistory.clear();
+        int pointsCount = (int) Math.ceil((BODY_COUNT + 1) * BODY_SPACING / BODY_DISTANCE) + 4;
+        for (int i = 0; i < pointsCount; i++) {
+            this.positionHistory.addLast(new Vec3d(headPos.x, headPos.y - i * BODY_DISTANCE, headPos.z));
+        }
+        this.lastRecordedPos = headPos;
+    }
+
     private void syncHeadRotation() {
         this.headYaw = this.getYaw();
         this.bodyYaw = this.getYaw();
     }
+
+    private void limitYawChange() {
+        float delta = MathHelper.wrapDegrees(this.getYaw() - this.tickStartYaw);
+        if (Math.abs(delta) > MAX_YAW_CHANGE_PER_TICK) {
+            this.setYaw(MathHelper.wrapDegrees(
+                    this.tickStartYaw + Math.signum(delta) * MAX_YAW_CHANGE_PER_TICK));
+        }
+    }
+
     @Environment(EnvType.CLIENT)
     private void smoothClientHeadRotation(float lastBodyYaw) {
+        int active = this.dataTracker.get(ACTIVE_SKILL);
+        if (active == 1 || active == 2 || active == 4) {
+            this.bodyYaw = this.getYaw();
+            this.headYaw = this.getYaw();
+            return;
+        }
         float delta = MathHelper.wrapDegrees(this.getYaw() - lastBodyYaw);
         float strength = Math.abs(delta) > 30.0F ? 0.8F : CLIENT_TURN_STRENGTH;
         float yaw = MathHelper.lerpAngleDegrees(strength, lastBodyYaw, this.getYaw());
@@ -258,8 +338,22 @@ public class SandWormEntity extends HostileEntity implements Monster {
             this.playedSkill = activeSkill;
         }
     }
+
+    @Override
+    public void applyBulletEffect(MissileEntity bullet){
+        //技能5
+        if (bullet.getFlag()==5&&bullet.age%3==0&&bullet.getMissileModelType()!=MissileModelType.LARGE_BRIMSTONE){
+            if (this.getWorld()instanceof ServerWorld serverWorld){
+                int blockX = bullet.getBlockX();
+                int blockZ = bullet.getBlockZ();
+                int surfaceY = findGroundY(serverWorld,blockX,blockZ,MathHelper.floor(bullet.getY()));
+                FloorShakeNetworking.sendToAll(serverWorld,new BlockPos(blockX,surfaceY-1,blockZ),
+                        0.5,2.0f,2.0f);
+            }
+        }
+    }
+
     private void applySkill() {
-        //0.冲撞；1.弹幕；2.吸入；3.加速；4.压制
         if (skillTick > 0) {
             skillTick--;
             if (skillStage != 0) {
@@ -269,6 +363,7 @@ public class SandWormEntity extends HostileEntity implements Monster {
                     case 2 -> suckSkill();
                     case 3 -> accelerationSkill();
                     case 4 -> barrageSkill();
+                    case 5 -> burrowSkill();
                 }
             }
         } else if (skillStage == 0) {
@@ -277,14 +372,9 @@ public class SandWormEntity extends HostileEntity implements Monster {
                 skillStage = 0;
                 return;
             }
-            skill = this.random.nextInt(5);
-            switch (skill) {
-                case 0 -> skillTick = DASH_SKILL_DURATION;
-                case 1 -> skillTick = BULLET_SKILL_DURATION;
-                case 2 -> skillTick = SUCK_SKILL_DURATION;
-                case 3 -> skillTick = ACCELERATION_SKILL_DURATION;
-                case 4 -> skillTick = BARRAGE_SKILL_DURATION;
-            }
+            skill = this.random.nextInt(6);
+            //0.冲刺，1.弹幕，2.吸取，3.加速，4.弹幕齐射，5.钻地
+            skillTick = SKILL_DURATIONS[skill];
             skillStage++;
             this.dataTracker.set(ACTIVE_SKILL, skill);
         } else {
@@ -294,12 +384,12 @@ public class SandWormEntity extends HostileEntity implements Monster {
             this.dataTracker.set(ACTIVE_SKILL, -1);
         }
     }
+
     private void dashSkill() {
-        int times = -(skillTick - DASH_SKILL_DURATION);
+        int times = -(skillTick - SKILL_DURATIONS[0]);
         if (times <= 0) {
             return;
-        }
-        else if (times < 30) {
+        } else if (times < 30) {
             this.setVelocity(0, this.getVelocity().y, 0);
         }
         else if (times == 30) {
@@ -318,9 +408,9 @@ public class SandWormEntity extends HostileEntity implements Monster {
             }
             this.dashDirection = dir.normalize();
             this.isDashing = true;
-
             this.playSound(SoundEvents.ENTITY_RAVAGER_ROAR, 1.0F, 0.8F);
         }
+
         if (times > 30 && times <= 60 && this.isDashing) {
             double progress = (times - 30) / 30.0;
             Vec3d newPos = this.dashStartPos.add(this.dashDirection.multiply(32.0 * progress));
@@ -341,9 +431,9 @@ public class SandWormEntity extends HostileEntity implements Monster {
                         0.05
                 );
 
-                if (this.getWorld().getBlockCollisions(this, this.getBoundingBox().expand(1.0,0,1.0)).iterator().hasNext()) {
-                    skillTick=0;
-                    times=60;
+                if (this.getWorld().getBlockCollisions(this, this.getBoundingBox().expand(1.0, 0, 1.0)).iterator().hasNext()) {
+                    skillTick = 0;
+                    times = 60;
                 }
             }
 
@@ -355,12 +445,12 @@ public class SandWormEntity extends HostileEntity implements Monster {
     }
 
     private void bulletSkill() {
-        int times = -(skillTick - BULLET_SKILL_DURATION);
+        int times = -(skillTick - SKILL_DURATIONS[1]);
         LivingEntity target = this.getTarget();
-        if (target == null) {
-            return;
-        }
-        if (this.getWorld().getBlockCollisions(this, this.getBoundingBox().expand(0.5,0,0.5)).iterator().hasNext()) {
+        if (target == null) {return;}
+        this.noClip = true;
+
+        if (this.getWorld() instanceof ServerWorld&&this.isTouchingBarrier((ServerWorld) this.getWorld())) {
             this.skillTick = 0;
             this.setVelocity(0, this.getVelocity().y, 0);
             this.velocityModified = true;
@@ -369,8 +459,8 @@ public class SandWormEntity extends HostileEntity implements Monster {
         this.getNavigation().stop();
         double orbitAngle = (times * 5.0) % 360.0;
         double rad = Math.toRadians(orbitAngle);
-        double orbitX = target.getX() + Math.cos(rad) * 12.0;
-        double orbitZ = target.getZ() + Math.sin(rad) * 12.0;
+        double orbitX = target.getX() + Math.cos(rad) * 6.0;
+        double orbitZ = target.getZ() + Math.sin(rad) * 6.0;
         Vec3d diff = new Vec3d(orbitX - this.getX(), 0, orbitZ - this.getZ());
         double dist = diff.length();
         if (dist > 0.05) {
@@ -404,15 +494,26 @@ public class SandWormEntity extends HostileEntity implements Monster {
             }
         }
     }
+    private boolean isTouchingBarrier(ServerWorld serverWorld) {
+        Box box = this.getBoundingBox().expand(0.5, 0, 0.5);
+        BlockPos min = BlockPos.ofFloored(box.minX, box.minY, box.minZ);
+        BlockPos max = BlockPos.ofFloored(box.maxX, box.maxY, box.maxZ);
+        for (BlockPos p : BlockPos.iterate(min, max)) {
+            if (serverWorld.getBlockState(p).isOf(Blocks.BARRIER)) {
+                return true;
+            }
+        }
+        return false;
+    }
 
     private void suckSkill() {
-        int times = -(skillTick - SUCK_SKILL_DURATION);
+        int times = -(skillTick - SKILL_DURATIONS[2]);
         if (times <= 0) {
             return;
         }
         LivingEntity target = this.getTarget();
         this.getNavigation().stop();
-        if (target==null){
+        if (target == null) {
             return;
         }
 
@@ -423,7 +524,7 @@ public class SandWormEntity extends HostileEntity implements Monster {
         this.setYaw(yaw);
         this.setPitch(pitch);
 
-        Vec3d center = this.getEyePos().add(0,-1.5,0);
+        Vec3d center = this.getEyePos().add(0, -1.5, 0);
         Vec3d lookVec = this.getRotationVec(1.0F);
         Vec3d horizontalLook = new Vec3d(lookVec.x, 0, lookVec.z).normalize();
         double absorbRange = 32.0;
@@ -433,13 +534,32 @@ public class SandWormEntity extends HostileEntity implements Monster {
                 this.getBoundingBox().expand(absorbRange),
                 e -> e != this && e.isAlive()
         );
+        List<FireballEntity> fireballEntities = this.getWorld().getEntitiesByClass(
+                FireballEntity.class,
+                this.getBoundingBox().expand(absorbRange),
+                e -> true
+        );
 
-        for (LivingEntity entity : targets) {
+        List<Entity> entities = Stream.concat(targets.stream(), fireballEntities.stream()).toList();
+
+        for (Entity entity : entities) {
             Vec3d diff = center.subtract(entity.getBoundingBox().getCenter());
             double distance = diff.length();
             if (distance < 0.01 || distance > absorbRange) {
                 continue;
             }
+
+            if (entity instanceof FireballEntity fireball && distance < 3.0) {
+                Vec3d toSelf = this.getEyePos().subtract(fireball.getPos()).normalize();
+                fireball.setVelocity(toSelf.multiply(3.0));
+                fireball.velocityModified = true;
+                this.skillTick = 0;
+                this.setVelocity(Vec3d.ZERO);
+                this.velocityModified = true;
+                this.playSound(SoundEvents.ENTITY_GENERIC_EXPLODE, 1.0F, 1.0F);
+                return;
+            }
+
             Vec3d horizontalToTarget = new Vec3d(
                     entity.getX() - this.getX(), 0, entity.getZ() - this.getZ());
             if (horizontalToTarget.lengthSquared() > 0.1) {
@@ -449,17 +569,18 @@ public class SandWormEntity extends HostileEntity implements Monster {
                 }
             }
 
-            double strength = 0.02 + 0.06 * (1.0 - distance / absorbRange);
+            double strength = 0.005 + 0.01 * (1.0 - distance / absorbRange);
             Vec3d pull = diff.multiply(strength / distance);
             entity.addVelocity(pull.x, pull.y, pull.z);
             entity.velocityModified = true;
         }
+
         if (this.getWorld() instanceof ServerWorld serverWorld) {
             float randomYaw = this.getYaw() + (this.random.nextFloat() * 180.0f - 90.0f);
             double spawnDist = 14.0 + this.random.nextDouble() * 6.0;
             double rad = Math.toRadians(randomYaw);
             double spawnX = this.getX() - Math.sin(rad) * spawnDist;
-            double spawnY = this.getEyeY()-1.5;
+            double spawnY = this.getEyeY() - 1.5;
             double spawnZ = this.getZ() + Math.cos(rad) * spawnDist;
             Vec3d spawnPos = new Vec3d(spawnX, spawnY, spawnZ);
             Vec3d toSelf = this.getEyePos().subtract(spawnPos);
@@ -469,40 +590,41 @@ public class SandWormEntity extends HostileEntity implements Monster {
             double actualDist = toSelf.length();
             MissileEntity bullet = getMissileEntity(this, actualDist, 60, 2);
             bullet.setTreadable(true);
-            bullet.setPosition(spawnPos.x, spawnPos.y-0.75, spawnPos.z);
+            bullet.setPosition(spawnPos.x, spawnPos.y - 0.75, spawnPos.z);
             bullet.setYaw(bulletYaw);
             bullet.setPitch(bulletPitch);
             serverWorld.spawnEntity(bullet);
             serverWorld.playSound(null, spawnPos.x, spawnPos.y, spawnPos.z,
                     SoundEvents.BLOCK_DISPENSER_LAUNCH, SoundCategory.HOSTILE, 1.0f, 0.8f);
         }
-        if (times==80){
-            List<PlayerEntity> playerEntities=this.getWorld().getEntitiesByClass(
+
+        if (times == 80) {
+            List<PlayerEntity> playerEntities = this.getWorld().getEntitiesByClass(
                     PlayerEntity.class,
                     this.getBoundingBox().expand(12),
-                    e-> true
+                    e -> true
             );
-            int range=16;
+            int range = 16;
             double spacing = 1.0;
             double cubeSize = 0.5;
             for (int length = 1; length <= range; length++) {
-                Vec3d mobPos = this.getEyePos().add(0,-1.2,0);
+                Vec3d mobPos = this.getEyePos().add(0, -1.2, 0);
                 Vec3d lookDirection = this.getRotation(this.getYaw());
-                MissileEntity missile=getMissileEntity(this,range,20,3);
+                MissileEntity missile = getMissileEntity(this, range, 20, 3);
                 missile.setFlag(length);
                 AttackTypes brimstoneType = new AttackTypes(AttackTypes.AttackType.BRIMSTONE);
                 missile.setAttackType(brimstoneType);
                 missile.setTreadable(true);
-                missile.setMissileModelType(MissileModelType.BRIMSTONE);
+                missile.setMissileModelType(MissileModelType.LARGE_BRIMSTONE);
                 Vec3d spawnPos = mobPos.add(lookDirection.multiply(length * spacing - cubeSize / 2));
-                missile.setPos(spawnPos.x, this.getEyeY()-1.2, spawnPos.z);
+                missile.setPos(spawnPos.x, this.getBoundingBox().getCenter().y, spawnPos.z);
                 missile.setYaw(this.getYaw());
                 missile.setPitch(0);
                 this.getWorld().spawnEntity(missile);
                 this.getWorld().playSound(null, this.getBlockPos(), ModSoundEvents.BRIMSTONE_ATTACK,
                         SoundCategory.HOSTILE, 0.1F, 1.3F);
                 for (PlayerEntity playerEntity : playerEntities) {
-                    if (playerEntity instanceof ServerPlayerEntity){
+                    if (playerEntity instanceof ServerPlayerEntity) {
                         ScreenShakeNetworking.sendToPlayer((ServerPlayerEntity) playerEntity, 20, 0.1F);
                     }
                 }
@@ -511,22 +633,23 @@ public class SandWormEntity extends HostileEntity implements Monster {
     }
 
     private void accelerationSkill() {
-         int times = -(skillTick - ACCELERATION_SKILL_DURATION);
-         if (times == 1) {
-             if (this.getWorld() instanceof ServerWorld serverWorld) {
-                 serverWorld.spawnParticles(
-                         ParticleTypes.CLOUD,
-                         this.getX()+random.nextFloat()-0.5, this.getY()+random.nextFloat()-0.5, this.getZ()+random.nextFloat()-0.5,
-                         100,
-                         1.0, 1.0, 1.0,
-                         0.01
-                 );
-                 this.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED,200,1,false,false));
-             }
-         }
+        int times = -(skillTick - SKILL_DURATIONS[3]);
+        if (times == 1) {
+            if (this.getWorld() instanceof ServerWorld serverWorld) {
+                serverWorld.spawnParticles(
+                        ParticleTypes.CLOUD,
+                        this.getX() + random.nextFloat() - 0.5, this.getY() + random.nextFloat() - 0.5, this.getZ() + random.nextFloat() - 0.5,
+                        100,
+                        1.0, 1.0, 1.0,
+                        0.01
+                );
+                this.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, 200, 1, false, false));
+            }
+        }
     }
+
     private void barrageSkill() {
-        int times = -(skillTick - BARRAGE_SKILL_DURATION);
+        int times = -(skillTick - SKILL_DURATIONS[4]);
         if (times <= 0) {
             return;
         }
@@ -542,8 +665,8 @@ public class SandWormEntity extends HostileEntity implements Monster {
             this.setYaw(yaw);
             this.setPitch(pitch);
         }
-        if (times % 5 == 0&&times<80) {
-            Vec3d spawnPos = this.getEyePos().add(0, -0.75, 0);
+        if (times % 5 == 0 && times < 80) {
+            Vec3d spawnPos = this.getBoundingBox().getCenter();
             float baseYaw = this.getYaw();
             for (int i = 0; i < 3; i++) {
                 float offsetYaw = -20.0f + 20.0f * i;
@@ -555,40 +678,134 @@ public class SandWormEntity extends HostileEntity implements Monster {
                 this.getWorld().spawnEntity(bullet);
             }
             this.playSound(SoundEvents.BLOCK_DISPENSER_LAUNCH, 1.0f, 0.6f);
-        }
-        else if (times == 80){
-            List<PlayerEntity> playerEntities=this.getWorld().getEntitiesByClass(
+        } else if (times == 80) {
+            List<PlayerEntity> playerEntities = this.getWorld().getEntitiesByClass(
                     PlayerEntity.class,
                     this.getBoundingBox().expand(12),
-                    e-> true
+                    e -> true
             );
-            int range=12;
+            int range = 12;
             double spacing = 1.0;
             double cubeSize = 0.5;
             for (int length = 1; length <= range; length++) {
-                Vec3d mobPos = this.getEyePos().add(0,-1.2,0);
+                Vec3d mobPos = this.getEyePos().add(0, -1.2, 0);
                 Vec3d lookDirection = this.getRotation(this.getYaw());
-                MissileEntity missile=getMissileEntity(this,range,20,4);
+                MissileEntity missile = getMissileEntity(this, range, 20, 4);
                 missile.setFlag(length);
                 AttackTypes brimstoneType = new AttackTypes(AttackTypes.AttackType.BRIMSTONE);
                 missile.setAttackType(brimstoneType);
                 missile.setTreadable(true);
-                missile.setMissileModelType(MissileModelType.BRIMSTONE);
+                missile.setMissileModelType(MissileModelType.LARGE_BRIMSTONE);
                 Vec3d spawnPos = mobPos.add(lookDirection.multiply(length * spacing - cubeSize / 2));
-                missile.setPos(spawnPos.x, this.getEyeY()-1.2, spawnPos.z);
+                missile.setPos(spawnPos.x, this.getEyeY() - 1.2, spawnPos.z);
                 missile.setYaw(this.getYaw());
                 missile.setPitch(0);
                 this.getWorld().spawnEntity(missile);
                 this.getWorld().playSound(null, this.getBlockPos(), ModSoundEvents.BRIMSTONE_ATTACK,
                         SoundCategory.HOSTILE, 0.1F, 1.3F);
                 for (PlayerEntity playerEntity : playerEntities) {
-                    if (playerEntity instanceof ServerPlayerEntity){
+                    if (playerEntity instanceof ServerPlayerEntity) {
                         ScreenShakeNetworking.sendToPlayer((ServerPlayerEntity) playerEntity, 20, 0.1F);
                     }
                 }
             }
         }
     }
+
+    private void burrowSkill() {
+        int times = -(skillTick - SKILL_DURATIONS[5]);
+        if (times <= 0) return;
+        if (!(this.getWorld() instanceof ServerWorld serverWorld)) return;
+        this.noClip = true;
+
+        this.fallDistance = 0;
+        this.setPitch(90);
+
+        if (times <= 10) {
+            this.setVelocity(0, -0.5, 0);
+            this.setYaw(-90);
+            this.velocityModified = true;
+            return;
+        }
+        if (times >= SKILL_DURATIONS[5]) {
+            int x = MathHelper.floor(this.getX());
+            int z = MathHelper.floor(this.getZ());
+            int groundY = (int) Math.floor(this.burrowSurfaceY);
+            if (serverWorld.getBlockState(new BlockPos(x, groundY - 1, z)).isAir()) {
+                groundY = findGroundY(serverWorld, x, z, MathHelper.floor(this.getY()));
+            }
+            this.setPos(this.getX(), groundY, this.getZ());
+            this.setVelocity(Vec3d.ZERO);
+            this.velocityModified = true;
+            this.fallDistance = 0;
+        }
+
+        for (int attackTick : BURROW_ATTACK_TICKS) {
+            if (times == attackTick - 10) {
+                LivingEntity target = this.getTarget();
+                if (target != null) {
+                    BlockPos tPos = target.getBlockPos();
+                    int surfaceY = findGroundY(serverWorld, tPos.getX(), tPos.getZ(), tPos.getY());
+                    double baseY = surfaceY - 7;
+                    this.burrowSurfaceY = surfaceY;
+
+                    this.setPos(tPos.getX(), baseY, tPos.getZ());
+                    this.setVelocity(Vec3d.ZERO);
+                    this.velocityModified = true;
+                }
+            } else if (times > attackTick - 5 && times < attackTick + 5) {
+                if (attackTick == SKILL_DURATIONS[5]) {
+                    this.setVelocity(0, MathHelper.clamp(this.burrowSurfaceY - this.getY(), 0.0, 1.0), 0);
+                } else {
+                    this.setVelocity(0, 2, 0);
+                }
+                this.velocityModified = true;
+                if (times == attackTick) {
+                    Vec3d spawnPos = this.getPos();
+                    for (int i = 0; i < 8; i++) {
+                        float yaw = i * 45.0f;
+                        MissileEntity bullet = getMissileEntity(this, 24, 60, 5);
+                        bullet.setMissileModelType(MissileModelType.NULL);
+                        bullet.setTreadable(true);
+                        bullet.setPosition(spawnPos);
+                        bullet.setHitboxSize(1.0f, 1.0f);
+                        bullet.setYaw(yaw);
+                        bullet.setPitch(0);
+                        getWorld().spawnEntity(bullet);
+                    }
+                    List<PlayerEntity> playerEntities=this.getWorld().getEntitiesByClass(
+                            PlayerEntity.class,
+                            this.getBoundingBox().expand(64),
+                            e-> true
+                    );
+                    for (PlayerEntity playerEntity : playerEntities) {
+                        if (playerEntity instanceof ServerPlayerEntity){
+                            ScreenShakeNetworking.sendToPlayer((ServerPlayerEntity) playerEntity, 10, 0.3F);
+                        }
+                    }
+                    getWorld().playSound(null, spawnPos.x, spawnPos.y, spawnPos.z,
+                            SoundEvents.ENTITY_RAVAGER_ROAR, SoundCategory.HOSTILE, 1.0f, 1.0f);
+                }
+            } else if (times > attackTick + 5 && times < attackTick + 15) {
+                this.setVelocity(0, -2, 0);
+                this.velocityModified = true;
+            }
+        }
+
+        if (times >= SKILL_DURATIONS[5]) {
+            this.setVelocity(Vec3d.ZERO);
+            this.velocityModified = true;
+        }
+    }
+
+    private int findGroundY(ServerWorld world, int x, int z, int fromY) {
+        int y = fromY;
+        while (y > world.getBottomY() && world.getBlockState(new BlockPos(x, y - 1, z)).isAir()) {
+            y--;
+        }
+        return y;
+    }
+
 
     @Environment(EnvType.CLIENT)
     private void spawnSuckParticle(World world) {
@@ -635,12 +852,12 @@ public class SandWormEntity extends HostileEntity implements Monster {
             return;
         }
         int index = body.getBodyIndex();
-        if (index < 0 || index >= SEGMENT_COUNT) {
+        if (index < 0 || index >= BODY_COUNT) {
             body.discard();
             return;
         }
         this.body.removeIf(Entity::isRemoved);
-        if (getSegmentByIndex(index) != null) {
+        if (getBodyByIndex(index) != null) {
             body.discard();
             return;
         }
@@ -664,7 +881,7 @@ public class SandWormEntity extends HostileEntity implements Monster {
         return null;
     }
 
-    private SandWormBodyEntity getSegmentByIndex(int index) {
+    private SandWormBodyEntity getBodyByIndex(int index) {
         for (SandWormBodyEntity seg : this.body) {
             if (!seg.isRemoved() && seg.getBodyIndex() == index) {
                 return seg;
@@ -673,15 +890,16 @@ public class SandWormEntity extends HostileEntity implements Monster {
         return null;
     }
 
-    private Vec3d getSegmentPos(int index, Vec3d fallback) {
+    private Vec3d getBodyPos(int index, Vec3d fallback) {
         for (int i = index; i >= 0; i--) {
-            SandWormBodyEntity seg = getSegmentByIndex(i);
+            SandWormBodyEntity seg = getBodyByIndex(i);
             if (seg != null) {
                 return seg.getPos();
             }
         }
         return fallback;
     }
+
     protected Vec3d getRotation(float yaw) {
         float f = (float) -10 * (float) (Math.PI / 180.0);
         float g = -yaw * (float) (Math.PI / 180.0);
@@ -695,6 +913,7 @@ public class SandWormEntity extends HostileEntity implements Monster {
     @Override
     public void onDeath(DamageSource source) {
         if (!this.getWorld().isClient) {
+            this.setNoGravity(false);
             clearBody();
         }
         List<? extends PlayerEntity> playerEntities = this.getWorld().getPlayers();
@@ -709,6 +928,7 @@ public class SandWormEntity extends HostileEntity implements Monster {
     @Override
     public void remove(RemovalReason reason) {
         if (!this.getWorld().isClient) {
+            this.setNoGravity(false);
             clearBody();
         }
         super.remove(reason);
@@ -733,7 +953,7 @@ public class SandWormEntity extends HostileEntity implements Monster {
 
     private @NotNull MissileEntity getMissileEntity(Entity owner, double range, int time, int flag) {
         AttackTypes bulletType = new AttackTypes(AttackTypes.AttackType.BULLET);
-        MissileEntity missile= new MissileEntity(ModEntities.MISSILE,
+        MissileEntity missile = new MissileEntity(ModEntities.MISSILE,
                 owner.getWorld(),
                 owner,
                 bulletType,
@@ -742,9 +962,11 @@ public class SandWormEntity extends HostileEntity implements Monster {
                 time,
                 this.getDamageAmount(),
                 flag);
-        missile.setMissileModelType(MissileModelType.BULLET);
+        missile.setMissileModelType(MissileModelType.BLOCK_MODEL,
+                Blocks.SAND);
         return missile;
     }
+
     @Override
     protected void dropLoot(DamageSource damageSource, boolean causedByPlayer) {
         SpawnRandomSoulItems spawnRandomSoulItems = new SpawnRandomSoulItems();
@@ -756,6 +978,14 @@ public class SandWormEntity extends HostileEntity implements Monster {
     public void onStartedTrackingBy(ServerPlayerEntity player) {
         super.onStartedTrackingBy(player);
         this.bossBar.addPlayer(player);
+    }
+
+    @Override
+    public boolean isInvulnerableTo(DamageSource source) {
+        if (source.isOf(DamageTypes.IN_WALL)) {
+            return true;
+        }
+        return super.isInvulnerableTo(source);
     }
 
     @Override
@@ -802,25 +1032,28 @@ public class SandWormEntity extends HostileEntity implements Monster {
         if (this.hasCustomName()) {
             this.bossBar.setName(this.getDisplayName());
         }
-        // 0~4 = 冲撞/弹幕/吸入/加速/连续弹幕
-        if (this.skillStage != 0 && this.skill >= 0 && this.skill <= 4) {
+        if (this.skillStage != 0 && this.skill >= 0 && this.skill <= 5) {
             this.dataTracker.set(ACTIVE_SKILL, this.skill);
         }
     }
-    private static class SmoothMoveControl extends MoveControl {
-        private static final float MAX_TURN_PER_TICK = 15.0F;
 
+    private static class SmoothMoveControl extends MoveControl {
         private SmoothMoveControl(MobEntity entity) {
             super(entity);
         }
 
         @Override
         public void tick() {
+            if (this.entity instanceof SandWormEntity worm
+                    && worm.skillStage != 0
+                    && (worm.skill == 1 || worm.skill == 2 || worm.skill == 4 || worm.skill == 5)) {
+                return;
+            }
             float yawBefore = this.entity.getYaw();
             super.tick();
             float delta = MathHelper.wrapDegrees(this.entity.getYaw() - yawBefore);
-            if (Math.abs(delta) > MAX_TURN_PER_TICK) {
-                this.entity.setYaw(yawBefore + Math.signum(delta) * MAX_TURN_PER_TICK);
+            if (Math.abs(delta) > MAX_YAW_CHANGE_PER_TICK) {
+                this.entity.setYaw(yawBefore + Math.signum(delta) * MAX_YAW_CHANGE_PER_TICK);
             }
         }
     }

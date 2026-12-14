@@ -1,5 +1,7 @@
 package com.nekoadventure.item;
 
+import com.nekoadventure.NekoAdventure;
+import com.nekoadventure.entity.ModEntities;
 import com.nekoadventure.item.nekoItem.NumItem;
 import com.nekoadventure.item.nekoItem.attackTypeItem.attackItems.*;
 import com.nekoadventure.item.nekoItem.attackTypeItem.specificItems.*;
@@ -8,10 +10,7 @@ import com.nekoadventure.item.nekoItem.functionTypeItem.functionItems.tick.*;
 import com.nekoadventure.item.other.NekoPackageItem;
 import com.nekoadventure.item.other.PropPrototypeItem;
 import com.nekoadventure.item.soulItem.*;
-import net.minecraft.item.FoodComponents;
-import net.minecraft.item.Item;
-import net.minecraft.item.SwordItem;
-import net.minecraft.item.ToolMaterials;
+import net.minecraft.item.*;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.util.Identifier;
@@ -273,12 +272,16 @@ public class ModItems {
             new RestoreSoul(new Item.Settings().rarity(Rarity.RARE),3));
     public static final FrenzySoul FRENZY_SOUL=register("frenzy_soul",
             new FrenzySoul(new Item.Settings().rarity(Rarity.RARE),4));
+    public static final AttackSoul ATTACK_SOUL =register("attack_soul",
+            new AttackSoul(new Item.Settings().rarity(Rarity.RARE),2));
+    public static final DiscountSoul DISCOUNT_SOUL=register("discount_soul",
+            new DiscountSoul(new Item.Settings().rarity(Rarity.RARE),6));
     public static final GetForgePoolSoul GET_FORGE_POOL_SOUL=register("get_forge_pool_soul",
             new GetForgePoolSoul(new Item.Settings().rarity(Rarity.RARE),3));
     public static final GetTreasurePoolSoul GET_TREASURE_POOL_SOUL =register("get_treasure_pool_soul",
             new GetTreasurePoolSoul(new Item.Settings().rarity(Rarity.RARE),1));
     public static final GetFoodPoolSoul GET_FOOD_POOL_SOUL =register("get_food_pool_soul",
-            new GetFoodPoolSoul(new Item.Settings().rarity(Rarity.RARE),1));
+            new GetFoodPoolSoul(new Item.Settings().rarity(Rarity.RARE),2));
     public static final GetBossPoolSoul GET_BOSS_POOL_SOUL=register("get_boss_pool_soul",
             new GetBossPoolSoul(new Item.Settings().rarity(Rarity.RARE),1));
     public static final GetConcealPoolSoul GET_CONCEAL_POOL_SOUL=register("get_conceal_pool_soul",
@@ -287,6 +290,8 @@ public class ModItems {
             new GetShopPoolSoul(new Item.Settings().rarity(Rarity.RARE),1));
     public static final GetSoulPoolSoul GET_SOUL_POOL_SOUL=register("get_soul_pool_soul",
             new GetSoulPoolSoul(new Item.Settings().rarity(Rarity.RARE),3));
+    public static final GetGamblePoolSoul GET_GAMBLE_POOL_SOUL=register("get_gamble_pool_soul",
+            new GetGamblePoolSoul(new Item.Settings().rarity(Rarity.RARE),2));
     public static final GetFirstPoolSoul GET_FIRST_POOL_SOUL=register("get_first_pool_soul",
             new GetFirstPoolSoul(new Item.Settings().rarity(Rarity.RARE),1));
     public static final GetLastPoolSoul GET_LAST_POOL_SOUL=register("get_last_pool_soul",
@@ -305,8 +310,50 @@ public class ModItems {
     public static final SwordItem BROKEN_SWORD =register("broken_sword",
             new SwordItem(ToolMaterials.IRON, 2, -2.4F, new Item.Settings()));
 
+    //刷怪蛋
+    public static final SpawnEggItem TWINE_SOUL_SPAWN_EGG=register("twine_soul_spawn_egg",
+            new SpawnEggItem(ModEntities.TWINE_SOUL,0x5B4B6B,0xC8B8D8,new Item.Settings()));
+    public static final SpawnEggItem TREASURE_HUNTER_SPAWN_EGG=register("treasure_hunter_spawn_egg",
+            new SpawnEggItem(ModEntities.TREASURE_HUNTER,0x6B4A2F,0xE8C56A,new Item.Settings()));
+    public static final SpawnEggItem MUDDY_SPIDER_SPAWN_EGG=register("muddy_spider_spawn_egg",
+            new SpawnEggItem(ModEntities.MUDDY_SPIDER,0x5A4632,0x3A2A1C,new Item.Settings()));
+    public static final SpawnEggItem STONE_GOLEM_SPAWN_EGG=register("stone_golem_spawn_egg",
+            new SpawnEggItem(ModEntities.STONE_GOLEM,0x8A8A8A,0x5C5C5C,new Item.Settings()));
+    public static final SpawnEggItem MINDER_SPAWN_EGG=register("minder_spawn_egg",
+            new SpawnEggItem(ModEntities.MINDER,0x2B3A55,0x9FB3C8,new Item.Settings()));
+    public static final SpawnEggItem SHOOTER_SPAWN_EGG=register("shooter_spawn_egg",
+            new SpawnEggItem(ModEntities.SHOOTER,0x4A5D3A,0xC2B280,new Item.Settings()));
+    public static final SpawnEggItem SCARAB_BEETLE_SPAWN_EGG=register("scarab_beetle_spawn_egg",
+            new SpawnEggItem(ModEntities.SCARAB_BEETLE,0x1F3B57,0xD4A017,new Item.Settings()));
+    public static final SpawnEggItem JAR_GREMLIN_SPAWN_EGG=register("jar_gremlin_spawn_egg",
+            new SpawnEggItem(ModEntities.JAR_GREMLIN,0x8B6B4A,0x4FA3A5,new Item.Settings()));
+    public static final SpawnEggItem COBRA_SPAWN_EGG=register("cobra_spawn_egg",
+            new SpawnEggItem(ModEntities.COBRA,0x2E5B34,0xE0C060,new Item.Settings()));
+    public static final SpawnEggItem CHEST_MIMIC_SPAWN_EGG=register("chest_mimic_spawn_egg",
+            new SpawnEggItem(ModEntities.CHEST_MIMIC,0x7B5326,0xC9A227,new Item.Settings()));
+    public static final SpawnEggItem COIN_MONSTER_SPAWN_EGG=register("coin_monster_spawn_egg",
+            new SpawnEggItem(ModEntities.COIN_MONSTER,0xD4A017,0x8C6D1F,new Item.Settings()));
+    public static final SpawnEggItem HUSK_VILLAGER_SPAWN_EGG=register("husk_villager_spawn_egg",
+            new SpawnEggItem(ModEntities.HUSK_VILLAGER,0x6A5943,0x3C3A38,new Item.Settings()));
+    public static final SpawnEggItem DUST_HUSK_SPAWN_EGG=register("dust_husk_spawn_egg",
+            new SpawnEggItem(ModEntities.DUST_HUSK,0xD8B016,0x6A6A1D,new Item.Settings()));
+    public static final SpawnEggItem HUGE_SLIME_SPAWN_EGG=register("huge_slime_spawn_egg",
+            new SpawnEggItem(ModEntities.HUGE_SLIME,0x5BAE4A,0x9CD98D,new Item.Settings()));
+    public static final SpawnEggItem PRIEST_SKELETON_SPAWN_EGG=register("priest_skeleton_spawn_egg",
+            new SpawnEggItem(ModEntities.PRIEST_SKELETON,0xC9C9C9,0x6A4BA8,new Item.Settings()));
+    public static final SpawnEggItem GRAND_KNIGHT_SPAWN_EGG=register("grand_knight_spawn_egg",
+            new SpawnEggItem(ModEntities.GRAND_KNIGHT,0x4A4F5A,0xB03A2E,new Item.Settings()));
+    public static final SpawnEggItem SAND_WORM_SPAWN_EGG=register("sand_worm_spawn_egg",
+            new SpawnEggItem(ModEntities.SAND_WORM,0xC2A15B,0x7A5B2E,new Item.Settings()));
+    public static final SpawnEggItem BARBARIAN_KING_SPAWN_EGG=register("barbarian_king_spawn_egg",
+            new SpawnEggItem(ModEntities.BARBARIAN_KING,0x8B3A2B,0xE0B25A,new Item.Settings()));
+    public static final SpawnEggItem HORUS_EYE_SPAWN_EGG=register("horus_eye_spawn_egg",
+            new SpawnEggItem(ModEntities.HORUS_EYE,0xD9B24A,0x2B2F4A,new Item.Settings()));
+    public static final SpawnEggItem GREEDY_SPAWN_EGG=register("greedy_spawn_egg",
+            new SpawnEggItem(ModEntities.GREEDY,0xC8A03C,0x3C2F6B,new Item.Settings()));
+
     public static <T extends Item> T register(String path, T item) {
-        return Registry.register(Registries.ITEM,new Identifier("neko-adventure", path), item);
+        return Registry.register(Registries.ITEM,new Identifier(NekoAdventure.MOD_ID, path), item);
     }
     public static void initialize() {}
 }

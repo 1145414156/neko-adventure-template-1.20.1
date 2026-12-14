@@ -67,7 +67,7 @@ public class Singularity extends AbstractNekoAttackItem {
                 120,
                 damage*2
         );
-        missile.setMissileModelType(MissileModelType.BULLET);
+        missile.setMissileModelType(MissileModelType.TEXTURE);
         return  missile;
     }
 

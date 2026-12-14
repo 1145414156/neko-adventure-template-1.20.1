@@ -1,14 +1,16 @@
 package com.nekoadventure.entity.missile;
 
 
-import com.nekoadventure.entity.boss.SandWormBodyEntity;
-import com.nekoadventure.entity.boss.SandWormEntity;
-import com.nekoadventure.item.nekoItem.AbstractNekoItem;
-import com.nekoadventure.item.nekoItem.attackTypeItem.AbstractNekoSpecificItem;
+import com.nekoadventure.NekoAdventure;
 import com.nekoadventure.item.other.NekoPackageItem;
 import com.nekoadventure.other.mobApart.AttackTypes;
+import com.nekoadventure.other.mobApart.BulletEffectHandler;
 import com.nekoadventure.other.mobApart.MissileModelType;
+import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityDimensions;
+import net.minecraft.entity.EntityPose;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.MovementType;
@@ -16,22 +18,27 @@ import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
+import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.registry.Registries;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.Identifier;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
 
 public class MissileEntity extends Entity {
+    public static final Identifier DEFAULT_MISSILE_TEXTURE =
+            new Identifier(NekoAdventure.MOD_ID, "textures/entity/missile/bullet.png");
+    public static final Identifier DEFAULT_LASER_TEXTURE =
+            new Identifier(NekoAdventure.MOD_ID, "textures/entity/missile/brimstone0.png");
     private static final TrackedData<Integer> MISSILE_MODEL_TYPE =
             DataTracker.registerData(MissileEntity.class, TrackedDataHandlerRegistry.INTEGER);
     private static final TrackedData<Optional<UUID>> OWNER_UUID = DataTracker.registerData(MissileEntity.class, TrackedDataHandlerRegistry.OPTIONAL_UUID);
@@ -49,12 +56,20 @@ public class MissileEntity extends Entity {
             DataTracker.registerData(MissileEntity.class, TrackedDataHandlerRegistry.FLOAT);
     private static final TrackedData<Float> INITIAL_PITCH =
             DataTracker.registerData(MissileEntity.class, TrackedDataHandlerRegistry.FLOAT);
+    private static final TrackedData<Float> HITBOX_WIDTH =
+            DataTracker.registerData(MissileEntity.class, TrackedDataHandlerRegistry.FLOAT);
+    private static final TrackedData<Float> HITBOX_HEIGHT =
+            DataTracker.registerData(MissileEntity.class, TrackedDataHandlerRegistry.FLOAT);
+    private static final String VISUAL_SEPARATOR = "|";
+    private static final TrackedData<String> MISSILE_VISUAL =
+            DataTracker.registerData(MissileEntity.class, TrackedDataHandlerRegistry.STRING);
 
     private double speed = 0;
     private AttackTypes attackTypes;
     private Entity owner;
     private Entity realOwner;
     private boolean isTreadable;
+    private EntityDimensions hitboxDimensions;
     private double damage;
     private int lastEntityCheckTick = Integer.MIN_VALUE;
     private boolean lastEntityCheckHit;
@@ -77,6 +92,7 @@ public class MissileEntity extends Entity {
         this.damage = damage;
         this.setTime((int) time);
         this.setNoGravity(true);
+        this.noClip = true;
         this.speed = range/time;
         if (realOwner != null) {
             this.setRealOwner(realOwner);
@@ -98,6 +114,7 @@ public class MissileEntity extends Entity {
         this.damage = damage;
         this.setTime((int) time);
         this.setNoGravity(true);
+        this.noClip = true;
         this.speed = range/time;
         this.setFlag(flag);
         if (realOwner != null) {
@@ -106,6 +123,7 @@ public class MissileEntity extends Entity {
     }
     public MissileEntity(EntityType<MissileEntity> entityEntityType, World world) {
         super(entityEntityType,world);
+        this.noClip = true;
     }
 
     @Override
@@ -121,10 +139,16 @@ public class MissileEntity extends Entity {
         if (this.getOwner() instanceof PlayerEntity player) {
             NekoPackageItem.applyOffAttackTypeItem(player,this,player.getYaw());
         }
+        Entity owner = this.getRealOwner();
+        if (owner instanceof BulletEffectHandler handler) {
+            handler.applyBulletEffect(this);
+        }
 
-        if (!this.getWorld().isClient&&attackTypes != null) {
+        if (attackTypes != null) {
             attackTypes.executeMovement(this, this.getRange() , speed);
             this.move(MovementType.SELF, this.getVelocity());
+            this.velocityModified = true;
+            this.velocityDirty=true;
         }
         if (this.getRealOwner()==null) {this.kill();return;}
         if (this.age>2000){this.kill();}
@@ -151,48 +175,31 @@ public class MissileEntity extends Entity {
         double expandY = Math.abs(direction.y) * forwardExpand + 0.1;
         double expandZ = Math.abs(direction.z) * forwardExpand + 0.1;
         Entity realOwner = getRealOwner();
-        boolean isSandWormOwner = realOwner instanceof SandWormEntity;
+        LivingEntity ownerTarget;
+        boolean ownerIsHostile = realOwner instanceof HostileEntity;
+        if (ownerIsHostile) {
+            ownerTarget = ((HostileEntity) realOwner).getTarget();
+        } else {
+            ownerTarget = null;
+        }
         DamageSource damageSource = realOwner instanceof LivingEntity livingOwner
                 ? this.getDamageSources().mobProjectile(this, livingOwner)
                 : this.getDamageSources().mobProjectile(this, null);
         var targets = this.getWorld().getEntitiesByClass(
-                Entity.class,
+                LivingEntity.class,
                 this.getBoundingBox().expand(expandX, expandY, expandZ),
-                e -> !(e instanceof MissileEntity)
-                        && e != realOwner
-                        && (!(e instanceof LivingEntity livingTarget) || canHurt(livingTarget, realOwner, damageSource))
-                        && !(isSandWormOwner && e instanceof SandWormBodyEntity)
+                e -> e != realOwner
+                        && canHurt(e, realOwner, damageSource)
+                        && (!ownerIsHostile || e == ownerTarget)
         );
 
         if (targets.isEmpty()) {
             return false;
         }
-        PlayerEntity player = this.getOwner() instanceof PlayerEntity p ? p : null;
-        List<AbstractNekoSpecificItem> specificItems = List.of();
-        if (player != null) {
-            ItemStack offhand = player.getOffHandStack();
-            if (offhand.getItem() instanceof NekoPackageItem
-                    && NekoPackageItem.getIsFinished(offhand) != 2) {
-                List<AbstractNekoSpecificItem> collected = new ArrayList<>();
-                for (AbstractNekoItem obj : NekoPackageItem.getNekoItems(offhand, true, 1)) {
-                    if (obj instanceof AbstractNekoSpecificItem item) {
-                        collected.add(item);
-                    }
-                }
-                specificItems = collected;
-            }
-        }
         boolean contacted = false;
-        for (Entity target : targets) {
-            if (target instanceof LivingEntity livingEntity) {
-                contacted |= livingEntity.isAlive();
-                boolean damaged = target.damage(damageSource, (float) damage);
-                if (damaged && player != null) {
-                    for (AbstractNekoSpecificItem item : specificItems) {
-                        item.applySpecificItem(player, livingEntity);
-                    }
-                }
-            }
+        for (LivingEntity livingEntity : targets) {
+            contacted |= livingEntity.isAlive();
+            livingEntity.damage(damageSource, (float) damage);
         }
         if (!isTreadable) {
             return true;
@@ -202,6 +209,9 @@ public class MissileEntity extends Entity {
 
     private boolean canHurt(LivingEntity target, Entity owner, DamageSource source) {
         if (!target.isAlive() || !target.canTakeDamage() || target.isInvulnerableTo(source)) {
+            return false;
+        }
+        if (target.timeUntilRegen > 10) {
             return false;
         }
         return !(owner instanceof PlayerEntity attacker
@@ -236,7 +246,7 @@ public class MissileEntity extends Entity {
     }
     @Override
     protected void initDataTracker() {
-        this.dataTracker.startTracking(MISSILE_MODEL_TYPE, MissileModelType.BULLET.ordinal());
+        this.dataTracker.startTracking(MISSILE_MODEL_TYPE, MissileModelType.TEXTURE.ordinal());
         this.dataTracker.startTracking(OWNER_UUID,Optional.empty());
         this.dataTracker.startTracking(REAL_OWNER_UUID, Optional.empty());
         this.dataTracker.startTracking(FLAG, -1);
@@ -245,6 +255,10 @@ public class MissileEntity extends Entity {
         this.dataTracker.startTracking(ATTACK_TYPE, -1);
         this.dataTracker.startTracking(INITIAL_YAW, 0.0f);
         this.dataTracker.startTracking(INITIAL_PITCH, 0.0f);
+        this.dataTracker.startTracking(HITBOX_WIDTH, -1.0f);
+        this.dataTracker.startTracking(HITBOX_HEIGHT, -1.0f);
+        this.dataTracker.startTracking(MISSILE_VISUAL,
+                DEFAULT_MISSILE_TEXTURE.toString() + VISUAL_SEPARATOR + "minecraft:air");
     }
 
     @Override
@@ -264,6 +278,8 @@ public class MissileEntity extends Entity {
         nbt.putFloat("initialPitch", this.getInitialPitch());
 
         nbt.putBoolean("isTreadable", this.isTreadable);
+        nbt.putFloat("hitboxWidth", this.dataTracker.get(HITBOX_WIDTH));
+        nbt.putFloat("hitboxHeight", this.dataTracker.get(HITBOX_HEIGHT));
 
         if (this.getOwner()!=null) {
             nbt.putUuid("Owner", this.owner.getUuid());
@@ -276,6 +292,8 @@ public class MissileEntity extends Entity {
             nbt.putString("AttackType", this.attackTypes.getType().name());
         }
         nbt.putString("MissileType", this.getMissileModelType().name());
+        nbt.putString("MissileTexture", this.getMissileTexture().toString());
+        nbt.putString("MissileBlock", Registries.BLOCK.getId(this.getMissileBlock()).toString());
     }
 
     @Override
@@ -289,6 +307,9 @@ public class MissileEntity extends Entity {
         this.setRange(nbt.getDouble("range"));
         this.damage = nbt.getDouble("damage");
         this.isTreadable = nbt.getBoolean("isTreadable");
+        if (nbt.contains("hitboxWidth", NbtCompound.FLOAT_TYPE)) {
+            this.setHitboxSize(nbt.getFloat("hitboxWidth"), nbt.getFloat("hitboxHeight"));
+        }
         if (nbt.contains("speed", NbtCompound.DOUBLE_TYPE)) {
             this.speed = nbt.getDouble("speed");
         } else if (this.getTime() > 0) {
@@ -325,6 +346,21 @@ public class MissileEntity extends Entity {
         if (nbt.contains("MissileType", NbtCompound.STRING_TYPE)) {
             try {this.setMissileModelType(MissileModelType.valueOf(nbt.getString("MissileType")));
             } catch (IllegalArgumentException ignored) {}
+        }
+        if (nbt.contains("MissileTexture", NbtCompound.STRING_TYPE)) {
+            String raw = nbt.getString("MissileTexture");
+            Identifier texture = raw.indexOf(':') >= 0
+                    ? Identifier.tryParse(raw)
+                    : Identifier.tryParse(NekoAdventure.MOD_ID + ":textures/" + raw);
+            if (texture != null) {
+                this.setTrackedTextureString(texture.toString());
+            }
+        }
+        if (nbt.contains("MissileBlock", NbtCompound.STRING_TYPE)) {
+            Identifier blockId = Identifier.tryParse(nbt.getString("MissileBlock"));
+            if (blockId != null) {
+                this.setTrackedBlockString(blockId.toString());
+            }
         }
         this.setNoGravity(true);
     }
@@ -448,7 +484,6 @@ public class MissileEntity extends Entity {
     }
     public void setDamage(double damage){this.damage=damage;}
     public double getDamage(){return damage;}
-    // 重置寿命：age 归零后下一 tick 会重新记录初始朝向并重新计时
     public void resetAge() {
         this.age = 0;
         this.lastEntityCheckTick = Integer.MIN_VALUE;
@@ -462,9 +497,80 @@ public class MissileEntity extends Entity {
         return ordinal >= 0 && ordinal < values.length ? values[ordinal] : null;
     }
     public void setMissileModelType(MissileModelType type) {
+        this.setMissileModelType(type, (Identifier) null);
+    }
+    public void setMissileModelType(MissileModelType type, @Nullable Identifier path) {
         this.dataTracker.set(MISSILE_MODEL_TYPE, type.ordinal());
+        if (type==MissileModelType.TEXTURE) {
+            this.setTrackedTextureString(
+                    (path == null ? DEFAULT_MISSILE_TEXTURE : path).toString());
+        } else if (type==MissileModelType.VERTICAL_TEXTURE) {
+            this.setTrackedTextureString(
+                    (path == null ? DEFAULT_LASER_TEXTURE : path).toString());
+        } else if (type==MissileModelType.ITEM_TEXTURE) {
+            this.setTrackedTextureString(
+                    (path == null ? DEFAULT_MISSILE_TEXTURE : path).toString());
+        } else if (type==MissileModelType.JSON_MODEL) {
+            this.setTrackedTextureString(path == null ? "" : normalizeModelPath(path));
+        }
+    }
+
+    public void setMissileModelType(MissileModelType type, @Nullable Block block) {
+        this.dataTracker.set(MISSILE_MODEL_TYPE, type.ordinal());
+        if (type==MissileModelType.BLOCK_MODEL) {
+            this.setTrackedBlockString(
+                    block == null ? "minecraft:air" : Registries.BLOCK.getId(block).toString());
+        }
     }
     public MissileModelType getMissileModelType() {return MissileModelType.values()[this.dataTracker.get(MISSILE_MODEL_TYPE)];}
+
+    private String getTrackedTextureString() {
+        String visual = this.dataTracker.get(MISSILE_VISUAL);
+        int separator = visual.indexOf(VISUAL_SEPARATOR);
+        return separator >= 0 ? visual.substring(0, separator) : visual;
+    }
+    private String getTrackedBlockString() {
+        String visual = this.dataTracker.get(MISSILE_VISUAL);
+        int separator = visual.indexOf(VISUAL_SEPARATOR);
+        return separator >= 0
+                ? visual.substring(separator + VISUAL_SEPARATOR.length())
+                : "minecraft:air";
+    }
+    private void setTrackedTextureString(String texture) {
+        this.dataTracker.set(MISSILE_VISUAL,
+                texture + VISUAL_SEPARATOR + this.getTrackedBlockString());
+    }
+    private void setTrackedBlockString(String blockId) {
+        this.dataTracker.set(MISSILE_VISUAL,
+                this.getTrackedTextureString() + VISUAL_SEPARATOR + blockId);
+    }
+    public Identifier getMissileTexture() {
+        Identifier texture = Identifier.tryParse(this.getTrackedTextureString());
+        return texture != null ? texture : DEFAULT_MISSILE_TEXTURE;
+    }
+    @Nullable
+    public Identifier getMissileModel() {
+        String raw = this.getTrackedTextureString();
+        Identifier model = raw.isEmpty() ? null : Identifier.tryParse(raw);
+        return model != null && !model.getPath().isEmpty() ? model : null;
+    }
+
+
+    //由于本人记性差而且又经常记错，所以特意做了一个方法用来做兼容(输入models/也可以计入)
+    private static String normalizeModelPath(Identifier model) {
+        String path = model.getPath();
+        if (path.startsWith("models/")) {
+            path = path.substring("models/".length());
+        }
+        Identifier normalized = path.isEmpty()
+                ? null
+                : Identifier.tryParse(model.getNamespace() + ":" + path);
+        return normalized != null ? normalized.toString() : model.toString();
+    }
+    public Block getMissileBlock() {
+        Identifier blockId = Identifier.tryParse(this.getTrackedBlockString());
+        return blockId != null ? Registries.BLOCK.get(blockId) : Blocks.AIR;
+    }
     public int getFlag(){return this.dataTracker.get(FLAG);}
     public void setFlag(int flag){this.dataTracker.set(FLAG,flag);}
     public double getRange(){return this.dataTracker.get(RANGE);}
@@ -474,4 +580,35 @@ public class MissileEntity extends Entity {
         this.dataTracker.set(ATTACK_TYPE, attackType != null ? attackType.getType().ordinal() : -1);
     }
     public void setTreadable(boolean isTreadable){this.isTreadable=isTreadable;}
+    public void setHitboxSize(float width, float height) {
+        this.dataTracker.set(HITBOX_WIDTH, width);
+        this.dataTracker.set(HITBOX_HEIGHT, height);
+        this.applyHitboxFromTracker();
+    }
+    private void applyHitboxFromTracker() {
+        float width = this.dataTracker.get(HITBOX_WIDTH);
+        float height = this.dataTracker.get(HITBOX_HEIGHT);
+        this.hitboxDimensions = width > 0 && height > 0 ? EntityDimensions.fixed(width, height) : null;
+        this.calculateDimensions();
+        this.setBoundingBox(this.calculateBoundingBox());
+    }
+    @Override
+    public void onTrackedDataSet(TrackedData<?> data) {
+        super.onTrackedDataSet(data);
+        if (HITBOX_WIDTH.equals(data) || HITBOX_HEIGHT.equals(data)) {
+            this.applyHitboxFromTracker();
+        }
+    }
+
+    @Override
+    public EntityDimensions getDimensions(EntityPose pose) {
+        return this.hitboxDimensions != null ? this.hitboxDimensions : super.getDimensions(pose);
+    }
+
+    @Override
+    protected Box calculateBoundingBox() {
+        return this.hitboxDimensions != null
+                ? this.hitboxDimensions.getBoxAt(this.getPos())
+                : super.calculateBoundingBox();
+    }
 }

@@ -144,11 +144,14 @@ public class ModENLanguageProvider extends FabricLanguageProvider {
         translationBuilder.add(ModItems.GET_BOSS_POOL_SOUL,"get_boss_pool_soul");
         translationBuilder.add(ModItems.RESTORE_SOUL,"restore_soul");
         translationBuilder.add(ModItems.FRENZY_SOUL,"frenzy_soul");
+        translationBuilder.add(ModItems.ATTACK_SOUL,"attack_soul");
+        translationBuilder.add(ModItems.DISCOUNT_SOUL,"discount_soul");
         translationBuilder.add(ModItems.GET_CENTROSYMMETRY_SOUL,"get_centrosymmetry_soul");
         translationBuilder.add(ModItems.RESET_SOUL,"reset_soul");
         translationBuilder.add(ModItems.GET_FIRST_POOL_SOUL,"get_first_pool_soul");
         translationBuilder.add(ModItems.GET_LAST_POOL_SOUL,"get_last_pool_soul");
-        translationBuilder.add(ModItems.GET_FORGE_POOL_SOUL,"get_forge_soul");
+        translationBuilder.add(ModItems.GET_FORGE_POOL_SOUL,"get_forge_pool_soul");
+        translationBuilder.add(ModItems.GET_GAMBLE_POOL_SOUL,"get_gamble_pool_soul");
 
         translationBuilder.add("sounds.neko_adventure.electricity_run_through","electricity_run_through");
         translationBuilder.add("sounds.neko_adventure.blade_attack","blade_attack");
@@ -164,6 +167,7 @@ public class ModENLanguageProvider extends FabricLanguageProvider {
         translationBuilder.add(ModBlocks.ITEM_BASE_BLOCK,"item_base_block");
         translationBuilder.add(ModBlocks.TP_NEXT_LEVEL_BLOCK,"tp_next_level_block");
         translationBuilder.add(ModBlocks.MAZE_ROOM_STAGE_BLOCK,"maze_room_stage_block");
+        translationBuilder.add(ModBlocks.STORED_MOB_BLOCK,"stored_mob_block");
         translationBuilder.add(ModBlocks.TREASURE_ROOM_BLOCK,"treasure_room_block");
         translationBuilder.add(ModBlocks.START_ROOM_BLOCK,"start_room_block");
         translationBuilder.add(ModBlocks.SHOP_ROOM_BLOCK,"shop_room_block");
@@ -179,14 +183,46 @@ public class ModENLanguageProvider extends FabricLanguageProvider {
         translationBuilder.add(ModBlocks.RESET_FURNACE_BLOCK,"reset_furnace_block");
         translationBuilder.add(ModBlocks.REROLL_FURNACE_BLOCK,"reroll_furnace_block");
         translationBuilder.add(ModBlocks.MONUMENT_BLOCK,"monument_block");
+        translationBuilder.add(ModBlocks.GOLDEN_SANDSTONE,"Golden Sandstone");
+        translationBuilder.add(ModBlocks.GOLDEN_CHISELED_SANDSTONE,"Chiseled Golden Sandstone");
+        translationBuilder.add(ModBlocks.GOLDEN_SANDSTONE_STAIRS,"Golden Sandstone Stairs");
+        translationBuilder.add(ModBlocks.GOLDEN_SANDSTONE_SLAB,"Golden Sandstone Slab");
+        translationBuilder.add(ModBlocks.GOLDEN_SANDSTONE_WALL,"Golden Sandstone Wall");
+
+        //spawn eggs
+        translationBuilder.add(ModItems.TWINE_SOUL_SPAWN_EGG,"twine_soul_spawn_egg");
+        translationBuilder.add(ModItems.TREASURE_HUNTER_SPAWN_EGG,"treasure_hunter_spawn_egg");
+        translationBuilder.add(ModItems.MUDDY_SPIDER_SPAWN_EGG,"muddy_spider_spawn_egg");
+        translationBuilder.add(ModItems.STONE_GOLEM_SPAWN_EGG,"stone_golem_spawn_egg");
+        translationBuilder.add(ModItems.MINDER_SPAWN_EGG,"minder_spawn_egg");
+        translationBuilder.add(ModItems.SHOOTER_SPAWN_EGG,"shooter_spawn_egg");
+        translationBuilder.add(ModItems.SCARAB_BEETLE_SPAWN_EGG,"scarab_beetle_spawn_egg");
+        translationBuilder.add(ModItems.JAR_GREMLIN_SPAWN_EGG,"jar_gremlin_spawn_egg");
+        translationBuilder.add(ModItems.COBRA_SPAWN_EGG,"cobra_spawn_egg");
+        translationBuilder.add(ModItems.CHEST_MIMIC_SPAWN_EGG,"chest_mimic_spawn_egg");
+        translationBuilder.add(ModItems.COIN_MONSTER_SPAWN_EGG,"coin_monster_spawn_egg");
+        translationBuilder.add(ModItems.HUSK_VILLAGER_SPAWN_EGG,"husk_villager_spawn_egg");
+        translationBuilder.add(ModItems.DUST_HUSK_SPAWN_EGG,"dust_husk_spawn_egg");
+        translationBuilder.add(ModItems.HUGE_SLIME_SPAWN_EGG,"huge_slime_spawn_egg");
+        translationBuilder.add(ModItems.PRIEST_SKELETON_SPAWN_EGG,"priest_skeleton_spawn_egg");
+        translationBuilder.add(ModItems.GRAND_KNIGHT_SPAWN_EGG,"grand_knight_spawn_egg");
+        translationBuilder.add(ModItems.SAND_WORM_SPAWN_EGG,"sand_worm_spawn_egg");
+        translationBuilder.add(ModItems.BARBARIAN_KING_SPAWN_EGG,"barbarian_king_spawn_egg");
+        translationBuilder.add(ModItems.HORUS_EYE_SPAWN_EGG,"horus_eye_spawn_egg");
+        translationBuilder.add(ModItems.GREEDY_SPAWN_EGG,"greedy_spawn_egg");
 
         translationBuilder.add(ModItemGroups.NEKO_GROUP,"neko_group");
         translationBuilder.add(ModItemGroups.NUM_ITEM_GROUP,"num_item_group");
         translationBuilder.add(ModItemGroups.SOUL_ITEM_GROUP,"soul_item_group");
         translationBuilder.add(ModItemGroups.MAZE_GROUP,"maze_group");
+        translationBuilder.add(ModItemGroups.SPAWN_EGG_GROUP,"spawn_egg_group");
 
         translationBuilder.add(ModEntities.HUGE_SLIME,"huge_slime");
         translationBuilder.add(ModEntities.PRIEST_SKELETON,"priest_skeleton");
+        translationBuilder.add(ModEntities.GRAND_KNIGHT,"grand_knight");
+        translationBuilder.add(ModEntities.SAND_WORM,"sand_worm");
+        translationBuilder.add(ModEntities.HORUS_EYE,"horus_eye(?)");
+        translationBuilder.add(ModEntities.GREEDY,"greedy");
 
         translationBuilder.add("key.neko-adventure.main_attack_type","Apply Main Attack");
         translationBuilder.add("key.neko-adventure.show_item_pool","Show Item Pools");

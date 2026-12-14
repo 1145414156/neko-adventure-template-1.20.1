@@ -18,6 +18,7 @@ import java.util.Map;
 /**制作这个类是为了:
  * 为指定的特殊生物渲染专属的 BossBar 血条：
  * 该类由AI辅助完成
+ * 不用ModEntities.x是因为用String更方便
  */
 @Mixin(BossBarHud.class)
 public class NekoBossBarMixin {
@@ -29,6 +30,12 @@ public class NekoBossBarMixin {
             new Identifier(NekoAdventure.MOD_ID, "textures/ui/boss_bar/priest_skeleton_boss_bar.png")
             , "entity.neko-adventure.huge_slime"
             , new Identifier(NekoAdventure.MOD_ID, "textures/ui/boss_bar/huge_slime_boss_bar.png")
+            , "entity.neko-adventure.sand_worm"
+            , new Identifier(NekoAdventure.MOD_ID, "textures/ui/boss_bar/sand_worm_boss_bar.png")
+            ,"entity.neko-adventure.barbarian_king"
+            , new Identifier(NekoAdventure.MOD_ID,"textures/ui/boss_bar/barbarian_king_boss_bar.png")
+            , "entity.neko-adventure.horus_eye"
+            , new Identifier(NekoAdventure.MOD_ID,"textures/ui/boss_bar/horus_eye_boss_bar.png")
     );
 
     // 单一个血条：186x48

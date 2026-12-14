@@ -1,5 +1,6 @@
 package com.nekoadventure.item.nekoItem.attackTypeItem.attackItems;
 
+import com.nekoadventure.NekoAdventure;
 import com.nekoadventure.client.ShiftKeyHelper;
 import com.nekoadventure.entity.ModEntities;
 import com.nekoadventure.entity.missile.MissileEntity;
@@ -14,6 +15,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
+import net.minecraft.util.Identifier;
 import net.minecraft.world.World;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -61,7 +63,7 @@ public class Bullet extends AbstractNekoAttackItem {
                 range,
                 60,
                 damage);
-        missileEntity.setMissileModelType(MissileModelType.BULLET);
+        missileEntity.setMissileModelType(MissileModelType.TEXTURE);
         missileEntity.setPos(player.getX(), player.getEyeY(), player.getZ());
         missileEntity.setPitch(player.getPitch());
         return missileEntity;

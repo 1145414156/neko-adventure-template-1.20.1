@@ -19,7 +19,7 @@ public class ResetSoul extends AbstractSoulItem{
     }
 
     @Override
-    public void onUseEffect(World world, PlayerEntity player, ItemStack stack) {
+    public boolean onUseEffect(World world, PlayerEntity player, ItemStack stack) {
         SpawnRandomNekoItems spawnRandomNekoItems=new SpawnRandomNekoItems();
         List<ItemStack> stacksToRemove = new ArrayList<>();
         int totalItems = 0;
@@ -28,17 +28,18 @@ public class ResetSoul extends AbstractSoulItem{
             totalItems += itemStack.getCount();
         }
 
-        if (totalItems > 0&&!world.isClient) {
-            for (int i = 0; i < totalItems; i++) {
-                player.giveItemStack(spawnRandomNekoItems.summonRandomItemFromPool((ServerWorld) world,null,spawnRandomNekoItems.ALL_POOL_PROBABILITIES_HEIGHT[0],spawnRandomNekoItems.ALL_POOL_PROBABILITIES_HEIGHT[1],
-                        spawnRandomNekoItems.ALL_POOL_PROBABILITIES_HEIGHT[2],spawnRandomNekoItems.ALL_POOL_PROBABILITIES_HEIGHT[3]));
-            }
-            for (ItemStack itemStack : stacksToRemove) {
-                itemStack.setCount(0);
-            }
-        } else {
-            player.giveItemStack(stack);
+        // 背包内没有可重置的道具时不生效，不消耗魂石
+        if (totalItems <= 0 || world.isClient) {
+            return false;
         }
+        for (int i = 0; i < totalItems; i++) {
+            player.giveItemStack(spawnRandomNekoItems.summonRandomItemFromPool((ServerWorld) world,null,spawnRandomNekoItems.ALL_POOL_PROBABILITIES_HEIGHT[0],spawnRandomNekoItems.ALL_POOL_PROBABILITIES_HEIGHT[1],
+                    spawnRandomNekoItems.ALL_POOL_PROBABILITIES_HEIGHT[2],spawnRandomNekoItems.ALL_POOL_PROBABILITIES_HEIGHT[3]));
+        }
+        for (ItemStack itemStack : stacksToRemove) {
+            itemStack.setCount(0);
+        }
+        return true;
     }
 
     private void collectAbstractNekoStacks(PlayerEntity player, List<ItemStack> output) {

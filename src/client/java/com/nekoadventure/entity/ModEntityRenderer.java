@@ -1,30 +1,24 @@
 package com.nekoadventure.entity;
 
-import com.nekoadventure.entity.entityRender.boss.GrandKnightRenderer;
-import com.nekoadventure.entity.entityRender.boss.HugeSlimeRenderer;
-import com.nekoadventure.entity.entityRender.boss.PriestSkeletonRenderer;
-import com.nekoadventure.entity.entityRender.boss.SandWormEntityBodyEntityRenderer;
-import com.nekoadventure.entity.entityRender.boss.SandWormEntityRenderer;
+import com.nekoadventure.entity.boss.HorusEyeEntity;
+import com.nekoadventure.entity.entityRender.boss.*;
 import com.nekoadventure.entity.entityRender.missile.MissileEntityRenderer;
 import com.nekoadventure.entity.entityRender.mob.*;
 import com.nekoadventure.entity.model.boss.*;
 import com.nekoadventure.entity.model.missile.BoomerangModel;
 import com.nekoadventure.entity.model.missile.MissileModel;
+import com.nekoadventure.entity.model.missile.TornadoModel;
 import com.nekoadventure.entity.model.mob.*;
-import com.nekoadventure.entity.model.particle.ParticleTextEntityModel;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
-import net.minecraft.client.render.entity.EntityRendererFactory;
 
 public class ModEntityRenderer {
     public static void register() {
         //missile
         EntityModelLayerRegistry.registerModelLayer(ModEntityModelLayers.BOOMERANG, BoomerangModel::getTexturedModelData);
         EntityModelLayerRegistry.registerModelLayer(ModEntityModelLayers.MISSILE, MissileModel::getTexturedModelData);
+        EntityModelLayerRegistry.registerModelLayer(ModEntityModelLayers.TORNADO, TornadoModel::getTexturedModelData);
         EntityRendererRegistry.register(ModEntities.MISSILE, MissileEntityRenderer::new);
-
-        //particle
-        EntityModelLayerRegistry.registerModelLayer(ModEntityModelLayers.PARTICLE_TEXT, ParticleTextEntityModel::getTexturedModelData);
 
         //mob
         EntityRendererRegistry.register(ModEntities.TWINE_SOUL, TwineSoulEntityRenderer::new);
@@ -64,6 +58,12 @@ public class ModEntityRenderer {
         EntityModelLayerRegistry.registerModelLayer(ModEntityModelLayers.CHEST_MIMIC, ChestMimicEntityModel::getTexturedModelData);
 
         EntityRendererRegistry.register(ModEntities.COIN_MONSTER, CoinMonsterEntityRenderer::new);
+
+        EntityRendererRegistry.register(ModEntities.HUSK_VILLAGER, HuskVillagerEntityRenderer::new);
+        EntityModelLayerRegistry.registerModelLayer(ModEntityModelLayers.HUSK_VILLAGER, HuskVillagerEntityModel::getTexturedModelData);
+
+        EntityRendererRegistry.register(ModEntities.DUST_HUSK, DustHuskEntityRenderer::new);
+        EntityModelLayerRegistry.registerModelLayer(ModEntityModelLayers.DUST_HUSK, DustHuskEntityModel::getTexturedModelData);
         //boss
         EntityRendererRegistry.register(ModEntities.HUGE_SLIME, HugeSlimeRenderer::new);
         EntityModelLayerRegistry.registerModelLayer(ModEntityModelLayers.HUGE_SLIME_INNER, HugeSlimeEntityModel::getTexturedModelData);
@@ -81,6 +81,15 @@ public class ModEntityRenderer {
 
         EntityRendererRegistry.register(ModEntities.SAND_WORM_BODY, SandWormEntityBodyEntityRenderer::new);
         EntityModelLayerRegistry.registerModelLayer(ModEntityModelLayers.SAND_WORM_BODY, SandWormBodyEntityModel::getTexturedModelData);
+
+        EntityRendererRegistry.register(ModEntities.BARBARIAN_KING, BarbarianKingEntityRenderer::new);
+        EntityModelLayerRegistry.registerModelLayer(ModEntityModelLayers.BARBARIAN_KING, BarbarianKingEntityModel::getTexturedModelData);
+
+        EntityRendererRegistry.register(ModEntities.HORUS_EYE, HorusEyeEntityRenderer::new);
+        EntityModelLayerRegistry.registerModelLayer(ModEntityModelLayers.HORUS_EYE, HorusEyeEntityModel::getTexturedModelData);
+
+        EntityRendererRegistry.register(ModEntities.GREEDY, GreedyEntityRenderer::new);
+        EntityModelLayerRegistry.registerModelLayer(ModEntityModelLayers.GREEDY, GreedyEntityModel::getTexturedModelData);
 
     }
 }

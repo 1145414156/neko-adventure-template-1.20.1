@@ -5,6 +5,7 @@ import com.nekoadventure.block.ModBlocks;
 import com.nekoadventure.block.blockentity.maze.GateBlockEntity;
 import com.nekoadventure.block.blockentity.maze.MazeBlockEntity;
 import com.nekoadventure.block.blockentity.maze.SpawnMobBlockEntity;
+import com.nekoadventure.block.blockentity.maze.StoredMobBlockEntity;
 import com.nekoadventure.block.blockentity.other.*;
 import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
 import net.minecraft.block.entity.BlockEntityType;
@@ -22,6 +23,7 @@ public class ModBlockEntityTypes {
     public static final BlockEntityType<SlotMachineBlockEntity> SLOT_MACHINE_BLOCK_ENTITY=register("slot_machine_block_entity",FabricBlockEntityTypeBuilder.create(SlotMachineBlockEntity::new,ModBlocks.SLOT_MACHINE_BLOCK).build());
     public static final BlockEntityType<RollItemBlockEntity> ROLL_ITEM_BLOCK_ENTITY=register("roll_item_block_entity",FabricBlockEntityTypeBuilder.create(RollItemBlockEntity::new,ModBlocks.ROLL_ITEM_BLOCK).build());
     public static final BlockEntityType<ResetFurnaceBlockEntity> RESET_FURNACE_BLOCK_ENTITY=register("reset_furnace_block_entity",FabricBlockEntityTypeBuilder.create(ResetFurnaceBlockEntity::new,ModBlocks.RESET_FURNACE_BLOCK).build());
-    public static final BlockEntityType<RerollFurnaceBlockEntity> REROLL_FURNACE_BLOCK_ENTITY=register("reroll_furnace_block",FabricBlockEntityTypeBuilder.create(RerollFurnaceBlockEntity::new,ModBlocks.REROLL_FURNACE_BLOCK).build());
+    public static final BlockEntityType<RerollFurnaceBlockEntity> REROLL_FURNACE_BLOCK_ENTITY=register("reroll_furnace_block_entity",FabricBlockEntityTypeBuilder.create(RerollFurnaceBlockEntity::new,ModBlocks.REROLL_FURNACE_BLOCK).build());
+    public static final BlockEntityType<StoredMobBlockEntity> STORED_MOB_BLOCK_ENTITY = register("stored_mob_block_entity",FabricBlockEntityTypeBuilder.create(StoredMobBlockEntity::new,ModBlocks.STORED_MOB_BLOCK).build());
     public static void initialize() {}
 }

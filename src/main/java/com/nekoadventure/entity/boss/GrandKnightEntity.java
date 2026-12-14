@@ -9,6 +9,7 @@ import com.nekoadventure.network.mob.FloorShakeNetworking;
 import com.nekoadventure.network.mob.ScreenShakeNetworking;
 import com.nekoadventure.other.itemApart.SpawnRandomSoulItems;
 import com.nekoadventure.other.mobApart.AttackTypes;
+import com.nekoadventure.other.mobApart.BulletEffectHandler;
 import com.nekoadventure.other.mobApart.MissileModelType;
 import com.nekoadventure.sound.ModSoundEvents;
 import net.fabricmc.api.EnvType;
@@ -50,39 +51,33 @@ import java.util.List;
 import java.util.UUID;
 
 
-public class GrandKnightEntity extends HostileEntity implements Monster {
+public class GrandKnightEntity extends HostileEntity implements Monster, BulletEffectHandler {
 
     @Environment(EnvType.CLIENT)
     public final AnimationState GRAB_ANI = new AnimationState();
-    private static final int GRAB_DURATION = 125;
 
     @Environment(EnvType.CLIENT)
     public final AnimationState SHIELD_SMASH_ANI = new AnimationState();
-    private static final int SHIELD_SMASH_DURATION = 85;
 
     @Environment(EnvType.CLIENT)
     public final AnimationState SHIELD_SLAP_ANI = new AnimationState();
-    private static final int SHIELD_SLAP_DURATION = 60;
 
     @Environment(EnvType.CLIENT)
     public final AnimationState EARTH_SHAKER_ANI = new AnimationState();
-    private static final int EARTH_SHAKER_DURATION = 50;
 
     @Environment(EnvType.CLIENT)
     public final AnimationState BRIMSTONE_ANI = new AnimationState();
-    private static final int BRIMSTONE_DURATION = 70;
 
     @Environment(EnvType.CLIENT)
     public final AnimationState RAPID_SLASHES_ANI = new AnimationState();
-    private static final int RAPID_SLASHES_DURATION = 70;
 
     @Environment(EnvType.CLIENT)
     public final AnimationState DELAY_BULLET_ANI = new AnimationState();
-    private static final int DELAY_BULLET_DURATION = 50;
 
     @Environment(EnvType.CLIENT)
     public final AnimationState ATTACK_ANI = new AnimationState();
-    private static final int ATTACK_DURATION = 60;
+    // 0.盾推 1.盾扫 2.震地 3.喷射 4.连斩 5.延迟弹幕 6.抓取 7.剑扫
+    private static final int[] SKILL_DURATIONS = {85, 60, 50, 70, 70, 50, 125, 60};
     @Environment(EnvType.CLIENT)
     public final AnimationState STAGE_2_START_APART_ANI = new AnimationState();
     @Environment(EnvType.CLIENT)
@@ -129,16 +124,16 @@ public class GrandKnightEntity extends HostileEntity implements Monster {
                 .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.34D)
                 .add(EntityAttributes.GENERIC_ARMOR, 10.0D)
                 .add(EntityAttributes.GENERIC_ARMOR_TOUGHNESS, 10.0D)
-                .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 12.0D)
+                .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 9.0D)
                 .add(EntityAttributes.GENERIC_FOLLOW_RANGE, 42.0D)
-                .add(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, 0.8D);
+                .add(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, 0.9D);
     }
 
     @Override
     protected void initGoals() {
         this.targetSelector.add(0, new RevengeGoal(this));
         this.targetSelector.add(1, new ActiveTargetGoal<>(this, PlayerEntity.class, 10, false, false,
-                livingEntity -> Math.abs(livingEntity.getY() - this.getY()) <= 8.0));
+                livingEntity -> Math.abs(livingEntity.getY() - this.getY()) <= 16.0));
         this.targetSelector.add(2, new ActiveTargetGoal<>(this, IronGolemEntity.class, false));
 
         this.goalSelector.add(1, new SwimGoal(this));
@@ -170,11 +165,12 @@ public class GrandKnightEntity extends HostileEntity implements Monster {
                 this.lookAtEntity(target, 360.0F, 360.0F);
             }
         }
+        this.changeStage();
         if ((skillStage != 0 &&skill!=1&&skill!=4&&skill!=7)||isChangingStage||isSummoning) {
             this.setVelocity(0,this.getVelocity().y, 0);
+            this.velocityDirty=true;
+            this.velocityModified=true;
         }
-        this.applyBulletEffect();
-        this.changeStage();
         if (!this.isChangingStage && !this.isSummoning) {
             this.applySkill();
         }
@@ -442,55 +438,43 @@ public class GrandKnightEntity extends HostileEntity implements Monster {
         }
     }
 
-    private void applyBulletEffect(){
-        List<MissileEntity> bullets=this.getWorld().getEntitiesByClass(
-                MissileEntity.class,
-                this.getBoundingBox().expand(64),
-                e->{if (e.getOwner()!=null){return e.getOwner().equals(this);}
-                    return false;
+    @Override
+    public void applyBulletEffect(MissileEntity bullet){
+        //技能0
+        if (bullet.getFlag()==0&&bullet.age==bullet.getTime()/2){
+                for (int i = 0; i < 2; i++) {
+                    MissileEntity missile = getMissileEntity(this, 32, 200);
+                    missile.setPitch(0);
+                    missile.setPosition(bullet.getPos());
+                    missile.setYaw(bullet.getYaw() - 90+180*i);
+                    this.getWorld().spawnEntity(missile);
                 }
-        );
-
-        if (!bullets.isEmpty()){
-            for (MissileEntity bullet:bullets){
-                //技能0
-                if (bullet.getFlag()==0&&bullet.age==bullet.getTime()/2){
-                        for (int i = 0; i < 2; i++) {
-                            MissileEntity missile = getMissileEntity(this, 32, 200);
-                            missile.setPitch(0);
-                            missile.setPosition(bullet.getPos());
-                            missile.setYaw(bullet.getYaw() - 90+180*i);
-                            this.getWorld().spawnEntity(missile);
-                        }
+        }
+        //技能4
+        if (bullet.getFlag()==4&&bullet.age%5==0){
+                MissileEntity missile = getMissileEntity(this, 32, 200);
+                missile.setUuid(UUID.randomUUID());
+                if (this.getTarget() != null) {
+                    Vec3d direction = this.getTarget().getPos().add(0, 1.0, 0).subtract(bullet.getPos()).normalize();
+                    double yaw = Math.toDegrees(Math.atan2(-direction.x, direction.z));
+                    missile.setYaw((float) yaw + this.random.nextInt(30) - 15);
+                    missile.setPitch(0);
+                    missile.setPosition(bullet.getPos());
+                    this.getWorld().spawnEntity(missile);
                 }
-                //技能4
-                if (bullet.getFlag()==4&&bullet.age%5==0){
-                        MissileEntity missile = getMissileEntity(this, 32, 200);
-                        missile.setUuid(UUID.randomUUID());
-                        if (this.getTarget() != null) {
-                            Vec3d direction = this.getTarget().getPos().add(0, 1.0, 0).subtract(bullet.getPos()).normalize();
-                            double yaw = Math.toDegrees(Math.atan2(-direction.x, direction.z));
-                            missile.setYaw((float) yaw + this.random.nextInt(30) - 15);
-                            missile.setPitch(0);
-                            missile.setPosition(bullet.getPos());
-                            this.getWorld().spawnEntity(missile);
-                        }
-                }
-                //技能5
-                if (bullet.getFlag()==5&&bullet.age%40==0&&bullet.age>bullet.getTime()/2){
-                    if (this.getTarget() != null) {
-                        for (int i=0;i<8;i++) {
-                            MissileEntity missile = getMissileEntity(this, 32, 200);
-                            missile.setYaw(45*i);
-                            missile.setPitch(0);
-                            missile.setPosition(bullet.getPos());
-                            this.getWorld().spawnEntity(missile);
-                        }
-                    }
+        }
+        //技能5
+        if (bullet.getFlag()==5&&bullet.age%40==0&&bullet.age>bullet.getTime()/2){
+            if (this.getTarget() != null) {
+                for (int i=0;i<8;i++) {
+                    MissileEntity missile = getMissileEntity(this, 32, 200);
+                    missile.setYaw(45*i);
+                    missile.setPitch(0);
+                    missile.setPosition(bullet.getPos());
+                    this.getWorld().spawnEntity(missile);
                 }
             }
         }
-
     }
 
     private void applySkill() {
@@ -536,16 +520,7 @@ public class GrandKnightEntity extends HostileEntity implements Monster {
                 }
             }
             // 0.盾推，1.盾扫，2.震地，3.喷射，4.连斩，5.延迟弹幕，6.抓取，7.剑扫
-            switch (skill) {
-                case 0 -> skillTick = SHIELD_SMASH_DURATION;
-                case 1 -> skillTick = SHIELD_SLAP_DURATION;
-                case 2 -> skillTick = EARTH_SHAKER_DURATION;
-                case 3 -> skillTick = BRIMSTONE_DURATION;
-                case 4 -> skillTick = RAPID_SLASHES_DURATION;
-                case 5 -> skillTick = DELAY_BULLET_DURATION;
-                case 6 -> skillTick = GRAB_DURATION;
-                case 7 -> skillTick = ATTACK_DURATION;
-            }
+            skillTick = SKILL_DURATIONS[skill];
             skillStage++;
             this.dataTracker.set(ACTIVE_SKILL, skill);
         } else {
@@ -573,7 +548,7 @@ public class GrandKnightEntity extends HostileEntity implements Monster {
     }
     private void shieldSmashSkill() {
         if (this.getTarget() == null) {return;}
-        int time=-(skillTick-SHIELD_SMASH_DURATION);
+        int time=-(skillTick-SKILL_DURATIONS[0]);
         List<? extends PlayerEntity> playerEntities=this.getWorld().getPlayers();
         if(time==15){
             for (int i=0;i<3;i++){
@@ -633,7 +608,7 @@ public class GrandKnightEntity extends HostileEntity implements Monster {
     }
     private void shieldSlapSkill() {
         if (this.getTarget() == null) {return;}
-        int time=-(skillTick-SHIELD_SLAP_DURATION);
+        int time=-(skillTick-SKILL_DURATIONS[1]);
         List<? extends PlayerEntity> playerEntities=this.getWorld().getPlayers();
         if (time==30){
             for (int i=0;i<=9;i++){
@@ -687,7 +662,7 @@ public class GrandKnightEntity extends HostileEntity implements Monster {
 
     private void earthShakerSkill() {
         if (this.getTarget() == null) {return;}
-        int time=-(skillTick-EARTH_SHAKER_DURATION);
+        int time=-(skillTick-SKILL_DURATIONS[2]);
         if (time==15){
             List<PlayerEntity> playerEntities=this.getWorld().getEntitiesByClass(
                     PlayerEntity.class,
@@ -748,7 +723,7 @@ public class GrandKnightEntity extends HostileEntity implements Monster {
 
     private void brimstoneSkill() {
         if (this.getTarget() == null) {return;}
-        int time=-(skillTick-BRIMSTONE_DURATION);
+        int time=-(skillTick-SKILL_DURATIONS[3]);
         if (time==30){
             List<PlayerEntity> playerEntities=this.getWorld().getEntitiesByClass(
                     PlayerEntity.class,
@@ -784,7 +759,7 @@ public class GrandKnightEntity extends HostileEntity implements Monster {
     }
     private void rapidSlashesSkill() {
         if (this.getTarget() == null) {return;}
-        int time = -(skillTick - RAPID_SLASHES_DURATION);
+        int time = -(skillTick - SKILL_DURATIONS[4]);
         Vec3d targetPos;
         if (time==1){
             this.playSound(ModSoundEvents.ENTITY_GRAND_KNIGHT_RAPID_ATTACK,5.0f,1.0f);
@@ -833,7 +808,7 @@ public class GrandKnightEntity extends HostileEntity implements Monster {
 
     private void delayBulletSkill(){
         if (this.getTarget() == null) {return;}
-        int time=-(skillTick-DELAY_BULLET_DURATION);
+        int time=-(skillTick-SKILL_DURATIONS[5]);
         if (time==1){
             this.playSound(ModSoundEvents.ENTITY_GRAND_KNIGHT_DELAY_BULLET,10.0f,1.0f);
         }
@@ -896,13 +871,13 @@ public class GrandKnightEntity extends HostileEntity implements Monster {
     }
     private void grabSkill(){
         if (this.getTarget() == null) {return;}
-        int time=-(skillTick-GRAB_DURATION);
+        int time=-(skillTick-SKILL_DURATIONS[6]);
         if (time<40){
             this.setVelocity(0,0,0);
         }
 
         this.getNavigation().stop();
-        Vec3d dir = target.getEyePos().subtract(this.getEyePos());
+        Vec3d dir = this.getTarget().getEyePos().subtract(this.getEyePos());
         double seeHorizontal = Math.sqrt(dir.x * dir.x + dir.z * dir.z);
         float yaw = (float) Math.toDegrees(Math.atan2(-dir.x, dir.z));
         float pitch = (float) Math.toDegrees(Math.atan2(-dir.y, seeHorizontal));
@@ -961,10 +936,10 @@ public class GrandKnightEntity extends HostileEntity implements Monster {
 
     private void attackSkill(){
         if (this.getTarget() == null) {return;}
-        int time=-(skillTick-ATTACK_DURATION);
+        int time=-(skillTick-SKILL_DURATIONS[7]);
         if (time==23){
             float lostHealth=this.getMaxHealth()-this.getTarget().getHealth();
-            this.damageEntitiesInFront(3.5, 3.0, 3.0, (float) (this.getDamageAmount()+lostHealth*0.008));
+            this.damageEntitiesInFront(4.5, 3.0, 3.0, (float) (this.getDamageAmount()+lostHealth*0.008));
             this.playSound(ModSoundEvents.ENTITY_GRAND_KNIGHT_SWORD_ATTACK,10.0f,1.0f);
             if (this.getWorld() instanceof ServerWorld serverWorld) {
                 spawnSlashArc(serverWorld,120,3.0,180);
@@ -972,7 +947,7 @@ public class GrandKnightEntity extends HostileEntity implements Monster {
         }
         if (time==36){
             float lostHealth=this.getMaxHealth()-this.getTarget().getHealth();
-            this.damageEntitiesInFront(3.5, 3.0, 3.0, (float) (this.getDamageAmount()+lostHealth*0.008));
+            this.damageEntitiesInFront(4.5, 3.0, 3.0, (float) (this.getDamageAmount()+lostHealth*0.008));
             this.playSound(ModSoundEvents.ENTITY_GRAND_KNIGHT_SWORD_ATTACK,10.0f,1.0f);
             if (this.getWorld() instanceof ServerWorld serverWorld) {
                 spawnSlashArc(serverWorld,310,3.0,180);
@@ -995,7 +970,7 @@ public class GrandKnightEntity extends HostileEntity implements Monster {
                 range,
                 time,
                 this.getDamageAmount());
-        missile.setMissileModelType(MissileModelType.BULLET);
+        missile.setMissileModelType(MissileModelType.TEXTURE);
         return missile;
     }
     private @NotNull MissileEntity getMissileEntity(Entity owner, double range, int time,int flag) {
@@ -1009,7 +984,7 @@ public class GrandKnightEntity extends HostileEntity implements Monster {
                 time,
                 this.getDamageAmount(),
                 flag);
-        missile.setMissileModelType(MissileModelType.BULLET);
+        missile.setMissileModelType(MissileModelType.TEXTURE);
         return missile;
     }
 
@@ -1162,6 +1137,7 @@ public class GrandKnightEntity extends HostileEntity implements Monster {
         this.dataTracker.startTracking(STAGE_CHANGE, 0);
         this.dataTracker.startTracking(SUMMON_STATE, 0);
     }
+
     protected float getDamageAmount() {
         return (float) this.getAttributeValue(EntityAttributes.GENERIC_ATTACK_DAMAGE);
     }

@@ -18,13 +18,18 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
+import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.dimension.DimensionType;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 public class MazeRemoveHandler {
     private static final int APPLY_TICK=60;
+    //boss战场结构尺寸 45x32x45，从(-22,0,-22)开始放置，±32可完整覆盖整个boss区域
+    private static final int BOSS_AREA_RADIUS = 32;
     private static int tick=0;
     public static void register() {
         ServerTickEvents.START_WORLD_TICK.register((ServerWorld world) -> {
@@ -46,12 +51,13 @@ public class MazeRemoveHandler {
                     allPlayers.forEach(e->e.sendMessage(Text.of("§e正在清除迷宫中，请勿退出游戏"),false));
                 }
                 else if (tick==5){
-                    mazeData.forEach(room->clearRoomEntities(world,room.roomCenter()));
+                    mazeData.forEach(room->clearRoomEntities(world,room.roomCenter(),mazeDataManager.getMazeRange(),mazeDataManager.getMazeHeight()));
                     removeBossEntity(world,new BlockPos(0,0,0));
                 }
                 else if (tick>APPLY_TICK) {
                     removeAllMaze(world,allPlayers);
-                    removeBossRoom(world,new BlockPos(0,0,0));
+                    removeBossRoom(world,new BlockPos(0,2,0));
+                    mazeDataManager.clearAllData();
                     tick=0;
                 }
             }
@@ -69,11 +75,15 @@ public class MazeRemoveHandler {
             int roomHeight=mazeDataManager.getMazeHeight();
             List<MazePosNBTCompound> mazeData = mazeDataManager.getRoomData();
             if (!mazeData.isEmpty()) {
-                for (MazePosNBTCompound mazePosNBTCompound : mazeData) {
-                    BlockPos center = mazePosNBTCompound.roomCenter();
-                    clearRoom(world, center,roomHeight,roomRange);
+                Set<Long> forcedByUs = forceLoadRoomChunks(world, mazeData, roomRange);
+                try {
+                    for (MazePosNBTCompound mazePosNBTCompound : mazeData) {
+                        BlockPos center = mazePosNBTCompound.roomCenter();
+                        clearRoom(world, center,roomHeight,roomRange);
+                    }
+                } finally {
+                    releaseForcedChunks(world, forcedByUs);
                 }
-                mazeDataManager.clearAllData();
                 for (ServerPlayerEntity player : allPlayers) {
                     player.sendMessage(Text.literal("§e已移除迷宫"), false);
                 }
@@ -91,13 +101,18 @@ public class MazeRemoveHandler {
             for (ServerPlayerEntity player : allPlayers) {
                 player.sendMessage(Text.literal("§a正在移除迷宫中，请勿退出游戏"), false);
             }
-            for (MazePosNBTCompound mazePosNBTCompound : mazeData) {
-                BlockPos center = mazePosNBTCompound.roomCenter();
-                clearRoom(world, center,roomHeight,roomRange);
+            Set<Long> forcedByUs = forceLoadRoomChunks(world, mazeData, roomRange);
+            try {
+                for (MazePosNBTCompound mazePosNBTCompound : mazeData) {
+                    BlockPos center = mazePosNBTCompound.roomCenter();
+                    clearRoom(world, center,roomHeight,roomRange);
+                }
+            } finally {
+                releaseForcedChunks(world, forcedByUs);
             }
             if (mazeDataManager.getLevelData()>1){
                 removeBossEntity(world,new BlockPos(0,0,0));
-                removeBossRoom(world,new BlockPos(0,0,0));
+                removeBossRoom(world,new BlockPos(0,2,0));
             }
             mazeDataManager.clearRoomData();
             for (ServerPlayerEntity player : allPlayers) {
@@ -107,16 +122,15 @@ public class MazeRemoveHandler {
     }
 
     //这个是实际开始清除房间的方法
-    private static void clearRoomEntities(ServerWorld world, BlockPos center) {
-        // 计算范围：中心点向各个方向延伸24格
-        //因为这里的储存的数据已经不安全了所以说使用自己清除的方法
-        int radius = 24;
-        int startX = center.getX() - radius;
-        int endX = center.getX() + radius;
-        int startY = center.getY() - radius;
-        int endY = center.getY() + radius;
-        int startZ = center.getZ() - radius;
-        int endZ = center.getZ() + radius;
+    private static void clearRoomEntities(ServerWorld world, BlockPos center,int roomRange,int roomHeight) {
+        int startX = center.getX() - roomRange;
+        int endX = center.getX() + roomRange;
+
+        int startY = center.getY();
+
+        int endY = center.getY() + roomHeight;
+        int startZ = center.getZ() - roomRange;
+        int endZ = center.getZ() + roomRange;
         startY = Math.max(startY, world.getBottomY());
         endY = Math.min(endY, world.getTopY() - 1);
 
@@ -124,37 +138,77 @@ public class MazeRemoveHandler {
                 startX,startY,startZ,
                 endX,endY,endZ
         );
-        List<Entity> entities=world.getEntitiesByClass(
-                Entity.class,
-                box.expand(6,6,6),
-                entity -> entity.isAlive()&&!(entity instanceof PlayerEntity)
+        Set<Long> forcedByUs = new HashSet<>();
+        forceLoadChunks(world, startX - 6, startZ - 6, endX + 6, endZ + 6, forcedByUs);
+        try {
+            List<Entity> entities=world.getEntitiesByClass(
+                    Entity.class,
+                    box.expand(6,6,6),
+                    entity -> entity.isAlive()&&!(entity instanceof PlayerEntity)
 
-        );
-        for (Entity entity : entities) {
-            entity.kill();
+            );
+            for (Entity entity : entities) {
+                entity.kill();
+            }
+        } finally {
+            releaseForcedChunks(world, forcedByUs);
         }
     }
 
     private static void clearRoom(ServerWorld world, BlockPos center, int roomHeight, int roomRange) {
         int startX = center.getX() - roomRange;
         int endX = center.getX() + roomRange;
-        int startY = center.getY()-2;
+        int startY = center.getY()-1;
         int endY = center.getY() + roomHeight;
         int startZ = center.getZ() - roomRange;
         int endZ = center.getZ() + roomRange;
-        startY = Math.max(center.getY()+startY, world.getBottomY());
-        endY = Math.min(endY, world.getTopY() - 1);
         for (int x = startX; x <= endX; x++) {
             for (int y = startY; y <= endY; y++) {
                 for (int z = startZ; z <= endZ; z++) {
                     BlockPos pos = new BlockPos(x, y, z);
                     BlockState blockState = world.getBlockState(pos);
                     if (!blockState.isAir()) {
-                        world.setBlockState(pos, Blocks.AIR.getDefaultState(), 3);
+                        world.setBlockState(pos, Blocks.AIR.getDefaultState());
                     }
                 }
             }
         }
+    }
+    private static Set<Long> forceLoadRoomChunks(ServerWorld world, List<MazePosNBTCompound> mazeData, int roomRange) {
+        Set<Long> forcedByUs = new HashSet<>();
+        for (MazePosNBTCompound room : mazeData) {
+            BlockPos center = room.roomCenter();
+            forceLoadChunks(world,
+                    center.getX() - roomRange, center.getZ() - roomRange,
+                    center.getX() + roomRange, center.getZ() + roomRange,
+                    forcedByUs);
+        }
+        return forcedByUs;
+    }
+
+    private static void forceLoadChunks(ServerWorld world, int minX, int minZ, int maxX, int maxZ, Set<Long> forcedByUs) {
+        int minChunkX = minX >> 4;
+        int maxChunkX = maxX >> 4;
+        int minChunkZ = minZ >> 4;
+        int maxChunkZ = maxZ >> 4;
+        for (int chunkX = minChunkX; chunkX <= maxChunkX; chunkX++) {
+            for (int chunkZ = minChunkZ; chunkZ <= maxChunkZ; chunkZ++) {
+                long chunkKey = ChunkPos.toLong(chunkX, chunkZ);
+                if (forcedByUs.contains(chunkKey) || world.getForcedChunks().contains(chunkKey)) {
+                    continue;
+                }
+                world.setChunkForced(chunkX, chunkZ, true);
+                world.getChunk(chunkX, chunkZ);
+                forcedByUs.add(chunkKey);
+            }
+        }
+    }
+
+    private static void releaseForcedChunks(ServerWorld world, Set<Long> forcedByUs) {
+        for (long chunkKey : forcedByUs) {
+            world.setChunkForced(ChunkPos.getPackedX(chunkKey), ChunkPos.getPackedZ(chunkKey), false);
+        }
+        forcedByUs.clear();
     }
 
 
@@ -167,45 +221,62 @@ public class MazeRemoveHandler {
     }
     private static void removeBossEntity(ServerWorld world, BlockPos center) {
         if (world.isClient) return;
-        int minX = center.getX() - 32;
-        int maxX = center.getX() + 32;
+        int minX = center.getX() - BOSS_AREA_RADIUS;
+        int maxX = center.getX() + BOSS_AREA_RADIUS;
         int minY = center.getY();
         int maxY = center.getY() + 48;
-        int minZ = center.getZ() - 32;
-        int maxZ = center.getZ() + 32;
+        int minZ = center.getZ() - BOSS_AREA_RADIUS;
+        int maxZ = center.getZ() + BOSS_AREA_RADIUS;
         minY = Math.max(minY, world.getBottomY());
         Box box = new Box(
                 minX-1, minY, minZ-1,
                 maxX + 1.0, maxY + 1.0, maxZ + 1.0
         );
-        List<LivingEntity> entities=world.getEntitiesByClass(
-                LivingEntity.class,
-                box.expand(16,16,16),
-                entity -> entity.isAlive()&&!(entity instanceof PlayerEntity)
-        );
-        for (Entity entity : entities) {
-            entity.kill();
+        Set<Long> forcedByUs = new HashSet<>();
+        forceLoadChunks(world, minX - 16, minZ - 16, maxX + 16, maxZ + 16, forcedByUs);
+        try {
+            List<LivingEntity> entities=world.getEntitiesByClass(
+                    LivingEntity.class,
+                    box.expand(16,16,16),
+                    entity -> entity.isAlive()&&!(entity instanceof PlayerEntity)
+            );
+            for (Entity entity : entities) {
+                entity.kill();
+            }
+        } finally {
+            releaseForcedChunks(world, forcedByUs);
         }
     }
     private static void removeBossRoom(ServerWorld world, BlockPos center) {
         if (world.isClient) return;
-        int minX = center.getX() - 32;
-        int maxX = center.getX() + 32;
-        int minY = center.getY();
+        int minX = center.getX() - BOSS_AREA_RADIUS;
+        int maxX = center.getX() + BOSS_AREA_RADIUS;
+        int minY = center.getY()-1;
         int maxY = center.getY() + 48;
-        int minZ = center.getZ() - 32;
-        int maxZ = center.getZ() + 32;
-        minY = Math.max(minY, world.getBottomY());
-        for (int x = minX; x <= maxX; x++) {
-            for (int y = maxY; y >= minY; y--) {
-                for (int z = minZ; z <= maxZ; z++) {
-                    BlockPos pos = new BlockPos(x, y, z);
-                    BlockState blockState = world.getBlockState(pos);
-                    if (!blockState.isAir()) {
-                        world.setBlockState(pos, Blocks.AIR.getDefaultState(), 3);
+        int minZ = center.getZ() - BOSS_AREA_RADIUS;
+        int maxZ = center.getZ() + BOSS_AREA_RADIUS;
+        Set<Long> forcedByUs = new HashSet<>();
+        forceLoadChunks(world, minX, minZ, maxX, maxZ, forcedByUs);
+        try {
+            for (int x = minX; x <= maxX; x++) {
+                for (int y = maxY; y >= minY; y--) {
+                    for (int z = minZ; z <= maxZ; z++) {
+                        BlockPos pos = new BlockPos(x, y, z);
+                        BlockState blockState = world.getBlockState(pos);
+                        if (y==minY){
+                            if (blockState.equals(Blocks.BEDROCK.getDefaultState())) {
+                                world.setBlockState(pos, Blocks.AIR.getDefaultState());
+                            }
+                            continue;
+                        }
+                        if (!blockState.isAir()) {
+                            world.setBlockState(pos, Blocks.AIR.getDefaultState());
+                        }
                     }
                 }
             }
+        } finally {
+            releaseForcedChunks(world, forcedByUs);
         }
     }
 }

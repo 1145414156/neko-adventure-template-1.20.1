@@ -9,6 +9,7 @@ import com.nekoadventure.item.ModItems;
 import com.nekoadventure.item.itemGroup.ModItemGroups;
 import com.nekoadventure.network.item.NekoPackageDataNetworking;
 import com.nekoadventure.network.maze.SpawnMobBlockIdInputNetworking;
+import com.nekoadventure.network.maze.StoredMobBlockNetworking;
 import com.nekoadventure.particle.ModParticleTypes;
 import com.nekoadventure.sound.ModSoundEvents;
 import com.nekoadventure.villager.ModTrades;
@@ -38,6 +39,7 @@ public class NekoAdventure implements ModInitializer {
 		ModEvents.initialize();
 		NekoPackageDataNetworking.registerServerReceivers();
 		SpawnMobBlockIdInputNetworking.registerServerReceivers();
+		StoredMobBlockNetworking.registerServerReceivers();
 		ModParticleTypes.initialize();
 
 		ModEntities.initialize();

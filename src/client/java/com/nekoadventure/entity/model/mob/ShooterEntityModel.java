@@ -4,6 +4,7 @@ package com.nekoadventure.entity.model.mob;
 import com.nekoadventure.entity.animation.mob.ShooterAnimation;
 import com.nekoadventure.entity.mob.ShooterEntity;
 import net.minecraft.client.model.*;
+import net.minecraft.client.render.entity.model.EntityModels;
 import net.minecraft.client.render.entity.model.SinglePartEntityModel;
 
 public class ShooterEntityModel extends SinglePartEntityModel<ShooterEntity> {
