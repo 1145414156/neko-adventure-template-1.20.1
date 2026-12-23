@@ -1,0 +1,52 @@
+package com.nekoadventure.impl.item.soulItem;
+
+import com.nekoadventure.impl.item.nekoItem.AbstractNekoItem;
+import com.nekoadventure.impl.other.itemApart.SpawnRandomNekoItems;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.text.Text;
+import net.minecraft.world.World;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class ResetSoul extends AbstractSoulItem{
+    public ResetSoul(Settings settings, int maxCharge) {
+        super(settings, maxCharge);
+        text= Text.of("使用时，重置背包内的全部道具，道具池为全部道具");
+
+    }
+
+    @Override
+    public boolean onUseEffect(World world, PlayerEntity player, ItemStack stack) {
+        SpawnRandomNekoItems spawnRandomNekoItems=new SpawnRandomNekoItems();
+        List<ItemStack> stacksToRemove = new ArrayList<>();
+        int totalItems = 0;
+        collectAbstractNekoStacks(player, stacksToRemove);
+        for (ItemStack itemStack : stacksToRemove) {
+            totalItems += itemStack.getCount();
+        }
+
+        // 背包内没有可重置的道具时不生效，不消耗魂石
+        if (totalItems <= 0 || world.isClient) {
+            return false;
+        }
+        for (int i = 0; i < totalItems; i++) {
+            player.giveItemStack(spawnRandomNekoItems.summonRandomItemFromPool((ServerWorld) world,null,spawnRandomNekoItems.ALL_POOL_PROBABILITIES_HEIGHT[0],spawnRandomNekoItems.ALL_POOL_PROBABILITIES_HEIGHT[1],
+                    spawnRandomNekoItems.ALL_POOL_PROBABILITIES_HEIGHT[2],spawnRandomNekoItems.ALL_POOL_PROBABILITIES_HEIGHT[3]));
+        }
+        for (ItemStack itemStack : stacksToRemove) {
+            itemStack.setCount(0);
+        }
+        return true;
+    }
+
+    private void collectAbstractNekoStacks(PlayerEntity player, List<ItemStack> output) {
+        for (ItemStack itemStack : player.getInventory().main) {
+            if (!itemStack.isEmpty() && itemStack.getItem() instanceof AbstractNekoItem) {
+                output.add(itemStack);
+            }
+        }
+    }
+}

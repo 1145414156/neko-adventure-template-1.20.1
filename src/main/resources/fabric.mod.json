@@ -15,19 +15,23 @@
 	"environment": "*",
 	"entrypoints": {
 		"main": [
-			"com.nekoadventure.NekoAdventure"
+          "com.nekoadventure.impl.NekoAdventure"
 		],
 		"client": [
-			"com.nekoadventure.NekoAdventureClient"
+			"com.nekoadventure.impl.NekoAdventureClient"
 		],
 		"fabric-datagen": [
-			"com.nekoadventure.NekoAdventureDataGenerator"
+          "com.nekoadventure.impl.NekoAdventureDataGenerator"
 		]
 	},
 	"mixins": [
 		"neko-adventure.mixins.json",
 		{
 			"config": "neko-adventure.client.mixins.json",
+			"environment": "client"
+		},
+		{
+			"config": "neko-adventure.screenfx.client.mixins.json",
 			"environment": "client"
 		}
 	],

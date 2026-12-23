@@ -1,0 +1,41 @@
+package com.nekoadventure.impl.item.nekoItem.attackTypeItem.specificItems;
+
+import com.nekoadventure.impl.client.ShiftKeyHelper;
+import com.nekoadventure.impl.item.nekoItem.attackTypeItem.AbstractNekoSpecificItem;
+import net.minecraft.client.item.TooltipContext;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.text.Text;
+import net.minecraft.world.World;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.List;
+
+public class ABundleOfTNT extends AbstractNekoSpecificItem {
+
+    public ABundleOfTNT(Settings settings, double health, double strength, double speed, double attackSpeed, double attackRange, double attackMultiplier, double attackSpeedMultiplier, boolean isSpecific) {
+        super(settings, health, strength, speed, attackSpeed, attackRange, attackMultiplier, attackSpeedMultiplier, isSpecific);
+    }
+
+    @Override
+    public void applySpecificItem(PlayerEntity player, LivingEntity target) {
+        player.getWorld().createExplosion(
+                player,
+                target.getX(),
+                target.getEyeY(),
+                target.getZ(),
+                0.5F,
+                World.ExplosionSourceType.NONE
+        );
+    }
+
+    @Override
+    public void appendTooltip(ItemStack stack, @Nullable World world, List<Text> tooltip, TooltipContext context) {
+        super.appendTooltip(stack, world, tooltip, context);
+        Text text= Text.of("当攻击到目标时，产生一次爆炸");
+        if (ShiftKeyHelper.isShiftDown()) {
+            tooltip.add(text);
+        }
+    }
+}

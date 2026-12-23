@@ -1,18 +1,13 @@
 {
   "required": true,
-  "package": "com.nekoadventure.mixin",
+  "package": "com.nekoadventure.impl.mixin",
   "compatibilityLevel": "JAVA_17",
   "client": [
-    "client.CameraAccessor",
-    "client.CameraMixin",
     "client.ClientPlayerEntityMixin",
     "client.ClientPlayerInteractionManagerMixin",
     "client.DrawContextMixin",
-    "client.GameRendererAccessor",
     "client.HandledScreenAccessor",
     "client.MinecraftClientMusicMixin",
-    "client.PostEffectProcessorAccessor",
-    "client.WorldRendererSkyMixin",
     "ui.NekoBossBarMixin"
   ],
   "injectors": {
