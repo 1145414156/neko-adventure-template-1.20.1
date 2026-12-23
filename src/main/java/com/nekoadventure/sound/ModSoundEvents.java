@@ -26,6 +26,7 @@ public class ModSoundEvents {
     public static final SoundEvent ENTITY_GRAND_KNIGHT_EARTH_QUAKER=register("grand_knight_earth_quaker");
     public static final SoundEvent ENTITY_GRAND_KNIGHT_HURT=register("grand_knight_hurt");
     public static final SoundEvent ENTITY_GRAND_KNIGHT_DEATH=register("grand_knight_death");
+    public static final SoundEvent STONE_FRICATIVE=register("stone_fricative");
 
     public static final SoundEvent BOSS_FIGHT=register("boss_fight");
 

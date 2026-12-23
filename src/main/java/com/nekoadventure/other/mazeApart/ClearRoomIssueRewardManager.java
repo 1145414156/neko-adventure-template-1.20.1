@@ -31,8 +31,9 @@ public class ClearRoomIssueRewardManager {
         }
 
         //电池的特殊充能
-        if (player.getOffHandStack().getItem() instanceof NekoPackageItem nekoPackage) {
-            if(nekoPackage.isHaveNekoItem(player.getOffHandStack(), ModItems.BATTERY)){
+        if (NekoPackageItem.isCanUseNekoPackage(player)) {
+            NekoPackageItem nekoPackage = (NekoPackageItem) NekoPackageItem.getNekoPackage(player).getItem();
+            if(nekoPackage.isHaveNekoItem(NekoPackageItem.getNekoPackage(player), ModItems.BATTERY)){
                 for (int i = 0; i < player.getInventory().size(); i++) {
                     ItemStack stack = player.getInventory().getStack(i);
                     if (stack.getItem() instanceof AbstractSoulItem soulItem&&random.nextBoolean()) {

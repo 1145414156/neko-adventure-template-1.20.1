@@ -6,6 +6,8 @@ import com.nekoadventure.other.itemApart.NekoPackageDataManager;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.decoration.ArmorStandEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
@@ -14,7 +16,8 @@ import net.minecraft.text.Text;
 import java.util.List;
 
 public class SoulJar extends AbstractNekoFunctionItem {
-    private static final int DEATH_RECORD_TICKS = 100;
+    private static final int DEATH_RECORD_TICKS = 200;
+    private static final String SOUL_KEY = "soul";
 
     public SoulJar(Settings settings) {
         super(settings);
@@ -22,9 +25,10 @@ public class SoulJar extends AbstractNekoFunctionItem {
     }
 
     @Override
-    public void applyTickFunction(PlayerEntity player) {
+    public void applyTickFunction(PlayerEntity player, ItemStack stack) {
         if (player.getWorld().isClient()) return;
-        int soul = NekoPackageDataManager.getItemIntState(player, "soulJar");
+        NbtCompound nbt = stack.getOrCreateNbt();
+        int soul = nbt.getInt(SOUL_KEY);
         List<LivingEntity> livingEntities=player.getWorld().getEntitiesByClass(
                 LivingEntity.class,
                 player.getBoundingBox().expand((double) 16 +3),
@@ -56,6 +60,9 @@ public class SoulJar extends AbstractNekoFunctionItem {
                 }
             }
         }
-        NekoPackageDataManager.setItemIntState(player, "soulJar", soul);
+        if (nbt.getInt(SOUL_KEY) != soul) {
+            nbt.putInt(SOUL_KEY, soul);
+            stack.setNbt(nbt);
+        }
     }
 }

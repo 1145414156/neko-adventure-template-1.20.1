@@ -1,6 +1,7 @@
 package com.nekoadventure.entity.boss;
 
 import com.nekoadventure.NekoAdventure;
+import com.nekoadventure.block.ModBlocks;
 import com.nekoadventure.effect.ModStatusEffects;
 import com.nekoadventure.entity.ModEntities;
 import com.nekoadventure.entity.missile.MissileEntity;
@@ -13,12 +14,17 @@ import com.nekoadventure.other.itemApart.SpawnRandomSoulItems;
 import com.nekoadventure.other.mobApart.AttackTypes;
 import com.nekoadventure.other.mobApart.BulletEffectHandler;
 import com.nekoadventure.other.mobApart.MissileModelType;
+import com.nekoadventure.other.mobApart.attackType.AttackType;
 import com.nekoadventure.particle.ModParticleTypes;
+import com.nekoadventure.sound.ModSoundEvents;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.*;
-import net.minecraft.entity.ai.goal.*;
+import net.minecraft.entity.ai.goal.ActiveTargetGoal;
+import net.minecraft.entity.ai.goal.LookAtEntityGoal;
+import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.boss.BossBar;
@@ -38,7 +44,9 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.particle.BlockStateParticleEffect;
 import net.minecraft.particle.DustParticleEffect;
+import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.Registries;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -48,6 +56,7 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.*;
+import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.World;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -72,6 +81,7 @@ public class GreedyEntity extends HostileEntity implements Monster, BulletEffect
     private static final float Z_HEAL_HEALTH = 15.0F;
     //贪婪的物品栏位
     private static final int INVENTORY_SIZE = 27;
+    private static final int TOTAL_INVENTORY_SLOTS = PlayerInventory.OFF_HAND_SLOT + 1;
     //贪婪锁定玩家的范围
     private static final double TARGET_RELOCK_RADIUS = 64.0D;
     //贪婪吸引物品掉落物的范围
@@ -83,6 +93,17 @@ public class GreedyEntity extends HostileEntity implements Monster, BulletEffect
     //贪婪近战tp的最短和最长距离
     private static final double SWORD_TP_MIN_DIST = 3.0D;
     private static final double SWORD_TP_MAX_DIST = 6.0D;
+
+    //boss场地(BOSS_ROOM_BLOCK)检测与传送范围
+    private static final int BOSS_ROOM_SCAN_RADIUS = 32;
+    private static final int BOSS_ROOM_SCAN_VERTICAL = 7;
+    private static final int BOSS_ROOM_SCAN_MAX_TRIES = 3;
+    //boss场地为方形区域，这里是中心到场地边缘的半边长
+    private static final double BOSS_ROOM_TP_RADIUS = 22.0D;
+
+    //寻找安全传送落点的最大尝试次数与向下寻找地面的最大格数
+    private static final int TP_SAFE_ATTEMPTS = 48;
+    private static final int TP_GROUND_SCAN_DEPTH = 16;
 
     private static final TrackedData<Integer> GREEDY_STAGE =
             DataTracker.registerData(GreedyEntity.class, TrackedDataHandlerRegistry.INTEGER);
@@ -96,7 +117,6 @@ public class GreedyEntity extends HostileEntity implements Monster, BulletEffect
     private static final Set<Integer> SKILL_ANIMATIONS = Set.of(
             0, 1, 2, 3, 4, 5, 6, 7, 8
     );
-
     @Environment(EnvType.CLIENT)
     public final AnimationState SPAWN_ANI = new AnimationState();
     @Environment(EnvType.CLIENT)
@@ -125,6 +145,8 @@ public class GreedyEntity extends HostileEntity implements Monster, BulletEffect
     public final AnimationState IDLE2_ANI = new AnimationState();
     @Environment(EnvType.CLIENT)
     public final AnimationState IDLE3_ANI = new AnimationState();
+    @Environment(EnvType.CLIENT)
+    public final AnimationState DEATH_ANI = new AnimationState();
     private static final TrackedData<Integer> SPAWN_STATE =
             DataTracker.registerData(GreedyEntity.class, TrackedDataHandlerRegistry.INTEGER);
     private static final int SPAWN_DURATION = 160;
@@ -134,7 +156,16 @@ public class GreedyEntity extends HostileEntity implements Monster, BulletEffect
     private boolean spawnChecked = false;
     private static final TrackedData<Integer> ACTIVE_ANIMATION =
             DataTracker.registerData(GreedyEntity.class, TrackedDataHandlerRegistry.INTEGER);
+    private static final TrackedData<Integer> DEATH_STATE =
+            DataTracker.registerData(GreedyEntity.class, TrackedDataHandlerRegistry.INTEGER);
     private int playedAnimation = -1;
+    private int playedDeathState = 0;
+    private boolean isDying = false;
+    private int dyingTick = 0;
+    @Nullable
+    private DamageSource deathDamageSource = null;
+    @Nullable
+    private PlayerEntity deathAttackingPlayer = null;
     private int animationTick = 0;
     private int skillState = 0;
     private int skillStateTick = 0;
@@ -142,6 +173,11 @@ public class GreedyEntity extends HostileEntity implements Monster, BulletEffect
     private boolean pendingStageChange = false;
     private boolean nextIsHolyForStage4 = false;
     private boolean axisInitialized = false;
+    @Nullable
+    private BlockPos bossRoomBlockPos = null;
+    private boolean bossRoomChecked = false;
+    private int bossRoomScanCooldown = 0;
+    private int bossRoomScanTries = 0;
     private Vec3d targetPos;
     //特别给技能:压制做的两个成员
     @Nullable
@@ -153,6 +189,9 @@ public class GreedyEntity extends HostileEntity implements Monster, BulletEffect
     private Vec3d suppressTrailA = null;
     @Nullable
     private Vec3d suppressTrailB = null;
+    //记录已触发过撞方块碎裂特效的雕像弹幕
+    private final Set<MissileEntity> statueBlockBreakPlayed =
+            Collections.newSetFromMap(new WeakHashMap<>());
 
     // ==================== LOOT 技能状态(也可以叫z阶段) ====================
     private boolean isLootSkill = false;
@@ -204,6 +243,7 @@ public class GreedyEntity extends HostileEntity implements Monster, BulletEffect
         super.initDataTracker();
         this.dataTracker.startTracking(SPAWN_STATE, 0);
         this.dataTracker.startTracking(ACTIVE_ANIMATION, -1);
+        this.dataTracker.startTracking(DEATH_STATE, 0);
         this.dataTracker.startTracking(GREEDY_STAGE, 1);
     }
 
@@ -349,7 +389,7 @@ public class GreedyEntity extends HostileEntity implements Monster, BulletEffect
                 missileEntity.setMissileModelType(MissileModelType.JSON_MODEL, getGreedyModel("greedy_stone"));
                 missileEntity.setYaw(i * 45);
                 missileEntity.setPitch(this.getPitch());
-                missileEntity.setAttackType(new AttackTypes(AttackTypes.AttackType.BULLET));
+                missileEntity.setAttackType(AttackTypes.BULLET);
                 getWorld().spawnEntity(missileEntity);
             }
         }
@@ -362,7 +402,7 @@ public class GreedyEntity extends HostileEntity implements Monster, BulletEffect
 
     private @NotNull MissileEntity getMissileEntity(Entity owner, double range, int time,
                                                     double strength, int flag, Entity realOwner) {
-        AttackTypes bulletType = new AttackTypes(AttackTypes.AttackType.LAZY);
+        AttackType bulletType = AttackTypes.LAZY;
         MissileEntity missile = new MissileEntity(ModEntities.MISSILE,
                 owner.getWorld(),
                 owner,
@@ -403,6 +443,12 @@ public class GreedyEntity extends HostileEntity implements Monster, BulletEffect
             return;
         }
 
+        if (this.isDying) {
+            this.bossBar.setPercent(0.0F);
+            this.tickDeathAnimation();
+            return;
+        }
+
         this.bossBar.setPercent(this.getHealth() / this.getMaxHealth());
         if (this.isDead()) {
             return;
@@ -422,6 +468,7 @@ public class GreedyEntity extends HostileEntity implements Monster, BulletEffect
             return;
         }
 
+        this.updateBossRoomBlock();
         this.updateFacing();
 
         this.absorbNearbyItems();
@@ -563,6 +610,18 @@ public class GreedyEntity extends HostileEntity implements Monster, BulletEffect
                 this.startAnimationState(activeAnimation);
             }
             this.playedAnimation = activeAnimation;
+        }
+
+        int deathState = this.dataTracker.get(DEATH_STATE);
+        if (deathState != this.playedDeathState) {
+            if (deathState == 1) {
+                this.stopAllAnimationStates();
+                SPAWN_ANI.stop();
+                DEATH_ANI.start(this.age);
+            } else {
+                DEATH_ANI.stop();
+            }
+            this.playedDeathState = deathState;
         }
     }
 
@@ -750,7 +809,7 @@ public class GreedyEntity extends HostileEntity implements Monster, BulletEffect
         this.playAnimation(animId);
     }
 
-    //技能抽取
+    //技能抽取切换
     private void startSkill() {
         if (this.getTarget() == null) {
             this.skill = -1;
@@ -955,7 +1014,7 @@ public class GreedyEntity extends HostileEntity implements Monster, BulletEffect
 
     private static boolean hasItemOfType(PlayerEntity player, Item type) {
         PlayerInventory inv = player.getInventory();
-        for (int i = 0; i < 36; i++) {
+        for (int i = 0; i < TOTAL_INVENTORY_SLOTS; i++) {
             ItemStack stack = inv.getStack(i);
             if (!stack.isEmpty() && stack.getItem() == type) {
                 return true;
@@ -1005,7 +1064,7 @@ public class GreedyEntity extends HostileEntity implements Monster, BulletEffect
     private static int countDistinctItemTypes(PlayerEntity player) {
         PlayerInventory inv = player.getInventory();
         Set<Item> distinct = new HashSet<>();
-        for (int i = 0; i < 36; i++) {
+        for (int i = 0; i < TOTAL_INVENTORY_SLOTS; i++) {
             ItemStack stack = inv.getStack(i);
             if (stack.isEmpty()) {
                 continue;
@@ -1026,7 +1085,7 @@ public class GreedyEntity extends HostileEntity implements Monster, BulletEffect
         }
         PlayerInventory inv = player.getInventory();
         Set<Item> distinct = new LinkedHashSet<>();
-        for (int i = 0; i < 36; i++) {
+        for (int i = 0; i < TOTAL_INVENTORY_SLOTS; i++) {
             ItemStack stack = inv.getStack(i);
             if (stack.isEmpty()) {
                 continue;
@@ -1065,7 +1124,7 @@ public class GreedyEntity extends HostileEntity implements Monster, BulletEffect
 
         PlayerInventory inv = player.getInventory();
         int moved = 0;
-        for (int i = 0; i < 36; i++) {
+        for (int i = 0; i < TOTAL_INVENTORY_SLOTS; i++) {
             ItemStack stack = inv.getStack(i);
             if (stack.isEmpty() || stack.getItem() != this.lockedItemType) {
                 continue;
@@ -1075,7 +1134,7 @@ public class GreedyEntity extends HostileEntity implements Monster, BulletEffect
             }
             this.stolenVisualStacks.add(stack.copy());
             moved += stack.getCount();
-            inv.setStack(i, ItemStack.EMPTY);
+            clearInventorySlot(player, i);
         }
 
         if (moved == 0) {
@@ -1083,6 +1142,26 @@ public class GreedyEntity extends HostileEntity implements Monster, BulletEffect
             return;
         }
         //TODO对话：窃取成功
+    }
+    private static void clearInventorySlot(PlayerEntity player, int slot) {
+        EquipmentSlot equipmentSlot = getEquipmentSlotByInventoryIndex(slot);
+        if (equipmentSlot != null) {
+            player.equipStack(equipmentSlot, ItemStack.EMPTY);
+            return;
+        }
+        player.getInventory().setStack(slot, ItemStack.EMPTY);
+    }
+
+    @Nullable
+    private static EquipmentSlot getEquipmentSlotByInventoryIndex(int slot) {
+        if (slot == PlayerInventory.OFF_HAND_SLOT) {
+            return EquipmentSlot.OFFHAND;
+        }
+        int armorIndex = slot - PlayerInventory.MAIN_SIZE;
+        if (armorIndex >= 0 && armorIndex < 4) {
+            return EquipmentSlot.fromTypeIndex(EquipmentSlot.Type.ARMOR, armorIndex);
+        }
+        return null;
     }
 
     private int insertWithFifo(ItemStack input) {
@@ -1186,16 +1265,22 @@ public class GreedyEntity extends HostileEntity implements Monster, BulletEffect
         if (target == null) {
             return;
         }
-        double angle = this.random.nextDouble() * Math.PI * 2.0;
-        double dist;
+        double minDist;
+        double maxDist;
         if (skillId == 6 || skillId == 7) {
-            dist = SWORD_TP_MIN_DIST + this.random.nextDouble() * (SWORD_TP_MAX_DIST - SWORD_TP_MIN_DIST);
+            minDist = SWORD_TP_MIN_DIST;
+            maxDist = SWORD_TP_MAX_DIST;
         } else {
-            dist = TP_MIN_DIST + this.random.nextDouble() * (TP_MAX_DIST - TP_MIN_DIST);
+            minDist = TP_MIN_DIST;
+            maxDist = TP_MAX_DIST;
         }
-        double tx = target.getX() + Math.cos(angle) * dist;
-        double tz = target.getZ() + Math.sin(angle) * dist;
-        double ty = this.findGroundY(tx, target.getY(), tz);
+        Vec3d destination = this.findSafeTeleportDestination(target, minDist, maxDist);
+        if (destination == null) {
+            return;
+        }
+        double tx = destination.x;
+        double ty = destination.y;
+        double tz = destination.z;
         Vec3d start = new Vec3d(this.getX(), this.getY() + 1.0, this.getZ());
         Vec3d end = new Vec3d(tx, ty + 1.0, tz);
         if (this.getWorld() instanceof ServerWorld serverWorld) {
@@ -1219,15 +1304,156 @@ public class GreedyEntity extends HostileEntity implements Monster, BulletEffect
         statue.setMissileModelType(MissileModelType.JSON_MODEL,
                 this.getGreedyModel("greedy_summon_statue" + getRandom().nextInt(3)));
         statue.setTreadable(true);
-        statue.setAttackType(new AttackTypes(AttackTypes.AttackType.DELAY));
+        statue.setAttackType(AttackTypes.DELAY);
         statue.setHitboxSize(0.6f, 1.99f);
         statue.setPosition(start.x, this.getY() + 0.2, start.z);
         statue.setYaw(this.getYaw());
         statue.setPitch(0);
         getWorld().spawnEntity(statue);
+        this.playSound(SoundEvents.ENTITY_ENDERMAN_TELEPORT, 1.0F, 1.0F);
         this.teleport(tx, ty, tz);
+        this.playSound(SoundEvents.ENTITY_ENDERMAN_TELEPORT, 1.0F, 1.0F);
         this.setVelocity(0, 0, 0);
         this.getNavigation().stop();
+    }
+
+    private void updateBossRoomBlock() {
+        if (this.bossRoomChecked) {
+            return;
+        }
+        if (this.bossRoomScanCooldown > 0) {
+            this.bossRoomScanCooldown--;
+            return;
+        }
+        this.bossRoomScanCooldown = 20;
+        this.bossRoomScanTries++;
+        this.bossRoomBlockPos = this.findBossRoomBlock();
+        if (this.bossRoomBlockPos != null || this.bossRoomScanTries >= BOSS_ROOM_SCAN_MAX_TRIES) {
+            this.bossRoomChecked = true;
+        }
+    }
+
+    @Nullable
+    private BlockPos findBossRoomBlock() {
+        BlockPos origin = this.getBlockPos();
+        World world = this.getWorld();
+        for (int dx = -BOSS_ROOM_SCAN_RADIUS; dx <= BOSS_ROOM_SCAN_RADIUS; dx++) {
+            for (int dz = -BOSS_ROOM_SCAN_RADIUS; dz <= BOSS_ROOM_SCAN_RADIUS; dz++) {
+                if (!world.isChunkLoaded((origin.getX() + dx) >> 4, (origin.getZ() + dz) >> 4)) {
+                    continue;
+                }
+                for (int dy = -BOSS_ROOM_SCAN_VERTICAL; dy <= BOSS_ROOM_SCAN_VERTICAL; dy++) {
+                    BlockPos pos = origin.add(dx, dy, dz);
+                    if (world.getBlockState(pos).isOf(ModBlocks.BOSS_ROOM_BLOCK)) {
+                        return pos;
+                    }
+                }
+            }
+        }
+        return null;
+    }
+    @Nullable
+    private Vec3d findSafeTeleportDestination(LivingEntity target, double minDist, double maxDist) {
+        //目标在boss场地范围内时优先在场地内寻找落点，避免boss被传送到场地外
+        boolean restrictToRoom = this.bossRoomBlockPos != null
+                && this.isWithinBossRoomTeleportRadius(target.getX(), target.getZ());
+        if (restrictToRoom) {
+            Vec3d inRoom = this.searchSafeTeleportPos(target, minDist, maxDist, true);
+            if (inRoom != null) {
+                return inRoom;
+            }
+        }
+        //目标被传送出场地或场地内找不到落点时，不限制范围直接跟随玩家
+        Vec3d free = this.searchSafeTeleportPos(target, minDist, maxDist, false);
+        if (free != null) {
+            return free;
+        }
+        //安全落点全部失败时回退到旧逻辑，保证boss能跟随玩家传送
+        double angle = this.random.nextDouble() * Math.PI * 2.0;
+        double dist = minDist + this.random.nextDouble() * (maxDist - minDist);
+        double tx = target.getX() + Math.cos(angle) * dist;
+        double tz = target.getZ() + Math.sin(angle) * dist;
+        double ty = this.findGroundY(tx, target.getY(), tz);
+        return new Vec3d(tx, ty, tz);
+    }
+
+    @Nullable
+    private Vec3d searchSafeTeleportPos(LivingEntity target, double minDist, double maxDist, boolean restrictToRoom) {
+        for (int attempt = 0; attempt < TP_SAFE_ATTEMPTS; attempt++) {
+            double angle = this.random.nextDouble() * Math.PI * 2.0;
+            double dist = minDist + this.random.nextDouble() * (maxDist - minDist);
+            double tx = target.getX() + Math.cos(angle) * dist;
+            double tz = target.getZ() + Math.sin(angle) * dist;
+            if (restrictToRoom && !this.isWithinBossRoomTeleportRadius(tx, tz)) {
+                continue;
+            }
+            Vec3d safePos = this.findSafeTeleportPos(tx, target.getY(), tz);
+            if (safePos != null) {
+                return safePos;
+            }
+        }
+        return null;
+    }
+
+    private boolean isWithinBossRoomTeleportRadius(double x, double z) {
+        if (this.bossRoomBlockPos == null) {
+            return true;
+        }
+        double dx = Math.abs(x - (this.bossRoomBlockPos.getX() + 0.5D));
+        double dz = Math.abs(z - (this.bossRoomBlockPos.getZ() + 0.5D));
+        return dx <= BOSS_ROOM_TP_RADIUS && dz <= BOSS_ROOM_TP_RADIUS;
+    }
+
+    //只检测方块碰撞，不把弹幕/雕像等实体当成阻挡，否则场上实体一多就永远找不到落点
+    private boolean hasBlockCollision(Box box) {
+        for (VoxelShape shape : this.getWorld().getBlockCollisions(null, box)) {
+            if (!shape.isEmpty()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    @Nullable
+    private Vec3d findSafeTeleportPos(double x, double baseY, double z) {
+        World world = this.getWorld();
+        double halfWidth = this.getWidth() / 2.0D;
+        double height = this.getHeight();
+        int minChunkX = MathHelper.floor(x - halfWidth) >> 4;
+        int maxChunkX = MathHelper.floor(x + halfWidth) >> 4;
+        int minChunkZ = MathHelper.floor(z - halfWidth) >> 4;
+        int maxChunkZ = MathHelper.floor(z + halfWidth) >> 4;
+        for (int cx = minChunkX; cx <= maxChunkX; cx++) {
+            for (int cz = minChunkZ; cz <= maxChunkZ; cz++) {
+                if (!world.isChunkLoaded(cx, cz)) {
+                    return null;
+                }
+            }
+        }
+        int blockX = MathHelper.floor(x);
+        int blockZ = MathHelper.floor(z);
+        int startY = MathHelper.floor(baseY) + 2;
+        int bottomY = world.getBottomY();
+        for (int i = 0; i < TP_GROUND_SCAN_DEPTH; i++) {
+            int y = startY - i;
+            int floorY = y - 1;
+            if (floorY < bottomY) {
+                break;
+            }
+            BlockPos floorPos = new BlockPos(blockX, floorY, blockZ);
+            if (!world.getBlockState(floorPos).isSolidBlock(world, floorPos)) {
+                continue;
+            }
+            Box box = new Box(
+                    x - halfWidth, y, z - halfWidth,
+                    x + halfWidth, y + height, z + halfWidth
+            );
+            if (this.hasBlockCollision(box)) {
+                continue;
+            }
+            return new Vec3d(x, y, z);
+        }
+        return null;
     }
 
     private void spawnPathParticles(ServerWorld world, Vec3d start, Vec3d end) {
@@ -1294,27 +1520,27 @@ public class GreedyEntity extends HostileEntity implements Monster, BulletEffect
             missile.setYaw(this.getYaw());
             missile.setTreadable(true);
             missile.setMissileModelType(MissileModelType.JSON_MODEL, modelPath);
-            missile.setAttackType(new AttackTypes(AttackTypes.AttackType.LAZY));
+            missile.setAttackType(AttackTypes.LAZY);
             getWorld().spawnEntity(missile);
 
             if (missile.getWorld() instanceof ServerWorld serverWorld) {
                 serverWorld.spawnParticles(
                         GOLD,
-                        spawnPos.x, spawnPos.y + 1.0, spawnPos.z,
+                        spawnPos.x, groundY + 0.2, spawnPos.z,
                         30,
                         0.5, 0.5, 0.5,
                         0.02
                 );
                 serverWorld.spawnParticles(
                         ModParticleTypes.GREEDY_COIN,
-                        spawnPos.x, spawnPos.y + 1.0, spawnPos.z,
+                        spawnPos.x, groundY + 0.2, spawnPos.z,
                         3,
                         0.5, 0.5, 0.5,
                         0.02
                 );
                 serverWorld.playSound(
                         null,
-                        spawnPos.x, spawnPos.y, spawnPos.z,
+                        spawnPos.x, groundY + 0.2, spawnPos.z,
                         SoundEvents.BLOCK_STONE_BREAK,
                         SoundCategory.BLOCKS,
                         16.0F,
@@ -1347,7 +1573,7 @@ public class GreedyEntity extends HostileEntity implements Monster, BulletEffect
             PlayerEntity chosen = players.get(this.random.nextInt(players.size()));
             MissileEntity statue = getMissileEntity(this, 32, 80, this.getDamageAmount(), 200, this);
             statue.setTreadable(true);
-            statue.setAttackType(new AttackTypes(AttackTypes.AttackType.LAZY));
+            statue.setAttackType(AttackTypes.LAZY);
             statue.setMissileModelType(MissileModelType.JSON_MODEL,
                     this.getGreedyModel("greedy_summon_statue" + getRandom().nextInt(3)));
             statue.setHitboxSize((float) (1.5 * this.getGreedyStage()), (float) (3.0 * this.getGreedyStage()));
@@ -1373,7 +1599,7 @@ public class GreedyEntity extends HostileEntity implements Monster, BulletEffect
         if (target == null) {
             return;
         }
-        if (elapsed == 15) {
+        if (elapsed == 10) {
             targetPos = target.getPos();
             return;
         }
@@ -1400,7 +1626,7 @@ public class GreedyEntity extends HostileEntity implements Monster, BulletEffect
             this.playSound(SoundEvents.BLOCK_STONE_PLACE, 8.0f, 1.0f);
             return;
         }
-        if (elapsed >= 30 && elapsed <= 34 && this.targetPos != null) {
+        if (elapsed >= 30 && elapsed < 34 && this.targetPos != null) {
             Vec3d origin = this.targetPos;
             Vec3d dir = target.getPos().subtract(origin);
             double distance = dir.length();
@@ -1447,7 +1673,7 @@ public class GreedyEntity extends HostileEntity implements Monster, BulletEffect
                 bullet.setTreadable(true);
                 bullet.setMissileModelType(MissileModelType.JSON_MODEL,
                         this.getGreedyModel("greedy_stalagmite" + getRandom().nextInt(3)));
-                bullet.setAttackType(new AttackTypes(AttackTypes.AttackType.LAZY));
+                bullet.setAttackType(AttackTypes.LAZY);
                 getWorld().spawnEntity(bullet);
 
                 if (bullet.getWorld() instanceof ServerWorld serverWorld) {
@@ -1468,7 +1694,7 @@ public class GreedyEntity extends HostileEntity implements Monster, BulletEffect
                     serverWorld.playSound(
                             null,
                             spawnPos.x, spawnPos.y, spawnPos.z,
-                            SoundEvents.BLOCK_STONE_BREAK,
+                            SoundEvents.BLOCK_AMETHYST_BLOCK_BREAK,
                             SoundCategory.BLOCKS,
                             8.0F,
                             1.0F + this.random.nextFloat() * 0.4F
@@ -1521,7 +1747,7 @@ public class GreedyEntity extends HostileEntity implements Monster, BulletEffect
         bullet.setPitch(pitch);
         bullet.setTreadable(true);
         bullet.setMissileModelType(MissileModelType.ITEM_TEXTURE, randomNekoItemTexture());
-        bullet.setAttackType(new AttackTypes(AttackTypes.AttackType.DELAY));
+        bullet.setAttackType(AttackTypes.DELAY);
         getWorld().spawnEntity(bullet);
 
         if (bullet.getWorld() instanceof ServerWorld serverWorld) {
@@ -1590,7 +1816,7 @@ public class GreedyEntity extends HostileEntity implements Monster, BulletEffect
                 bullet.setTreadable(true);
                 bullet.setMissileModelType(MissileModelType.JSON_MODEL,
                         this.getGreedyModel("greedy_stone"));
-                bullet.setAttackType(new AttackTypes(AttackTypes.AttackType.BULLET));
+                bullet.setAttackType(AttackTypes.BULLET);
                 getWorld().spawnEntity(bullet);
                 getWorld().playSound(
                         null,
@@ -1614,7 +1840,7 @@ public class GreedyEntity extends HostileEntity implements Monster, BulletEffect
             big.setTreadable(true);
             big.setMissileModelType(MissileModelType.JSON_MODEL,
                     this.getGreedyModel("greedy_stone"));
-            big.setAttackType(new AttackTypes(AttackTypes.AttackType.LAZY));
+            big.setAttackType(AttackTypes.LAZY);
             getWorld().spawnEntity(big);
 
             if (this.getWorld() instanceof ServerWorld serverWorld) {
@@ -1646,14 +1872,14 @@ public class GreedyEntity extends HostileEntity implements Monster, BulletEffect
             float yaw = (float) Math.toDegrees(Math.atan2(-dir.x, dir.z));
             float pitch = (float) -Math.toDegrees(Math.asin(dir.y));
 
-            MissileEntity missile = getMissileEntity(this, 64, 80, this.getDamageAmount() * 2,
+            MissileEntity missile = getMissileEntity(this, 64, 100, this.getDamageAmount() * 2,
                     601, this);
             missile.setPosition(spawnPos);
             missile.setYaw(yaw);
             missile.setPitch(pitch);
             missile.setHitboxSize(12.0f, 12.0f);
             missile.setTreadable(true);
-            missile.setAttackType(new AttackTypes(AttackTypes.AttackType.BULLET));
+            missile.setAttackType(AttackTypes.BULLET);
             missile.setMissileModelType(MissileModelType.JSON_MODEL,
                     this.getGreedyModel("greedy_stone"));
             getWorld().spawnEntity(missile);
@@ -1700,7 +1926,7 @@ public class GreedyEntity extends HostileEntity implements Monster, BulletEffect
         pillar.setTreadable(true);
         pillar.setMissileModelType(MissileModelType.JSON_MODEL,
                 this.getGreedyModel("greedy_stalagmite" + getRandom().nextInt(3)));
-        pillar.setAttackType(new AttackTypes(AttackTypes.AttackType.LAZY));
+        pillar.setAttackType(AttackTypes.LAZY);
         this.getWorld().spawnEntity(pillar);
         return pillar;
     }
@@ -1710,7 +1936,7 @@ public class GreedyEntity extends HostileEntity implements Monster, BulletEffect
                     goldCount, 0.4, 0.6, 0.4, 0.05);
             serverWorld.spawnParticles(ModParticleTypes.GREEDY_COIN, pos.x, pos.y + 0.8, pos.z,
                     coinCount, 0.4, 0.6, 0.4, 0.05);
-            serverWorld.playSound(null, pos.x, pos.y, pos.z, SoundEvents.BLOCK_STONE_BREAK,
+            serverWorld.playSound(null, pos.x, pos.y, pos.z, SoundEvents.BLOCK_AMETHYST_BLOCK_BREAK,
                     SoundCategory.BLOCKS, volume, 0.8F + this.random.nextFloat() * 0.4F);
         }
     }
@@ -1788,7 +2014,7 @@ public class GreedyEntity extends HostileEntity implements Monster, BulletEffect
         launched.setHitboxSize(1.0f, 1.0f);
         launched.setMissileModelType(MissileModelType.JSON_MODEL,
                 this.getGreedyModel("greedy_stalagmite" + getRandom().nextInt(3)));
-        launched.setAttackType(new AttackTypes(AttackTypes.AttackType.BULLET));
+        launched.setAttackType(AttackTypes.BULLET);
         this.getWorld().spawnEntity(launched);
         if (flag == 600) {
             this.suppressTrailA = start;
@@ -1844,7 +2070,7 @@ public class GreedyEntity extends HostileEntity implements Monster, BulletEffect
                 missile.setPitch(-90);
                 missile.setTreadable(true);
                 missile.setMissileModelType(MissileModelType.JSON_MODEL, modelPath);
-                missile.setAttackType(new AttackTypes(AttackTypes.AttackType.LAZY));
+                missile.setAttackType(AttackTypes.LAZY);
 
                 this.getWorld().spawnEntity(missile);
 
@@ -1871,7 +2097,7 @@ public class GreedyEntity extends HostileEntity implements Monster, BulletEffect
                 serverWorld.playSound(
                         null,
                         soundPos.x, soundPos.y, soundPos.z,
-                        SoundEvents.BLOCK_STONE_BREAK,
+                        SoundEvents.BLOCK_AMETHYST_BLOCK_BREAK,
                         SoundCategory.BLOCKS,
                         8.0F,
                         0.8F + this.random.nextFloat() * 0.4F
@@ -1890,6 +2116,14 @@ public class GreedyEntity extends HostileEntity implements Monster, BulletEffect
             missileEntity.setTreadable(true);
             missileEntity.setPosition(this.getPos().add(0, -1.5, 0));
             getWorld().spawnEntity(missileEntity);
+            getWorld().playSound(
+                    null,
+                    this.getX(),this.getY(),this.getZ(),
+                    SoundEvents.BLOCK_AMETHYST_BLOCK_BREAK,
+                    SoundCategory.BLOCKS,
+                    8.0F,
+                    0.8F + this.random.nextFloat() * 0.4F
+            );
         }
     }
 
@@ -1978,17 +2212,17 @@ public class GreedyEntity extends HostileEntity implements Monster, BulletEffect
                     missileEntity.setPitch(random.nextFloat() * 10 - 5);
                     missileEntity.setHitboxSize(1.0f, 7.0f);
                     missileEntity.setTreadable(true);
-                    missileEntity.setAttackType(new AttackTypes(AttackTypes.AttackType.LAZY));
+                    missileEntity.setAttackType(AttackTypes.LAZY);
                     getWorld().spawnEntity(missileEntity);
-
                     if (getWorld() instanceof ServerWorld serverWorld) {
                         serverWorld.spawnParticles(GOLD, px, groundY + 0.5, pz, 5, 0.3, 0.3, 0.3, 0.02);
+                        sendScreenShake(0.2f);
                     }
                 }
 
                 if (getWorld() instanceof ServerWorld serverWorld) {
                     serverWorld.playSound(null, this.getX(), this.getY(), this.getZ(),
-                            SoundEvents.BLOCK_STONE_BREAK, SoundCategory.BLOCKS,
+                            SoundEvents.BLOCK_AMETHYST_BLOCK_BREAK, SoundCategory.BLOCKS,
                             16.0F, 0.8F + random.nextFloat() * 0.4F);
                 }
             }
@@ -2009,7 +2243,7 @@ public class GreedyEntity extends HostileEntity implements Monster, BulletEffect
                                 this.getDamageAmount() / 2, 901, this
                         );
                         missileEntity.setAttackType(
-                                new AttackTypes(AttackTypes.AttackType.ELLIPSE)
+                                AttackTypes.ELLIPSE
                         );
                         missileEntity.setPosition(px, originY, pz);
                         missileEntity.setYaw(shotYaw);
@@ -2048,14 +2282,29 @@ public class GreedyEntity extends HostileEntity implements Monster, BulletEffect
 
     @Override
     public void applyBulletEffect(MissileEntity missile) {
+        if (Objects.equals(missile.getOwner(), this) && isSummonStatueFlag(missile.getFlag())) {
+            if (missile.blockCheckCollision()) {
+                if (this.statueBlockBreakPlayed.add(missile)) {
+                    this.playSummonStatueBlockBreakEffect(missile);
+                }
+            }
+            else {
+                if (missile.getVelocity().length()>=0.01&&missile.getVelocity().getY()<=0.01&&missile.age%5==0){
+                    missile.playSound(ModSoundEvents.STONE_FRICATIVE,1.0f,1.0f);
+                }
+                this.statueBlockBreakPlayed.remove(missile);
+            }
+        }
+
         if (missile.getFlag() == 100 && Objects.equals(missile.getOwner(), this)) {
             if (missile.age >= missile.getTime() / 2) {
                 missile.setPosition(missile.getPos().add(0, -0.2, 0));
             }
         }
+
         if (missile.getFlag() == 200 && Objects.equals(missile.getOwner(), this)) {
             if (missile.age == 20) {
-                missile.setAttackType(new AttackTypes(AttackTypes.AttackType.GRAVITY));
+                missile.setAttackType(AttackTypes.GRAVITY);
             }
             if (missile.blockCheckCollision()) {
                 if (missile.getWorld() instanceof ServerWorld serverWorld) {
@@ -2069,7 +2318,7 @@ public class GreedyEntity extends HostileEntity implements Monster, BulletEffect
                 }
                 for (int i = 0; i < 8; i++) {
                     MissileEntity offBullet = new MissileEntity(ModEntities.MISSILE, this.getWorld(), this,
-                            new AttackTypes(AttackTypes.AttackType.BULLET), false, 10, 20,
+                            AttackTypes.BULLET, false, 10, 20,
                             this.getDamageAmount(), 201, this);
                     offBullet.setHitboxSize(0.5f, 0.5f);
                     offBullet.setMissileModelType(MissileModelType.BLOCK_MODEL, Blocks.GOLD_BLOCK);
@@ -2093,6 +2342,7 @@ public class GreedyEntity extends HostileEntity implements Monster, BulletEffect
                 }
             }
         }
+
         if (missile.getFlag() == 201 && Objects.equals(missile.getOwner(), this)) {
             missile.setPitch(missile.getPitch() + (float) 135 / missile.getTime());
         }
@@ -2102,6 +2352,13 @@ public class GreedyEntity extends HostileEntity implements Monster, BulletEffect
                 missile.setPosition(missile.getPos().add(0, -0.2, 0));
             }
         }
+
+        if (missile.getFlag() == 400 && Objects.equals(missile.getOwner(), this)) {
+            if (missile.age == missile.getTime()/2) {
+                missile.playSound(SoundEvents.BLOCK_DISPENSER_LAUNCH,1.0f,1.0f);
+            }
+        }
+
         if ((missile.getFlag() == 600 || missile.getFlag() == 601)
                 && Objects.equals(missile.getOwner(), this)) {
             Vec3d trailReference = missile.getFlag() == 600 ? this.suppressTrailA : this.suppressTrailB;
@@ -2119,6 +2376,7 @@ public class GreedyEntity extends HostileEntity implements Monster, BulletEffect
                         4, 0.1, 0.1, 0.1, 0.02);
             }
         }
+
         if (missile.getFlag() == 601 && Objects.equals(missile.getOwner(), this)) {
             List<PlayerEntity> players = this.getWorld().getEntitiesByClass(
                     PlayerEntity.class,
@@ -2151,7 +2409,7 @@ public class GreedyEntity extends HostileEntity implements Monster, BulletEffect
                     bullet.setTreadable(true);
                     bullet.setMissileModelType(MissileModelType.JSON_MODEL,
                             this.getGreedyModel("greedy_stalagmite" + getRandom().nextInt(3)));
-                    bullet.setAttackType(new AttackTypes(AttackTypes.AttackType.LAZY));
+                    bullet.setAttackType(AttackTypes.LAZY);
                     this.getWorld().spawnEntity(bullet);
 
                     if (this.getWorld() instanceof ServerWorld serverWorld) {
@@ -2165,7 +2423,7 @@ public class GreedyEntity extends HostileEntity implements Monster, BulletEffect
                         serverWorld.playSound(
                                 null,
                                 sx, groundY, sz,
-                                SoundEvents.BLOCK_STONE_BREAK,
+                                SoundEvents.BLOCK_AMETHYST_BLOCK_BREAK,
                                 SoundCategory.BLOCKS,
                                 8.0F,
                                 1.0F + this.random.nextFloat() * 0.4F
@@ -2175,11 +2433,13 @@ public class GreedyEntity extends HostileEntity implements Monster, BulletEffect
                 missile.remove(RemovalReason.KILLED);
             }
         }
+
         if (missile.getFlag() == 700 && Objects.equals(missile.getOwner(), this)) {
             if (missile.age >= missile.getTime() - 10) {
                 missile.setPosition(missile.getPos().add(0, -0.2, 0));
             }
         }
+
         if (missile.getFlag() == 900 && Objects.equals(missile.getOwner(), this)) {
             if (missile.age <= 5) {
                 missile.setPosition(missile.getPos().add(0, 0.7, 0));
@@ -2196,7 +2456,7 @@ public class GreedyEntity extends HostileEntity implements Monster, BulletEffect
                             this.getDamageAmount() / 2, 1000, this);
                     missileEntity.setPosition(missile.getEyePos());
                     missileEntity.setYaw(45 * i);
-                    missileEntity.setAttackType(new AttackTypes(AttackTypes.AttackType.BULLET));
+                    missileEntity.setAttackType(AttackTypes.BULLET);
                     getWorld().spawnEntity(missileEntity);
                 }
                 if (missile.getWorld() instanceof ServerWorld serverWorld) {
@@ -2211,6 +2471,82 @@ public class GreedyEntity extends HostileEntity implements Monster, BulletEffect
                 missile.remove(RemovalReason.KILLED);
             }
         }
+
+        if (missile.getFlag() == 1300 && Objects.equals(missile.getOwner(), this)) {
+            if (missile.blockCheckCollision()&&missile.getAttackType()== AttackTypes.GRAVITY) {
+                if (this.getWorld() instanceof ServerWorld serverWorld) {
+                    serverWorld.spawnParticles(GOLD,
+                            this.getX(), this.getY() + 1.0, this.getZ(),
+                            80, 0.8, 0.8, 0.8, 0.25);
+                    serverWorld.spawnParticles(ModParticleTypes.GREEDY_COIN,
+                            this.getX(), this.getY() + 1.0, this.getZ(),
+                            16, 0.6, 0.6, 0.6, 0.05);
+                    serverWorld.spawnParticles(ModParticleTypes.MISSILE_SHOCK,
+                            this.getX(),this.getY()+0.1
+                            ,this.getZ(),
+                            1,0.1,0.1,0.1,0);
+                }
+                this.sendScreenShake(0.8F);
+                missile.setVelocity(Vec3d.ZERO);
+                missile.velocityDirty=true;
+                missile.velocityModified = true;
+                missile.setAttackType(AttackTypes.LAZY);
+            }
+        }
+    }
+
+    private static boolean isSummonStatueFlag(int flag) {
+        return flag == 200 || flag == 1000 || flag == 1300;
+    }
+
+    private void playSummonStatueBlockBreakEffect(MissileEntity missile) {
+        if (!(missile.getWorld() instanceof ServerWorld serverWorld)) {
+            return;
+        }
+        BlockPos hitPos = this.findMissileCollidingBlockPos(missile);
+        if (hitPos == null) {
+            return;
+        }
+        BlockState state = serverWorld.getBlockState(hitPos);
+        if (state.isAir()) {
+            return;
+        }
+        float volume = MathHelper.clamp(16.0F * missile.getWidth(), 16.0F, 32.0F);
+        float pitch = MathHelper.clamp(1.2F - missile.getHeight() * 0.1F, 0.6F, 1.1F);
+        serverWorld.playSound(null,
+                hitPos.getX() + 0.5, hitPos.getY() + 0.5, hitPos.getZ() + 0.5,
+                state.getSoundGroup().getBreakSound(),
+                SoundCategory.BLOCKS,
+                volume, pitch);
+        int count = MathHelper.clamp((int) (missile.getWidth() * missile.getHeight() * 12.0F), 20, 80);
+        serverWorld.spawnParticles(
+                new BlockStateParticleEffect(ParticleTypes.BLOCK, state),
+                hitPos.getX() + 0.5, hitPos.getY() + 0.5, hitPos.getZ() + 0.5,
+                count, 0.5, 0.5, 0.5, 0.15);
+    }
+
+    @Nullable
+    private BlockPos findMissileCollidingBlockPos(MissileEntity missile) {
+        World world = missile.getWorld();
+        Box box = missile.getBoundingBox().expand(0.1);
+        BlockPos.Mutable mutable = new BlockPos.Mutable();
+        for (int x = MathHelper.floor(box.minX); x <= MathHelper.floor(box.maxX); x++) {
+            for (int y = MathHelper.floor(box.minY); y <= MathHelper.floor(box.maxY); y++) {
+                for (int z = MathHelper.floor(box.minZ); z <= MathHelper.floor(box.maxZ); z++) {
+                    mutable.set(x, y, z);
+                    BlockState state = world.getBlockState(mutable);
+                    if (state.isAir()) {
+                        continue;
+                    }
+                    VoxelShape shape = state.getCollisionShape(world, mutable);
+                    if (!shape.isEmpty()
+                            && shape.getBoundingBox().offset(x, y, z).intersects(box)) {
+                        return mutable.toImmutable();
+                    }
+                }
+            }
+        }
+        return null;
     }
 
     private void checkSpawnOnSpawn() {
@@ -2271,14 +2607,162 @@ public class GreedyEntity extends HostileEntity implements Monster, BulletEffect
     }
 
     @Override
-    public void onDeath(DamageSource damageSource) {
-        List<? extends PlayerEntity> playerEntities = this.getWorld().getPlayers();
-        if (!playerEntities.isEmpty()) {
-            for (PlayerEntity player : playerEntities) {
-                player.removeStatusEffect(ModStatusEffects.BOSS_FIGHT);
-            }
+    public boolean damage(DamageSource source, float amount) {
+        if (this.isDying) {
+            return false;
         }
-        super.onDeath(damageSource);
+        return super.damage(source, amount);
+    }
+
+    @Override
+    public void handleStatus(byte status) {
+        if (status == EntityStatuses.PLAY_DEATH_SOUND_OR_ADD_PROJECTILE_HIT_PARTICLES) {
+            return;
+        }
+        super.handleStatus(status);
+    }
+
+    @Override
+    public void checkDespawn() {
+        if (this.isDying) {
+            return;
+        }
+        super.checkDespawn();
+    }
+
+    @Override
+    public void onDeath(DamageSource damageSource) {
+        if (this.getWorld().isClient) {
+            super.onDeath(damageSource);
+            return;
+        }
+        if (this.isDying) {
+            return;
+        }
+        this.beginDeathAnimation(damageSource);
+    }
+    private void beginDeathAnimation(DamageSource damageSource) {
+        this.isDying = true;
+        this.dyingTick = 0;
+        this.deathDamageSource = damageSource;
+        this.deathAttackingPlayer = this.attackingPlayer;
+        this.setHealth(1.0F);
+        this.setNoGravity(true);
+        this.setAiDisabled(true);
+        this.setTarget(null);
+        this.setVelocity(0.0, 0.0, 0.0);
+        this.velocityDirty = true;
+        this.getNavigation().stop();
+        this.skillState = 0;
+        this.skillStateTick = 0;
+        this.skill = -1;
+        this.isLootSkill = false;
+        this.lootStolen = false;
+        this.targetPos = null;
+        this.isSpawning = false;
+        this.spawnTick = 0;
+        this.animationTick = 0;
+        this.dataTracker.set(ACTIVE_ANIMATION, -1);
+        this.dataTracker.set(SPAWN_STATE, 0);
+        this.dataTracker.set(DEATH_STATE, 1);
+        this.bossBar.setPercent(0.0F);
+    }
+
+    private void tickDeathAnimation() {
+        int tick = this.dyingTick;
+        List<? extends PlayerEntity> players = this.getWorld().getPlayers();
+        if (!players.isEmpty()) {
+            players.forEach(p -> p.addStatusEffect(
+                    new StatusEffectInstance(ModStatusEffects.BOSS_FIGHT, 40, 0, false, false, true)));
+        }
+        this.setVelocity(0.0, 0.0, 0.0);
+        this.getNavigation().stop();
+        if (tick == 0) {
+            this.playSound(SoundEvents.BLOCK_AMETHYST_BLOCK_BREAK, 32.0F, 1.0F);
+            this.sendScreenShake(0.4F);
+        }
+        if (tick >= 2 && tick <= 58
+                && (tick - 2) % 4 == 0) {
+            this.spawnDeathStalagmite(
+                    (tick - 2) / 4);
+        }
+        if (tick == 88) {
+            this.spawnDeathStatue();
+        }
+        if (tick >= 159) {
+            this.finishDeath();
+            return;
+        }
+        this.dyingTick++;
+    }
+
+    private void spawnDeathStalagmite(int step) {
+        float progress = step / (float) (12 - 1);
+        double angle = step * 2.399963229728653 + this.random.nextDouble() * 0.6;
+        double radius = 0.16 + this.random.nextDouble() * 0.32;
+        double x = this.getX() + Math.cos(angle) * radius;
+        double z = this.getZ() + Math.sin(angle) * radius;
+        double y = this.getY() + progress * 1.2 + (this.random.nextDouble() - 0.5) * 0.12;
+
+        MissileEntity missile = getMissileEntity(this, 32, 159, 0.1D,
+                1301, this);
+        missile.setTreadable(true);
+        missile.setAttackType(AttackTypes.LAZY);
+        missile.setMissileModelType(MissileModelType.JSON_MODEL,
+                this.getGreedyModel("greedy_stone"));
+        float width = 0.4F + this.random.nextFloat() * 0.3F;
+        float height = 0.4F + progress * 0.25F + this.random.nextFloat() * 0.15F;
+        missile.setHitboxSize(width, height);
+        missile.setYaw(this.random.nextFloat() * 360.0F);
+        missile.setPitch(0.0F);
+        missile.setPosition(x, y, z);
+        this.getWorld().spawnEntity(missile);
+
+        if (this.getWorld() instanceof ServerWorld serverWorld) {
+            serverWorld.spawnParticles(GOLD, x, y + height * 0.5, z,
+                    20, 0.3, 0.4, 0.3, 0.02);
+            serverWorld.spawnParticles(ModParticleTypes.GREEDY_COIN, x, y + height * 0.5, z,
+                    2, 0.3, 0.4, 0.3, 0.02);
+            serverWorld.playSound(null, x, y, z, SoundEvents.BLOCK_AMETHYST_BLOCK_BREAK,
+                    SoundCategory.BLOCKS, 12.0F, 0.8F + this.random.nextFloat() * 0.4F);
+        }
+        this.sendScreenShake(0.1F);
+    }
+
+    private void spawnDeathStatue() {
+        MissileEntity statue = getMissileEntity(this, 32, 72, 0.1D,
+                1300, this);
+        statue.setAttackType(AttackTypes.GRAVITY);
+        statue.setMissileModelType(MissileModelType.JSON_MODEL,
+                this.getGreedyModel("greedy_summon_statue" + getRandom().nextInt(3)));
+        statue.setHitboxSize(2.6F, 5.2F);
+        statue.setYaw(0.0F);
+        statue.setPitch(0.0F);
+        statue.setPosition(this.getX(), this.getY() + 7.0D, this.getZ());
+        statue.setTreadable(true);
+        this.getWorld().spawnEntity(statue);
+        this.getWorld().playSound(null,
+                this.getX(), this.getY() + 14.0D, this.getZ(),
+                SoundEvents.BLOCK_STONE_BREAK, SoundCategory.BLOCKS,
+                16.0F, 0.8F + this.random.nextFloat() * 0.4F);
+    }
+
+    private void finishDeath() {
+        DamageSource source = this.deathDamageSource != null
+                ? this.deathDamageSource
+                : this.getDamageSources().generic();
+        this.playerHitTimer = 100;
+        if (this.deathAttackingPlayer != null) {
+            this.attackingPlayer = this.deathAttackingPlayer;
+        }
+        List<? extends PlayerEntity> playerEntities = this.getWorld().getPlayers();
+        for (PlayerEntity player : playerEntities) {
+            player.removeStatusEffect(ModStatusEffects.BOSS_FIGHT);
+        }
+        this.bossBar.clearPlayers();
+        super.onDeath(source);
+        this.getWorld().sendEntityStatus(this, EntityStatuses.ADD_DEATH_PARTICLES);
+        this.remove(RemovalReason.KILLED);
     }
 
     @Override
@@ -2300,13 +2784,8 @@ public class GreedyEntity extends HostileEntity implements Monster, BulletEffect
     }
 
     @Override
-    protected SoundEvent getAmbientSound() {
-        return SoundEvents.ENTITY_EVOKER_AMBIENT;
-    }
-
-    @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.ENTITY_EVOKER_HURT;
+        return SoundEvents.ENTITY_PLAYER_HURT;
     }
 
     @Override
@@ -2329,6 +2808,13 @@ public class GreedyEntity extends HostileEntity implements Monster, BulletEffect
         nbt.putBoolean("IsLootSkill", this.isLootSkill);
         nbt.putBoolean("LootStolen", this.lootStolen);
         nbt.putInt("LootAttemptCooldown", this.lootAttemptCooldown);
+        nbt.putBoolean("Dying", this.isDying);
+        if (this.isDying) {
+            nbt.putInt("DyingTick", this.dyingTick);
+            if (this.deathAttackingPlayer != null) {
+                nbt.putUuid("DeathAttacker", this.deathAttackingPlayer.getUuid());
+            }
+        }
 
         if (this.lockedItemType != null) {
             nbt.putString("LockedItemType",
@@ -2366,6 +2852,31 @@ public class GreedyEntity extends HostileEntity implements Monster, BulletEffect
             this.setAiDisabled(false);
         }
 
+        this.isDying = nbt.getBoolean("Dying");
+        if (this.isDying) {
+            this.dyingTick = MathHelper.clamp(nbt.getInt("DyingTick"), 0, 159);
+            this.setHealth(Math.max(1.0F, this.getHealth()));
+            this.setNoGravity(true);
+            this.setAiDisabled(true);
+            this.animationTick = 0;
+            this.dataTracker.set(ACTIVE_ANIMATION, -1);
+            this.dataTracker.set(SPAWN_STATE, 0);
+            this.dataTracker.set(DEATH_STATE, 1);
+            this.deathAttackingPlayer = null;
+            if (nbt.containsUuid("DeathAttacker")
+                    && this.getWorld() instanceof ServerWorld serverWorld) {
+                Entity attacker = serverWorld.getEntity(nbt.getUuid("DeathAttacker"));
+                if (attacker instanceof PlayerEntity player) {
+                    this.deathAttackingPlayer = player;
+                }
+            }
+            this.deathDamageSource = this.deathAttackingPlayer != null
+                    ? this.getDamageSources().playerAttack(this.deathAttackingPlayer)
+                    : this.getDamageSources().generic();
+        } else {
+            this.dataTracker.set(DEATH_STATE, 0);
+        }
+
         this.setGreedyStage(nbt.contains("GreedyStage", NbtCompound.INT_TYPE)
                 ? nbt.getInt("GreedyStage") : 1);
         this.stageTimer = nbt.contains("StageTimer", NbtCompound.INT_TYPE)
@@ -2390,7 +2901,7 @@ public class GreedyEntity extends HostileEntity implements Monster, BulletEffect
         if (this.skillState != 0 && this.skillState != 1) {
             this.skillState = 0;
         }
-        if (this.skillStateTick > 0) {
+        if (!this.isDying && this.skillStateTick > 0) {
             if (this.skillState == 1 && this.skill >= 0) {
                 this.playAnimation(this.skill);
             } else if (this.skillState == 0) {

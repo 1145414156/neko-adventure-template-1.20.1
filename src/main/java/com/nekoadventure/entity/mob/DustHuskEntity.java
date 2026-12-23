@@ -113,7 +113,7 @@ public class DustHuskEntity extends HostileEntity implements Monster {
                 ModEntities.MISSILE,
                 world,
                 this,
-                new AttackTypes(AttackTypes.AttackType.SINGULARITY),
+                AttackTypes.SINGULARITY,
                 false,
                 16.0,
                 60,

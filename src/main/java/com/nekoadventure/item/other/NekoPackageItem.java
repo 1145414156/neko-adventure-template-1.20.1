@@ -13,10 +13,12 @@ import com.nekoadventure.other.itemApart.NekoPackageDataManager;
 import com.nekoadventure.other.mazeApart.MazeDataManager;
 import net.minecraft.client.item.TooltipContext;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.EntityAttributeInstance;
 import net.minecraft.entity.attribute.EntityAttributeModifier;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
@@ -81,59 +83,55 @@ public class NekoPackageItem extends Item {
         if (world instanceof ServerWorld serverWorld&& getIsFinished(stack)==2&&
                 entity instanceof PlayerEntity player && !player.isCreative()&& isMazeDimension(serverWorld)){
             stack.decrement(1);
+        }
+    }
+
+    //这个方法是在服务端玩家tick中统一计算并应用纸盒数据
+    public static void tickPlayer(PlayerEntity player) {
+        if (player.getWorld().isClient()) {
             return;
         }
-        if (entity instanceof PlayerEntity player) {
-                EntityAttributeInstance damageAttr = player.getAttributeInstance(
-                        EntityAttributes.GENERIC_ATTACK_DAMAGE
-                );
-                EntityAttributeInstance speedAttr = player.getAttributeInstance(
-                        EntityAttributes.GENERIC_MOVEMENT_SPEED
-                );
-                EntityAttributeInstance healthAttr = player.getAttributeInstance(
-                        EntityAttributes.GENERIC_MAX_HEALTH
-                );
-                EntityAttributeInstance attackSpeedAttr = player.getAttributeInstance(
-                        EntityAttributes.GENERIC_ATTACK_SPEED
-                );
+        EntityAttributeInstance damageAttr = player.getAttributeInstance(
+                EntityAttributes.GENERIC_ATTACK_DAMAGE
+        );
+        EntityAttributeInstance speedAttr = player.getAttributeInstance(
+                EntityAttributes.GENERIC_MOVEMENT_SPEED
+        );
+        EntityAttributeInstance healthAttr = player.getAttributeInstance(
+                EntityAttributes.GENERIC_MAX_HEALTH
+        );
+        EntityAttributeInstance attackSpeedAttr = player.getAttributeInstance(
+                EntityAttributes.GENERIC_ATTACK_SPEED
+        );
 
-                if (player.getOffHandStack().getItem().equals(ModItems.NEKO_PACKAGE)) {
-                    if (getIsFinished(player.getOffHandStack())==2) {return;}
-                    if (!world.isClient) {
-                        NekoPackageDataManager.PlayerNekoData data = NekoPackageDataManager.getOrCreate(player);
+        if (isCanUseNekoPackage(player)) {
+            NekoPackageDataManager.PlayerNekoData data = NekoPackageDataManager.getOrCreate(player);
 
-                        if (data.recycleTime < 100) {
-                            data.recycleTime++;
-                        }
-                        if (data.recycle || data.recycleTime >= 100) {
-                            Arrays.fill(data.nekoData, 0.0);
-                            addNekoItemData(player);
-                            applyData(player, damageAttr, speedAttr, healthAttr, attackSpeedAttr);
-                        }
-                        NekoPackageItem.applyFunction(NekoPackageItem.getNekoItems(player.getOffHandStack(), false, 4), player, 1);
-                        NekoPackageDataManager.decayTickData(player);
-                        List<AbstractNekoItem> nekoSpecificItems=NekoPackageItem.getNekoItems(player.getOffHandStack(),false,1);
-                        nekoSpecificItems.forEach(item->{if (item instanceof AbstractNekoSpecificItem abstractNekoSpecificItem){abstractNekoSpecificItem.calculateOnTick(player);}});
-                    }
-                }
-                else {
-                    if (!world.isClient) {
-                        NekoPackageDataManager.PlayerNekoData data = NekoPackageDataManager.get(player);
-                        if (data != null) {
-                            Arrays.fill(data.nekoData, 0.0);
-                        }
-                    }
-                    clearPlayerAttributeInstance(damageAttr, speedAttr, healthAttr, attackSpeedAttr);
-                }
+            if (data.recycleTime < 100) {
+                data.recycleTime++;
+            }
+            if (data.recycle || data.recycleTime >= 100) {
+                Arrays.fill(data.nekoData, 0.0);
+                addNekoItemData(player);
+                applyData(player, damageAttr, speedAttr, healthAttr, attackSpeedAttr);
+            }
+            applyFunction(getNekoPackage(player), player, 1);
+            NekoPackageDataManager.decayTickData(player);
+            applySpecificTick(getNekoPackage(player), player);
+        } else {
+            NekoPackageDataManager.PlayerNekoData data = NekoPackageDataManager.get(player);
+            if (data != null) {
+                Arrays.fill(data.nekoData, 0.0);
+            }
+            clearPlayerAttributeInstance(damageAttr, speedAttr, healthAttr, attackSpeedAttr);
         }
     }
 
     //这个方法是用来添加数值的
-    private void addNekoItemData(PlayerEntity player) {
-        //遍历来读取物品数值
+    private static void addNekoItemData(PlayerEntity player) {
         {
             NekoPackageDataManager.PlayerNekoData data = NekoPackageDataManager.getOrCreate(player);
-            ArrayList items= getNekoItems(player.getOffHandStack(),true,0);
+            ArrayList items= getNekoItems(NekoPackageItem.getNekoPackage(player),true,0);
             for (Object item : items) {
                 AbstractNekoItem nekoItem = (AbstractNekoItem) item;
                 data.nekoData[0] += nekoItem.getHealth();
@@ -148,10 +146,9 @@ public class NekoPackageItem extends Item {
         }
     }
     //这个方法是用来应用数值到玩家身上
-    private void applyData(PlayerEntity player, EntityAttributeInstance damageAttr, EntityAttributeInstance speedAttr,
+    private static void applyData(PlayerEntity player, EntityAttributeInstance damageAttr, EntityAttributeInstance speedAttr,
                            EntityAttributeInstance healthAttr, EntityAttributeInstance attackSpeedAttr) {
         NekoPackageDataManager.PlayerNekoData data = NekoPackageDataManager.getOrCreate(player);
-        //先清除上一轮的数据（没有就会跳过）
         data.recycle = false;
         data.finalData[0]=data.nekoData[0]+data.otherData[0]+data.tickData[0];
         data.finalData[1]=data.nekoData[1]+data.otherData[1]+data.tickData[1];
@@ -219,7 +216,7 @@ public class NekoPackageItem extends Item {
         }
     }
 
-    private void calculateData(double[] data) {
+    private static void calculateData(double[] data) {
         // [0]=health, [1]=speed, [2]=strength，[3]=attackSpeed,
         // [4]=attackRange,[5]=attackMultiplier,[6]=attackSpeedMultiplier
 
@@ -260,7 +257,7 @@ public class NekoPackageItem extends Item {
         data[1]= Math.max(Math.min(data[1], NekoPackageDataManager.MAX_SPEED), 0);
     }
 
-    private void clearPlayerAttributeInstance(EntityAttributeInstance damageAttr, EntityAttributeInstance speedAttr, EntityAttributeInstance healthAttr, EntityAttributeInstance attackSpeedAttr) {
+    private static void clearPlayerAttributeInstance(EntityAttributeInstance damageAttr, EntityAttributeInstance speedAttr, EntityAttributeInstance healthAttr, EntityAttributeInstance attackSpeedAttr) {
         if (damageAttr != null) {
             damageAttr.removeModifier(UUID.fromString("550e8400-e29b-41d4-a716-446655440002"));
         }
@@ -298,8 +295,8 @@ public class NekoPackageItem extends Item {
     //这个方法是用来应用主攻击方式
     public static void applyMainAttackTypeItem(PlayerEntity player) {
         AbstractNekoAttackItem finalAttackMainItem = null;
-        ItemStack stack = player.getStackInHand(Hand.OFF_HAND);
-        if (getIsFinished(stack)==2) {return;}
+        if (!isCanUseNekoPackage(player)) {return;}
+        ItemStack stack = NekoPackageItem.getNekoPackage(player);
         NbtCompound nbt = stack.getOrCreateNbt();
         if (!nbt.contains("Items")) {
             nbt.put("Items", new NbtList());
@@ -320,21 +317,18 @@ public class NekoPackageItem extends Item {
     }
     //按键触发的主要攻击入口
     public static void tryApplyMainAttackType(PlayerEntity player) {
-        ItemStack stack = player.getStackInHand(Hand.OFF_HAND);
-        if (getIsFinished(stack)==2) {return;}
-        if (player.getItemCooldownManager().isCoolingDown(ModItems.NEKO_PACKAGE)) {return;}
+        if (!isCanUseNekoPackage(player)) {return;}
+        ItemStack stack = NekoPackageItem.getNekoPackage(player);
         if (!getNekoItems(stack, false, 3).isEmpty()) {
-            if (player.getAttackCooldownProgress(0.0f) == 1) {
-                applyMainAttackTypeItem(player);
-            }
+            applyMainAttackTypeItem(player);
         }
     }
 
     public static void applyOffAttackTypeItem(PlayerEntity player, MissileEntity missileEntity, float yaw) {
         AbstractNekoAttackItem finalAttackOffItem=null;
         AbstractNekoAttackItem finalAttackMainItem = null;
-        ItemStack stack = player.getStackInHand(Hand.OFF_HAND);
-        if (getIsFinished(stack)==2) {return;}
+        if (!isCanUseNekoPackage(player)) {return;}
+        ItemStack stack = NekoPackageItem.getNekoPackage(player);
         NbtCompound nbt = stack.getOrCreateNbt();
         if (!nbt.contains("Items")) {
             nbt.put("Items", new NbtList());
@@ -438,27 +432,110 @@ public class NekoPackageItem extends Item {
         return abstractNekoItems.contains(scanNekoItem);
     }
 
-    //这个方法主要是用来调用所有的FunctionItem里面的方法，1代表tickFunction方法，2代表HurtFunctionItem方法
+    //这个方法主要是用来调用纸盒里所有FunctionItem的方法，1代表tickFunction方法，2代表HurtFunctionItem方法
+    //直接遍历纸盒内保存的物品堆（含各自nbt），道具修改自身nbt后写回纸盒
     /**@return true=可以执行免伤效果;false=不能执行免伤效果
      **/
-    public static boolean applyFunction(ArrayList items, PlayerEntity player, int choose){
+    public static boolean applyFunction(ItemStack bag, PlayerEntity player, int choose){
         boolean z=false;
-        for (int i = 0; i < items.size();) {
+        if (bag.getItem()!=ModItems.NEKO_PACKAGE){return false;}
+        NbtCompound nbt = bag.getOrCreateNbt();
+        if (!nbt.contains("Items")) {nbt.put("Items", new NbtList());}
+        NbtList items = nbt.getList("Items", NbtCompound.COMPOUND_TYPE);
+        Set<Item> processed = new LinkedHashSet<>();
+        boolean changed = false;
+        for (int i = 0; i < items.size(); i++) {
+            ItemStack itemStack = ItemStack.fromNbt(items.getCompound(i));
+            if (!(itemStack.getItem() instanceof AbstractNekoFunctionItem nekoFunctionItem)) {continue;}
+            if (!processed.add(nekoFunctionItem)) {continue;}
+            NbtCompound before = copyItemNbt(itemStack);
             if (choose==1){
-                if (items.get(i) instanceof AbstractNekoFunctionItem nekoFunctionItem) {
-                    nekoFunctionItem.applyTickFunction(player);
-                }
+                nekoFunctionItem.applyTickFunction(player, itemStack);
             }
             else if (choose==2){
-                if (items.get(i) instanceof AbstractNekoFunctionItem nekoFunctionItem) {
-                    if (nekoFunctionItem.applyDamagedFunction(player)) {
-                        z=true;
-                    }
+                if (nekoFunctionItem.applyDamagedFunction(player, itemStack)) {
+                    z=true;
                 }
             }
-            i++;
+            if (writeBackItemStack(items, i, itemStack, before)) {
+                changed = true;
+            }
+        }
+        if (changed) {
+            nbt.put("Items", items);
+            bag.setNbt(nbt);
         }
         return z;
+    }
+
+    //用来触发纸盒里所有特效类道具的受伤效果（按道具唯一性倒序，与旧逻辑一致），修改后的nbt写回纸盒
+    public static void applySpecificItems(ItemStack bag, PlayerEntity player, LivingEntity target) {
+        if (bag.getItem()!=ModItems.NEKO_PACKAGE){return;}
+        NbtCompound nbt = bag.getOrCreateNbt();
+        if (!nbt.contains("Items")) {nbt.put("Items", new NbtList());}
+        NbtList items = nbt.getList("Items", NbtCompound.COMPOUND_TYPE);
+        List<Integer> indexes = new ArrayList<>();
+        Set<Item> seen = new LinkedHashSet<>();
+        for (int i = 0; i < items.size(); i++) {
+            ItemStack itemStack = ItemStack.fromNbt(items.getCompound(i));
+            if (itemStack.getItem() instanceof AbstractNekoSpecificItem && seen.add(itemStack.getItem())) {
+                indexes.add(i);
+            }
+        }
+        boolean changed = false;
+        for (int k = indexes.size() - 1; k >= 0; k--) {
+            int index = indexes.get(k);
+            ItemStack itemStack = ItemStack.fromNbt(items.getCompound(index));
+            if (!(itemStack.getItem() instanceof AbstractNekoSpecificItem specificItem)) {continue;}
+            NbtCompound before = copyItemNbt(itemStack);
+            specificItem.applySpecificItem(player, target, itemStack);
+            if (writeBackItemStack(items, index, itemStack, before)) {
+                changed = true;
+            }
+        }
+        if (changed) {
+            nbt.put("Items", items);
+            bag.setNbt(nbt);
+        }
+    }
+
+    //用来触发纸盒里所有特效类道具的每tick计算，修改后的nbt写回纸盒
+    public static void applySpecificTick(ItemStack bag, PlayerEntity player) {
+        if (bag.getItem()!=ModItems.NEKO_PACKAGE){return;}
+        NbtCompound nbt = bag.getOrCreateNbt();
+        if (!nbt.contains("Items")) {nbt.put("Items", new NbtList());}
+        NbtList items = nbt.getList("Items", NbtCompound.COMPOUND_TYPE);
+        Set<Item> processed = new LinkedHashSet<>();
+        boolean changed = false;
+        for (int i = 0; i < items.size(); i++) {
+            ItemStack itemStack = ItemStack.fromNbt(items.getCompound(i));
+            if (!(itemStack.getItem() instanceof AbstractNekoSpecificItem specificItem)) {continue;}
+            if (!processed.add(specificItem)) {continue;}
+            NbtCompound before = copyItemNbt(itemStack);
+            specificItem.calculateOnTick(player, itemStack);
+            if (writeBackItemStack(items, i, itemStack, before)) {
+                changed = true;
+            }
+        }
+        if (changed) {
+            nbt.put("Items", items);
+            bag.setNbt(nbt);
+        }
+    }
+
+    private static NbtCompound copyItemNbt(ItemStack itemStack) {
+        NbtCompound nbt = itemStack.getNbt();
+        return nbt == null ? null : nbt.copy();
+    }
+
+    private static boolean writeBackItemStack(NbtList items, int index, ItemStack itemStack, NbtCompound before) {
+        if (Objects.equals(before, itemStack.getNbt())) {
+            return false;
+        }
+        NbtCompound itemNbt = new NbtCompound();
+        itemStack.writeNbt(itemNbt);
+        items.set(index, itemNbt);
+        return true;
     }
 
     //添加物品
@@ -509,5 +586,15 @@ public class NekoPackageItem extends Item {
             }
         }
         return true;
+    }
+
+    //这个方法是检测纸盒是否在对应位置的统一调度
+    public static boolean isCanUseNekoPackage(PlayerEntity player){
+        ItemStack nekoPackageStack =getNekoPackage(player);
+        return nekoPackageStack.getItem() instanceof NekoPackageItem&&NekoPackageItem.getIsFinished(nekoPackageStack)!=2;
+    }
+    //这个方法是用来获取纸盒的统一调度
+    public static ItemStack getNekoPackage(PlayerEntity player) {
+        return player.getOffHandStack();
     }
 }

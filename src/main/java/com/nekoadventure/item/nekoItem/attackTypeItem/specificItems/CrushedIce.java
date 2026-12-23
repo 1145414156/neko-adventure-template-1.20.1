@@ -7,6 +7,7 @@ import com.nekoadventure.item.nekoItem.attackTypeItem.AbstractNekoSpecificItem;
 import com.nekoadventure.item.other.NekoPackageItem;
 import com.nekoadventure.other.mobApart.AttackTypes;
 import com.nekoadventure.other.mobApart.MissileModelType;
+import com.nekoadventure.other.mobApart.attackType.AttackType;
 import net.minecraft.client.item.TooltipContext;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -33,7 +34,8 @@ public class CrushedIce extends AbstractNekoSpecificItem {
         Random rand = new Random();
         if (rand.nextInt(100)<10){
             double strength = 1;
-            if (player.getOffHandStack().getItem() instanceof NekoPackageItem nekoPackage) {
+            if (NekoPackageItem.isCanUseNekoPackage(player)) {
+                NekoPackageItem nekoPackage = (NekoPackageItem) NekoPackageItem.getNekoPackage(player).getItem();
                 strength = nekoPackage.getStrength(player);
             }
             for (int i=0;i<4;i++){
@@ -49,7 +51,7 @@ public class CrushedIce extends AbstractNekoSpecificItem {
     }
 
     private @NotNull MissileEntity getMissileEntity(PlayerEntity player, double damage) {
-        AttackTypes bulletType = new AttackTypes(AttackTypes.AttackType.BULLET);
+        AttackType bulletType = AttackTypes.BULLET;
         MissileEntity missileEntity=new MissileEntity(ModEntities.MISSILE,
                 player.getWorld(),
                 player,

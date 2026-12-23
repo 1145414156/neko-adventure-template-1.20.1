@@ -1,15 +1,11 @@
 package com.nekoadventure.event.itemApart;
 
-import com.nekoadventure.item.nekoItem.AbstractNekoItem;
-import com.nekoadventure.item.nekoItem.attackTypeItem.AbstractNekoSpecificItem;
 import com.nekoadventure.item.other.NekoPackageItem;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
-
-import java.util.ArrayList;
 
 //这个类是用来让生物大一统触发受伤特效的(力大砖飞了)
 public class NekoPackageAttackEffectHandler {
@@ -25,21 +21,16 @@ public class NekoPackageAttackEffectHandler {
 
     private static void applyAttackEffect(LivingEntity target, DamageSource source) {
         if (isApplyingAttackEffect) {return;}
-        if (!(source.getAttacker() instanceof PlayerEntity player)) {return;}
+        if (!(source.getAttacker() instanceof PlayerEntity player)) {
+            return;
+        }
         if (!target.isAttackable()) {return;}
         if (target.timeUntilRegen > 10) {return;}
-        ItemStack offHandStack = player.getOffHandStack();
-        if (!(offHandStack.getItem() instanceof NekoPackageItem)) {return;}
-        if (NekoPackageItem.getIsFinished(offHandStack) == 2) {return;}
-        ArrayList<AbstractNekoItem> specificItems = NekoPackageItem.getNekoItems(offHandStack, false, 1);
-        if (specificItems.isEmpty()) {return;}
+        if (!NekoPackageItem.isCanUseNekoPackage(player)) {return;}
+        ItemStack nekoPackageItemStack = NekoPackageItem.getNekoPackage(player);
         isApplyingAttackEffect = true;
         try {
-            for (int i = specificItems.size(); i >= 1; i--) {
-                if (specificItems.get(i - 1) instanceof AbstractNekoSpecificItem specificItem) {
-                    specificItem.applySpecificItem(player, target);
-                }
-            }
+            NekoPackageItem.applySpecificItems(nekoPackageItemStack, player, target);
         } finally {
             isApplyingAttackEffect = false;
         }

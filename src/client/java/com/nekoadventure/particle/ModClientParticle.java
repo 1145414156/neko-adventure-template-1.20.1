@@ -24,5 +24,8 @@ public class ModClientParticle {
                                                      velocityX, velocityY, velocityZ) ->
                         new GreedyCoinParticle(world, x, y, z, provider)
         );
+        ParticleFactoryRegistry.getInstance().register(
+                ModParticleTypes.MISSILE_SHOCK, MissileShockwaveParticle.Factory::new);
+
     }
 }

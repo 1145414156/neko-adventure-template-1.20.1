@@ -4,6 +4,7 @@ import com.nekoadventure.item.ModItems;
 import com.nekoadventure.item.other.NekoPackageItem;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.world.ClientWorld;
+import net.minecraft.item.ItemStack;
 import net.minecraft.particle.ParticleTypes;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -31,9 +32,12 @@ public abstract class ClientPlayerEntityMixin {
         if (!pressedJump || nekoDoubleJumped || player.getAbilities().allowFlying) {
             return;
         }
-        if (!(player.getOffHandStack().getItem() instanceof NekoPackageItem nekoPackageItem)
-                || !nekoPackageItem.isHaveNekoItem(player.getOffHandStack(), ModItems.CLOUD_BOOTS)
-                || (NekoPackageItem.getIsFinished(player.getOffHandStack())==2)) {
+        if (!NekoPackageItem.isCanUseNekoPackage(player)) {
+            return;
+        }
+        ItemStack nekoPackageItemStack=NekoPackageItem.getNekoPackage(player);
+        NekoPackageItem nekoPackageItem = (NekoPackageItem) nekoPackageItemStack.getItem();
+        if (!nekoPackageItem.isHaveNekoItem(nekoPackageItemStack, ModItems.CLOUD_BOOTS)) {
             return;
         }
         nekoDoubleJumped = true;

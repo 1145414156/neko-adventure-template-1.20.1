@@ -26,7 +26,8 @@ public class Cullet extends AbstractNekoSpecificItem {
     @Override
     public void applySpecificItem(PlayerEntity owner, LivingEntity target) {
         double strength = 1;
-        if (owner.getOffHandStack().getItem() instanceof NekoPackageItem nekoPackage) {
+        if (NekoPackageItem.isCanUseNekoPackage(owner)) {
+            NekoPackageItem nekoPackage = (NekoPackageItem) NekoPackageItem.getNekoPackage(owner).getItem();
             strength = nekoPackage.getStrength(owner);
         }
         int a= (int) strength;

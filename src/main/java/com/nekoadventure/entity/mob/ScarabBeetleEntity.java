@@ -45,9 +45,9 @@ public class ScarabBeetleEntity extends HostileEntity implements Monster {
 
     public static DefaultAttributeContainer.Builder createScarabBeetleAttributes() {
         return MobEntity.createMobAttributes()
-                .add(EntityAttributes.GENERIC_MAX_HEALTH, 28.0D)
+                .add(EntityAttributes.GENERIC_MAX_HEALTH, 24.0D)
                 .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 3.0D)
-                .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.3D)
+                .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.25D)
                 .add(EntityAttributes.GENERIC_FOLLOW_RANGE, 32.0D)
                 .add(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, 0.3D)
                 .add(EntityAttributes.GENERIC_ARMOR, 8);
@@ -161,7 +161,7 @@ public class ScarabBeetleEntity extends HostileEntity implements Monster {
                 ModEntities.MISSILE,
                 world,
                 this,
-                new AttackTypes(AttackTypes.AttackType.BULLET),
+                AttackTypes.BULLET,
                 false,
                 30.0,
                 40,

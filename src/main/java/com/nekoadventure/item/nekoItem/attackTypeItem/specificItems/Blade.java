@@ -27,7 +27,8 @@ public class Blade extends AbstractNekoSpecificItem {
         Random random=new Random();
         if (random.nextInt(99) <10) {
             double strength = 1;
-            if (player.getOffHandStack().getItem() instanceof NekoPackageItem nekoPackage) {
+            if (NekoPackageItem.isCanUseNekoPackage(player)) {
+                NekoPackageItem nekoPackage = (NekoPackageItem) NekoPackageItem.getNekoPackage(player).getItem();
                 strength = nekoPackage.getStrength(player);
             }
             target.damage(player.getDamageSources().mobAttack(player),

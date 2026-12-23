@@ -78,7 +78,7 @@ public class TwineSoulEntity extends HostileEntity implements Monster {
                     ModEntities.MISSILE,
                     world,
                     this,
-                    new AttackTypes(AttackTypes.AttackType.BULLET),
+                    AttackTypes.BULLET,
                     false,
                     20.0,
                     40,

@@ -23,7 +23,8 @@ public class WhitePhosphorus extends AbstractNekoSpecificItem {
     @Override
     public void applySpecificItem(PlayerEntity player, LivingEntity target) {
         double strength = 1;
-        if (player.getOffHandStack().getItem() instanceof NekoPackageItem nekoPackage) {
+        if (NekoPackageItem.isCanUseNekoPackage(player)) {
+            NekoPackageItem nekoPackage = (NekoPackageItem) NekoPackageItem.getNekoPackage(player).getItem();
             strength = nekoPackage.getStrength(player);
         }
         float strengthValue = (float) strength;

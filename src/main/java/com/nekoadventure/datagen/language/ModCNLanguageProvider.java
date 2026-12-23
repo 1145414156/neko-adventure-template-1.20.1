@@ -257,6 +257,7 @@ public class ModCNLanguageProvider extends FabricLanguageProvider {
         translationBuilder.add(ModEntities.HUSK_VILLAGER,"尸壳村民");
         translationBuilder.add(ModEntities.JAR_GREMLIN,"陶罐小鬼");
         translationBuilder.add(ModEntities.SCARAB_BEETLE,"圣甲虫");
+        translationBuilder.add(ModEntities.MISER,"守财奴");
 
         //按键绑定
         translationBuilder.add("category.neko-adventure","猫的旅途");

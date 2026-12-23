@@ -13,6 +13,7 @@ import com.nekoadventure.other.itemApart.SpawnRandomSoulItems;
 import com.nekoadventure.other.mobApart.AttackTypes;
 import com.nekoadventure.other.mobApart.BulletEffectHandler;
 import com.nekoadventure.other.mobApart.MissileModelType;
+import com.nekoadventure.other.mobApart.attackType.AttackType;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.BlockState;
@@ -47,7 +48,10 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.HitResult;
-import net.minecraft.util.math.*;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.RaycastContext;
 import net.minecraft.world.World;
@@ -320,7 +324,7 @@ public class BarbarianKingEntity extends HostileEntity implements Monster, Bulle
                 }
                 for (int i=0;i<8;i++) {
                     MissileEntity offBullet=new MissileEntity(ModEntities.MISSILE,this.getWorld(),bullet,
-                            new AttackTypes(AttackTypes.AttackType.BULLET),false,10,20,
+                            AttackTypes.BULLET,false,10,20,
                             this.getDamageAmount(),1,this);
                     offBullet.setHitboxSize(0.5f,0.5f);
                     offBullet.setMissileModelType(MissileModelType.BLOCK_MODEL,Blocks.SAND);
@@ -574,7 +578,7 @@ public class BarbarianKingEntity extends HostileEntity implements Monster, Bulle
                 if (target==null){
                     for (int i=0;i<8;i++) {
                         MissileEntity offBullet=new MissileEntity(ModEntities.MISSILE,this.getWorld(),this,
-                                new AttackTypes(AttackTypes.AttackType.BULLET),false,10,20,
+                                AttackTypes.BULLET,false,10,20,
                                 this.getDamageAmount(),2);
                         offBullet.setHitboxSize(0.5f,0.5f);
                         offBullet.setMissileModelType(MissileModelType.BLOCK_MODEL,Blocks.SAND);
@@ -736,7 +740,7 @@ public class BarbarianKingEntity extends HostileEntity implements Monster, Bulle
             }
             MissileEntity quake=getMissileEntity(this,32,18,this.getDamageAmount()*0.6,3);
             quake.setMissileModelType(MissileModelType.NULL);
-            quake.setAttackType(new AttackTypes(AttackTypes.AttackType.LAZY));
+            quake.setAttackType(AttackTypes.LAZY);
             quake.setPosition(this.getPos().add(0,0,0));
             quake.setTreadable(true);
             quake.setHitboxSize(15.0F,1.0F);
@@ -838,7 +842,7 @@ public class BarbarianKingEntity extends HostileEntity implements Monster, Bulle
                 if (!missileEntities.isEmpty()) {
                     for (MissileEntity missileEntity : missileEntities) {
                         for (int z=0;z<8;z++){
-                            MissileEntity bullet=getMissileEntity(this, 240, 100, this.getDamageAmount(), 4);
+                            MissileEntity bullet=getMissileEntity(this, 36, 100, this.getDamageAmount(), 4);
                             bullet.setMissileModelType(MissileModelType.BLOCK_MODEL,Blocks.SAND);
                             bullet.setYaw(z*45);
                             bullet.setTreadable(true);
@@ -879,7 +883,7 @@ public class BarbarianKingEntity extends HostileEntity implements Monster, Bulle
             }
             MissileEntity quake=getMissileEntity(this,32,18,this.getDamageAmount()*0.6,3);
             quake.setMissileModelType(MissileModelType.NULL);
-            quake.setAttackType(new AttackTypes(AttackTypes.AttackType.LAZY));
+            quake.setAttackType(AttackTypes.LAZY);
             quake.setPosition(this.getPos().add(0,0,0));
             quake.setTreadable(true);
             quake.setHitboxSize(15.0F,1.0F);
@@ -899,7 +903,7 @@ public class BarbarianKingEntity extends HostileEntity implements Monster, Bulle
             MissileEntity missileEntity=this.getMissileEntity(this, 32, 30, this.getDamageAmount(), 5);
             missileEntity.setPitch(-90);
             missileEntity.setMissileModelType(MissileModelType.BLOCK_MODEL,Blocks.SANDSTONE);
-            missileEntity.setAttackType(new AttackTypes(AttackTypes.AttackType.BOOMERANG));
+            missileEntity.setAttackType(AttackTypes.BOOMERANG);
             missileEntity.setHitboxSize(1.5F, 1.5F);
             missileEntity.setPosition(target.getPos().add(0,-7,0));
             missileEntity.setTreadable(true);
@@ -1000,7 +1004,7 @@ public class BarbarianKingEntity extends HostileEntity implements Monster, Bulle
         }
     }
     private @NotNull MissileEntity getMissileEntity(Entity owner, double range, int time,double strength,int flag) {
-        AttackTypes bulletType = new AttackTypes(AttackTypes.AttackType.BULLET);
+        AttackType bulletType = AttackTypes.BULLET;
         MissileEntity missile = new MissileEntity(ModEntities.MISSILE,
                 owner.getWorld(),
                 owner,

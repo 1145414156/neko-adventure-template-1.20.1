@@ -21,8 +21,9 @@ public class ThirdAttacks extends AbstractNekoAttackItem {
 
     @Override
     public void changeMainAttackType(PlayerEntity player, float yaw) {
-        if (player.getOffHandStack().getItem() instanceof NekoPackageItem){
-            ArrayList<AbstractNekoItem> attackItems=NekoPackageItem.getNekoItems(player.getOffHandStack(),true,3);
+        if (isUnFinishedCooldown(player)) {return;}
+        if (NekoPackageItem.isCanUseNekoPackage(player)){
+            ArrayList<AbstractNekoItem> attackItems=NekoPackageItem.getNekoItems(NekoPackageItem.getNekoPackage(player),true,3);
             if (attackItems.get(attackItems.size()-2) instanceof AbstractNekoAttackItem abstractNekoAttackItem) {
                 if (attackItems.size() < 2) {
                     return;

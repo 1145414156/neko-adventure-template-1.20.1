@@ -121,6 +121,12 @@
       "neko-adventure:mob/grand_knight_death"
     ]
   },
+  "stone_fricative":{
+    "subtitle": "sounds.neko_adventure.stone_fricative",
+    "sounds": [
+      "neko-adventure:mob/stone_fricative"
+    ]
+  },
 
   "boss_fight":{
     "sounds": [

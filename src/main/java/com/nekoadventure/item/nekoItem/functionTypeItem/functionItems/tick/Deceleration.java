@@ -23,7 +23,8 @@ public class Deceleration extends AbstractNekoFunctionItem {
     public void applyTickFunction(PlayerEntity player) {
         if (player.getWorld().isClient()) return;
         double range = 4;
-        if (player.getOffHandStack().getItem() instanceof NekoPackageItem nekoPackageItem) {
+        if (NekoPackageItem.isCanUseNekoPackage(player)) {
+            NekoPackageItem nekoPackageItem = (NekoPackageItem) NekoPackageItem.getNekoPackage(player).getItem();
             range = nekoPackageItem.getAttackRange(player);
         }
         double maxSpeed = 3.0;
@@ -34,8 +35,8 @@ public class Deceleration extends AbstractNekoFunctionItem {
                 e -> e.getOwner()!=null
                         && Objects.equals(e.getRealOwner(), player)
                         && e.getAttackType()!=null
-                        && e.getAttackType() != AttackTypes.AttackType.BRIMSTONE
-                        && e.getAttackType() != AttackTypes.AttackType.ZENITH
+                        && e.getAttackType() != AttackTypes.BRIMSTONE
+                        && e.getAttackType() != AttackTypes.ZENITH
         );
 
         if (!missileEntities.isEmpty()) {

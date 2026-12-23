@@ -203,7 +203,8 @@ public class ModItems {
             new Singularity(new Item.Settings().rarity(Rarity.RARE),0,1.0,0,-0.5,4,0,0));
     public static final ThirdAttacks THIRD_ATTACKS=register("third_attacks",
             new ThirdAttacks(new Item.Settings().rarity(Rarity.RARE),0,-3,0,-3,0,-0.5,-0.5));
-
+    public static final SpiritSiphon SPIRIT_SIPHON=register("spirit_siphon",
+            new SpiritSiphon(new Item.Settings().rarity(Rarity.RARE),0,0,0,0,0,0,0));
 
 
 

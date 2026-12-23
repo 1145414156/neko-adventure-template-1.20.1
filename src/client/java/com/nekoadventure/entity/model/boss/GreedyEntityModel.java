@@ -155,6 +155,7 @@ public class GreedyEntityModel extends SinglePartEntityModel<GreedyEntity> {
 		this.updateAnimation(entity.IDLE1_ANI, GreedyEntityModelAnimation.idle1, animationProgress, 1.0F);
 		this.updateAnimation(entity.IDLE2_ANI, GreedyEntityModelAnimation.idle2, animationProgress, 1.0F);
 		this.updateAnimation(entity.IDLE3_ANI, GreedyEntityModelAnimation.idle3, animationProgress, 1.0F);
+		this.updateAnimation(entity.DEATH_ANI, GreedyEntityModelAnimation.on_death, animationProgress, 1.0F);
 
 
 	}

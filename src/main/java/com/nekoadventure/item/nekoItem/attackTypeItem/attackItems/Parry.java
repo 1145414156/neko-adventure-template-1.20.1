@@ -5,6 +5,7 @@ import com.nekoadventure.entity.missile.MissileEntity;
 import com.nekoadventure.item.nekoItem.attackTypeItem.AbstractNekoAttackItem;
 import com.nekoadventure.item.other.NekoPackageItem;
 import com.nekoadventure.other.itemApart.NekoPackageDataManager;
+import com.nekoadventure.other.mobApart.AttackTypes;
 import com.nekoadventure.sound.ModSoundEvents;
 import net.minecraft.client.item.TooltipContext;
 import net.minecraft.entity.MovementType;
@@ -27,11 +28,12 @@ public class Parry extends AbstractNekoAttackItem {
 
     @Override
     public void changeMainAttackType(PlayerEntity player, float yaw) {
-        super.changeMainAttackType(player, yaw);
+        if (isUnFinishedCooldown(player)) {return;}
         if (player.getWorld().isClient) return;
         double damage = 1;
         double range = 1;
-        if (player.getOffHandStack().getItem() instanceof NekoPackageItem nekoPackage) {
+        if (NekoPackageItem.isCanUseNekoPackage(player)) {
+            NekoPackageItem nekoPackage = (NekoPackageItem) NekoPackageItem.getNekoPackage(player).getItem();
             damage = nekoPackage.getStrength(player);
             range = nekoPackage.getAttackRange(player);
         }
@@ -60,7 +62,7 @@ public class Parry extends AbstractNekoAttackItem {
         double attackSpeed = finalData != null ? finalData[3] : 0;
         int cooldown = (int) (100 - (attackSpeed / NekoPackageDataManager.MAX_ATTACK_SPEED) * 100);
         cooldown = Math.max(10, Math.min(100, cooldown));
-        player.getItemCooldownManager().set(player.getOffHandStack().getItem(), cooldown);
+        player.getItemCooldownManager().set(NekoPackageItem.getNekoPackage(player).getItem(), cooldown);
     }
 
     @Override
@@ -68,19 +70,20 @@ public class Parry extends AbstractNekoAttackItem {
         if (player.getWorld().isClient) return;
         if (!canExecute(player, missile, 5)) {
         double damage = 1;
-        double range = 1;
-        if (player.getOffHandStack().getItem() instanceof NekoPackageItem nekoPackage) {
-            damage = nekoPackage.getStrength(player);
-            range = nekoPackage.getAttackRange(player);
-        }
+            if (NekoPackageItem.isCanUseNekoPackage(player)) {
+                NekoPackageItem nekoPackage = (NekoPackageItem) NekoPackageItem.getNekoPackage(player).getItem();
+                damage = nekoPackage.getStrength(player);
+            }
         boolean isParried = false;
             List<MissileEntity> contactedMissiles = player.getWorld().getEntitiesByClass(
                     MissileEntity.class,
                     missile.getBoundingBox().expand(0.2),
                     missileEntity -> !(missile.getOwner() instanceof PlayerEntity)
+                    &&missile.getAttackType()== AttackTypes.BULLET
             );
             for (MissileEntity missileEntity : contactedMissiles) {
-                missileEntity.setOwner(player);
+                missileEntity.setOwner(missile);
+                missile.setRealOwner(player);
                 missileEntity.setDamage(Math.max(missileEntity.getDamage(), damage));
                 missileEntity.setVelocity(missileEntity.getVelocity().x * -1, missileEntity.getVelocity().y * -1, missileEntity.getVelocity().z * -1);
                 missileEntity.move(MovementType.SELF, missileEntity.getVelocity());

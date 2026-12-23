@@ -227,6 +227,13 @@ public class MazeBlockEntity extends AbstractMazeBlockEntity{
     }
     private int getCeilingHeight(World world, BlockPos center) {
         int maxHeight = 64;
+        MazeDataManager mazeDataManager=MazeDataManager.get(world);
+        if (mazeDataManager!=null) {
+            maxHeight=mazeDataManager.getMazeHeight();
+            if (maxHeight>0) {
+                return maxHeight-1;
+            }
+        }
         for (int y = 0; y < maxHeight; y++) {
             BlockPos checkPos = center.add(0, y, 0);
             if (world.getBlockState(checkPos).getBlock() == Blocks.BEDROCK) {
@@ -259,7 +266,7 @@ public class MazeBlockEntity extends AbstractMazeBlockEntity{
         BlockPos[] positionsToReplace = {
                 innerPos.add(leftDirection.getOffsetX(), 0, leftDirection.getOffsetZ()),
                 innerPos,
-                innerPos.add(rightDirection.getOffsetX(), 0, rightDirection.getOffsetZ())
+                innerPos.add(rightDirection.getOffsetX(), getCeilingHeight(world,center), rightDirection.getOffsetZ())
         };
         for (BlockPos pos : positionsToReplace) {
             BlockState currentState = world.getBlockState(pos);

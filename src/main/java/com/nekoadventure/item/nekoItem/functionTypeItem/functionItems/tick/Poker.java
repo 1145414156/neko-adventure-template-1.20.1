@@ -1,12 +1,13 @@
 package com.nekoadventure.item.nekoItem.functionTypeItem.functionItems.tick;
 
 import com.nekoadventure.item.nekoItem.functionTypeItem.functionItems.AbstractNekoFunctionItem;
-import com.nekoadventure.other.itemApart.NekoPackageDataManager;
 import com.nekoadventure.sound.ModSoundEvents;
 import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.particle.DefaultParticleType;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.world.ServerWorld;
@@ -20,19 +21,22 @@ public class Poker extends AbstractNekoFunctionItem {
         super(settings);
         text= Text.of("每隔10秒，随机给予玩家力量，抗性提升，速度，生命恢复的效果");
     }
+    private static final String TIMER_KEY = "timer";
     private final Random random = new Random();
 
     @Override
-    public void applyTickFunction(PlayerEntity player) {
+    public void applyTickFunction(PlayerEntity player, ItemStack stack) {
         if (player.getWorld().isClient()) return;
-        int z = NekoPackageDataManager.getItemIntState(player, "poker");
+        NbtCompound nbt = stack.getOrCreateNbt();
+        int z = nbt.getInt(TIMER_KEY);
         if (z < 400) {
-            NekoPackageDataManager.setItemIntState(player, "poker", z + 1);
+            nbt.putInt(TIMER_KEY, z + 1);
         } else {
             clearAllEffects(player);
             applyRandomEffect(player, random.nextInt(4));
-            NekoPackageDataManager.setItemIntState(player, "poker", 0);
+            nbt.putInt(TIMER_KEY, 0);
         }
+        stack.setNbt(nbt);
     }
     private void clearAllEffects(PlayerEntity player) {
         player.removeStatusEffect(StatusEffects.REGENERATION);

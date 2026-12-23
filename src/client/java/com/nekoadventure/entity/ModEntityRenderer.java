@@ -9,6 +9,7 @@ import com.nekoadventure.entity.model.missile.BoomerangModel;
 import com.nekoadventure.entity.model.missile.MissileModel;
 import com.nekoadventure.entity.model.missile.TornadoModel;
 import com.nekoadventure.entity.model.mob.*;
+import com.nekoadventure.item.other.NekoPackageItem;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 
@@ -64,6 +65,10 @@ public class ModEntityRenderer {
 
         EntityRendererRegistry.register(ModEntities.DUST_HUSK, DustHuskEntityRenderer::new);
         EntityModelLayerRegistry.registerModelLayer(ModEntityModelLayers.DUST_HUSK, DustHuskEntityModel::getTexturedModelData);
+
+       EntityRendererRegistry.register(ModEntities.MISER,MiserEntityModelRenderer::new);
+       EntityModelLayerRegistry.registerModelLayer(ModEntityModelLayers.MISER,MiserEntityModel::getTexturedModelData);
+
         //boss
         EntityRendererRegistry.register(ModEntities.HUGE_SLIME, HugeSlimeRenderer::new);
         EntityModelLayerRegistry.registerModelLayer(ModEntityModelLayers.HUGE_SLIME_INNER, HugeSlimeEntityModel::getTexturedModelData);

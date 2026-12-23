@@ -6,23 +6,18 @@ import com.nekoadventure.item.other.NekoPackageItem;
 import com.nekoadventure.other.mobApart.AttackTypes;
 import com.nekoadventure.other.mobApart.BulletEffectHandler;
 import com.nekoadventure.other.mobApart.MissileModelType;
+import com.nekoadventure.other.mobApart.attackType.AttackTargetSelector;
+import com.nekoadventure.other.mobApart.attackType.AttackType;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityDimensions;
-import net.minecraft.entity.EntityPose;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.MovementType;
+import net.minecraft.entity.*;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
-import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.registry.Registries;
-import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.Box;
@@ -30,6 +25,8 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -65,10 +62,12 @@ public class MissileEntity extends Entity {
             DataTracker.registerData(MissileEntity.class, TrackedDataHandlerRegistry.STRING);
 
     private double speed = 0;
-    private AttackTypes attackTypes;
+    private AttackType attackType;
     private Entity owner;
     private Entity realOwner;
     private boolean isTreadable;
+    private Vec3d lastOwnerPos;
+    private LivingEntity markedEntity;
     private EntityDimensions hitboxDimensions;
     private double damage;
     private int lastEntityCheckTick = Integer.MIN_VALUE;
@@ -78,15 +77,15 @@ public class MissileEntity extends Entity {
 
     // 攻击弹幕构造1
     public MissileEntity(EntityType<? extends MissileEntity> entityType, World world, Entity owner,
-                        AttackTypes attackTypes, boolean isTreadable, double range,double time,double damage) {
-        this(entityType, world, owner, attackTypes, isTreadable, range, time, damage, owner);
+                        AttackType attackType, boolean isTreadable, double range,double time,double damage) {
+        this(entityType, world, owner, attackType, isTreadable, range, time, damage, owner);
     }
     public MissileEntity(EntityType<? extends MissileEntity> entityType, World world, Entity owner,
-                        AttackTypes attackTypes, boolean isTreadable, double range,double time,double damage,
+                        AttackType attackType, boolean isTreadable, double range,double time,double damage,
                         @Nullable Entity realOwner) {
         super(entityType, world);
         this.setOwner(owner);
-        this.setAttackType(attackTypes);
+        this.setAttackType(attackType);
         this.isTreadable = isTreadable;
         this.setRange(range);
         this.damage = damage;
@@ -100,15 +99,15 @@ public class MissileEntity extends Entity {
     }
     // 攻击弹幕构造2
     public MissileEntity(EntityType<? extends MissileEntity> entityType, World world, Entity owner,
-                         AttackTypes attackTypes, boolean isTreadable, double range,double time,double damage,int flag) {
-        this(entityType, world, owner, attackTypes, isTreadable, range, time, damage, flag, owner);
+                         AttackType attackType, boolean isTreadable, double range,double time,double damage,int flag) {
+        this(entityType, world, owner, attackType, isTreadable, range, time, damage, flag, owner);
     }
     public MissileEntity(EntityType<? extends MissileEntity> entityType, World world, Entity owner,
-                         AttackTypes attackTypes, boolean isTreadable, double range,double time,double damage,int flag,
+                         AttackType attackType, boolean isTreadable, double range,double time,double damage,int flag,
                          @Nullable Entity realOwner) {
         super(entityType, world);
         this.setOwner(owner);
-        this.setAttackType(attackTypes);
+        this.setAttackType(attackType);
         this.isTreadable = isTreadable;
         this.setRange(range);
         this.damage = damage;
@@ -129,32 +128,44 @@ public class MissileEntity extends Entity {
     @Override
     public void tick() {
         super.tick();
-        this.noClip=true;
+        this.noClip = true;
 
-        if (this.getWorld().isClient) {return;}
+        if (this.getWorld().isClient) {
+            return;
+        }
         if (this.age == 1) {
             this.setInitialYaw(this.getYaw());
             this.setInitialPitch(this.getPitch());
         }
         if (this.getOwner() instanceof PlayerEntity player) {
-            NekoPackageItem.applyOffAttackTypeItem(player,this,player.getYaw());
+            NekoPackageItem.applyOffAttackTypeItem(player, this, player.getYaw());
         }
         Entity owner = this.getRealOwner();
         if (owner instanceof BulletEffectHandler handler) {
             handler.applyBulletEffect(this);
         }
 
-        if (attackTypes != null) {
-            attackTypes.executeMovement(this, this.getRange() , speed);
+        if (attackType != null) {
+            attackType.executeMovement(this, this.getRange(), speed);
             this.move(MovementType.SELF, this.getVelocity());
             this.velocityModified = true;
-            this.velocityDirty=true;
+            this.velocityDirty = true;
+
         }
-        if (this.getRealOwner()==null) {this.kill();return;}
-        if (this.age>2000){this.kill();}
-        if (entityCheckCollision() && !this.isTreadable) this.kill();
+        if (this.getRealOwner() == null) {
+            this.kill();
+            return;
+        }
+        if (this.age > 2000) {
+            this.kill();
+        }
+        if (entityCheckCollision() && !this.isTreadable) {
+            this.kill();
+        }
         blockCheckCollision();
-        if (this.age >= this.getTime()){this.kill();}
+        if (this.age >= this.getTime()) {
+            this.kill();
+        }
     }
 
     public boolean entityCheckCollision() {
@@ -175,23 +186,19 @@ public class MissileEntity extends Entity {
         double expandY = Math.abs(direction.y) * forwardExpand + 0.1;
         double expandZ = Math.abs(direction.z) * forwardExpand + 0.1;
         Entity realOwner = getRealOwner();
-        LivingEntity ownerTarget;
-        boolean ownerIsHostile = realOwner instanceof HostileEntity;
-        if (ownerIsHostile) {
-            ownerTarget = ((HostileEntity) realOwner).getTarget();
-        } else {
-            ownerTarget = null;
+        DamageSource damageSource = this.getDamageSources().mobProjectile(this, null);
+        if (realOwner instanceof LivingEntity){
+            damageSource=this.getDamageSources().mobProjectile(this, (LivingEntity) realOwner);
         }
-        DamageSource damageSource = realOwner instanceof LivingEntity livingOwner
-                ? this.getDamageSources().mobProjectile(this, livingOwner)
-                : this.getDamageSources().mobProjectile(this, null);
-        var targets = this.getWorld().getEntitiesByClass(
-                LivingEntity.class,
-                this.getBoundingBox().expand(expandX, expandY, expandZ),
-                e -> e != realOwner
-                        && canHurt(e, realOwner, damageSource)
-                        && (!ownerIsHostile || e == ownerTarget)
-        );
+        List<LivingEntity> targets;
+        if (isTreadable){
+            targets=AttackTargetSelector.findTargets(
+                    this, this.getBoundingBox().expand(expandX, expandY, expandZ));
+        }
+        else {
+            targets=AttackTargetSelector.findHittableTargets(
+                    this, this.getBoundingBox().expand(expandX, expandY, expandZ));
+        }
 
         if (targets.isEmpty()) {
             return false;
@@ -207,18 +214,6 @@ public class MissileEntity extends Entity {
         return contacted;
     }
 
-    private boolean canHurt(LivingEntity target, Entity owner, DamageSource source) {
-        if (!target.isAlive() || !target.canTakeDamage() || target.isInvulnerableTo(source)) {
-            return false;
-        }
-        if (target.timeUntilRegen > 10) {
-            return false;
-        }
-        return !(owner instanceof PlayerEntity attacker
-                && target instanceof ServerPlayerEntity victim
-                && !victim.shouldDamagePlayer(attacker));
-    }
-
     public boolean blockCheckCollision() {
         if (this.lastBlockCheckTick == this.age) {
             return this.lastBlockCheckHit;
@@ -232,14 +227,14 @@ public class MissileEntity extends Entity {
         if (this.getWorld().isClient) {
             return false;
         }
-        AttackTypes.AttackType attackType = this.getAttackType();
-        if (attackType == AttackTypes.AttackType.SINGULARITY_HOLD) {
+        AttackType attackType = this.getAttackType();
+        if (attackType == AttackTypes.SINGULARITY_HOLD) {
             return false;
         }
         if (!this.getWorld().getBlockCollisions(this, this.getBoundingBox().expand(0.1)).iterator().hasNext()) {
             return false;
         }
-        if (!isTreadable && attackType != AttackTypes.AttackType.SINGULARITY) {
+        if (!isTreadable && attackType != AttackTypes.SINGULARITY) {
             this.kill();
         }
         return true;
@@ -288,8 +283,9 @@ public class MissileEntity extends Entity {
             nbt.putUuid("RealOwner", this.getRealOwner().getUuid());
         }
 
-        if (this.attackTypes != null && this.attackTypes.getType() != null) {
-            nbt.putString("AttackType", this.attackTypes.getType().name());
+        Identifier attackTypeName = AttackTypes.getName(this.attackType);
+        if (attackTypeName != null) {
+            nbt.putString("AttackType", attackTypeName.toString());
         }
         nbt.putString("MissileType", this.getMissileModelType().name());
         nbt.putString("MissileTexture", this.getMissileTexture().toString());
@@ -336,11 +332,12 @@ public class MissileEntity extends Entity {
             }
         }
         if (nbt.contains("AttackType", NbtCompound.STRING_TYPE)) {
-            String typeName = nbt.getString("AttackType");
-            try {
-                this.setAttackType(new AttackTypes(AttackTypes.AttackType.valueOf(typeName)));
-            } catch (IllegalArgumentException e) {
-                this.remove(Entity.RemovalReason.DISCARDED);
+            Identifier typeId = Identifier.tryParse(nbt.getString("AttackType"));
+            AttackType attackType = AttackTypes.getByName(typeId);
+            if (attackType != null) {
+                this.setAttackType(attackType);
+            } else {
+                this.remove(RemovalReason.DISCARDED);
             }
         }
         if (nbt.contains("MissileType", NbtCompound.STRING_TYPE)) {
@@ -491,10 +488,8 @@ public class MissileEntity extends Entity {
     }
     public double getSpeed(){return speed;}
     @Nullable
-    public AttackTypes.AttackType getAttackType(){
-        int ordinal = this.dataTracker.get(ATTACK_TYPE);
-        AttackTypes.AttackType[] values = AttackTypes.AttackType.values();
-        return ordinal >= 0 && ordinal < values.length ? values[ordinal] : null;
+    public AttackType getAttackType(){
+        return AttackTypes.getById(this.dataTracker.get(ATTACK_TYPE));
     }
     public void setMissileModelType(MissileModelType type) {
         this.setMissileModelType(type, (Identifier) null);
@@ -575,10 +570,18 @@ public class MissileEntity extends Entity {
     public void setFlag(int flag){this.dataTracker.set(FLAG,flag);}
     public double getRange(){return this.dataTracker.get(RANGE);}
     public void setRange(double range){this.dataTracker.set(RANGE,(float) range);}
-    public void setAttackType(@Nullable AttackTypes attackType){
-        this.attackTypes=attackType;
-        this.dataTracker.set(ATTACK_TYPE, attackType != null ? attackType.getType().ordinal() : -1);
+    public void setAttackType(@Nullable AttackType attackType){
+        this.attackType=attackType;
+        this.dataTracker.set(ATTACK_TYPE, AttackTypes.getId(attackType));
+        this.lastOwnerPos=null;
+        this.markedEntity=null;
     }
+    @Nullable
+    public Vec3d getLastOwnerPos() {return this.lastOwnerPos;}
+    public void setLastOwnerPos(@Nullable Vec3d lastOwnerPos) {this.lastOwnerPos=lastOwnerPos;}
+    @Nullable
+    public LivingEntity getMarkedEntity() {return this.markedEntity;}
+    public void setMarkedEntity(@Nullable LivingEntity markedEntity) {this.markedEntity=markedEntity;}
     public void setTreadable(boolean isTreadable){this.isTreadable=isTreadable;}
     public void setHitboxSize(float width, float height) {
         this.dataTracker.set(HITBOX_WIDTH, width);

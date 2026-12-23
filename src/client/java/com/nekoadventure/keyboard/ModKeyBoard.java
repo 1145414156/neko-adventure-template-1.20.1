@@ -1,6 +1,6 @@
 package com.nekoadventure.keyboard;
 
-import com.nekoadventure.item.ModItems;
+import com.nekoadventure.item.other.NekoPackageItem;
 import com.nekoadventure.item.other.PropPrototypeItem;
 import com.nekoadventure.mixin.client.HandledScreenAccessor;
 import com.nekoadventure.network.item.ClientNekoPackageDataHandler;
@@ -13,7 +13,6 @@ import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
 import net.minecraft.screen.slot.Slot;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
@@ -105,8 +104,7 @@ public class ModKeyBoard {
     private static void resetNekoItems(MinecraftClient client) {
         if (client.player != null) {
             PlayerEntity player = client.player;
-            ItemStack offHand = player.getOffHandStack();
-            if (offHand.getItem().equals(ModItems.NEKO_PACKAGE)) {
+            if (NekoPackageItem.isCanUseNekoPackage(player)) {
                 ClientNekoPackageDataHandler.requestReset();
                 player.playSound(SoundEvents.ENTITY_CAT_AMBIENT, 1.5F, 1.0F);
             }
@@ -114,8 +112,7 @@ public class ModKeyBoard {
     }
     private static void applyMainAttackType(MinecraftClient client) {
         if (client.player != null) {
-            ItemStack offHand = client.player.getOffHandStack();
-            if (offHand.getItem().equals(ModItems.NEKO_PACKAGE)) {
+            if (NekoPackageItem.isCanUseNekoPackage(client.player)) {
                 ClientNekoPackageDataHandler.requestMainAttackType();
             }
         }

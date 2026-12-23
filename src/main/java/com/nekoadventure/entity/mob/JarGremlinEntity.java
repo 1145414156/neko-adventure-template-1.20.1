@@ -262,7 +262,7 @@ public class JarGremlinEntity extends HostileEntity implements Monster {
                 ModEntities.MISSILE,
                 world,
                 this,
-                new AttackTypes(AttackTypes.AttackType.BULLET),
+                AttackTypes.BULLET,
                 false,
                 32.0,
                 20,

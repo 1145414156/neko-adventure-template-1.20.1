@@ -12,6 +12,8 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
+
+//全部道具的父类
 public abstract class AbstractNekoItem extends Item {
     public Text text;
     public double health;
@@ -57,7 +59,7 @@ public abstract class AbstractNekoItem extends Item {
     public void appendTooltip(ItemStack stack, @Nullable World world, List<Text> tooltip, TooltipContext context) {
         super.appendTooltip(stack, world, tooltip, context);
         //按住Shift才显示道具描述，没按住时只显示提示
-        //按另外一个键显示道具池的是在client的ModKeyBoard类和Client主类里面
+        //按另外一个键显示道具池的功能是在client的ModKeyBoard类和Client主类里面制作的
         if (!ShiftKeyHelper.isShiftDown()) {
             tooltip.add(Text.of("按住Shift显示描述").copy().formatted(Formatting.GRAY));
             return;

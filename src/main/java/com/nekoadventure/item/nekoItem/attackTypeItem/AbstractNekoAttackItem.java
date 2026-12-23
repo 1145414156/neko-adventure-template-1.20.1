@@ -1,12 +1,15 @@
 package com.nekoadventure.item.nekoItem.attackTypeItem;
 
 import com.nekoadventure.entity.missile.MissileEntity;
+import com.nekoadventure.item.ModItems;
 import com.nekoadventure.item.nekoItem.AbstractNekoItem;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
 
 import java.util.Map;
 import java.util.WeakHashMap;
+
+//全部攻击类型道具的父类
 
 public abstract class AbstractNekoAttackItem extends AbstractNekoItem {
     private final Map<Entity, Long> lastOffAttackTimes = new WeakHashMap<>();
@@ -21,11 +24,24 @@ public abstract class AbstractNekoAttackItem extends AbstractNekoItem {
         this.attackSpeedMultiplier=attackSpeedMultiplier;
         this.attackMultiplier=attackMultiplier;
     }
+/***
+ * @param yaw 表示发射弹幕初始角度(默认为玩家角度)
+ * */
+    public void changeMainAttackType(PlayerEntity player,float yaw){
 
+    }
 
-    public void changeMainAttackType(PlayerEntity player,float yaw){}
+    /***
+     * @param yaw 表示次弹幕发射初始角度(默认为弹幕的角度)
+     * */
+    public void changeOffAttackType(PlayerEntity player, MissileEntity missileEntity, float yaw){
 
-    public void changeOffAttackType(PlayerEntity player, MissileEntity missileEntity, float yaw){}
+    }
+
+    /*** 做次攻击触发间隔的必须要调用的方法
+     * 在 changeOffAttackType(xxx)的需要实际使用的地方调用
+     * @param tick 表示触发的间隔(例如0.5s触发一次就填写10)
+     * */
     public boolean canExecute(PlayerEntity player, Entity missile, int tick) {
         long now = player.getWorld().getTime();
         Long last = lastOffAttackTimes.get(missile);
@@ -34,5 +50,20 @@ public abstract class AbstractNekoAttackItem extends AbstractNekoItem {
             return true;
         }
         return false;
+    }
+
+    //在正常的主攻击的方法最前方必须要调用的方法
+    protected boolean isUnFinishedCooldown(PlayerEntity player) {
+        return isUnFinishedAttackCooldown(player)||isUnFinishedNekoPackageCooldown(player);
+    }
+
+    //在正常的主攻击的方法最前方必须要调用的方法(攻击是否完成冷却)
+    protected boolean isUnFinishedAttackCooldown(PlayerEntity player) {
+        return player.getAttackCooldownProgress(0.0f) !=1;
+    }
+
+    //在正常的主攻击的方法最前方必须要调用的方法(NekoPackage是否完成冷却)
+    protected boolean isUnFinishedNekoPackageCooldown(PlayerEntity player) {
+        return player.getItemCooldownManager().isCoolingDown(ModItems.NEKO_PACKAGE);
     }
 }

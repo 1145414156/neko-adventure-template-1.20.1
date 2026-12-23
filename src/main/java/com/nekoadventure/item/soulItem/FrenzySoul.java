@@ -14,7 +14,8 @@ public class FrenzySoul extends AbstractSoulItem{
 
     @Override
     public boolean onUseEffect(World world, PlayerEntity player, ItemStack stack) {
-        if (player.getOffHandStack().getItem() instanceof NekoPackageItem nekoPackageItem){
+        if (NekoPackageItem.isCanUseNekoPackage(player)){
+            NekoPackageItem nekoPackageItem = (NekoPackageItem) NekoPackageItem.getNekoPackage(player).getItem();
             nekoPackageItem.addTickData(player,new double[]{0,0,3,3,0,0,0});
             return true;
         }

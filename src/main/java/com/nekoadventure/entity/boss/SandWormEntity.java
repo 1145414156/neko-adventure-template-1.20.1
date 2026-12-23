@@ -10,6 +10,7 @@ import com.nekoadventure.other.itemApart.SpawnRandomSoulItems;
 import com.nekoadventure.other.mobApart.AttackTypes;
 import com.nekoadventure.other.mobApart.BulletEffectHandler;
 import com.nekoadventure.other.mobApart.MissileModelType;
+import com.nekoadventure.other.mobApart.attackType.AttackType;
 import com.nekoadventure.sound.ModSoundEvents;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -50,7 +51,10 @@ import net.minecraft.world.World;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.*;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.List;
 import java.util.stream.Stream;
 
 public class SandWormEntity extends HostileEntity implements Monster, BulletEffectHandler {
@@ -612,7 +616,7 @@ public class SandWormEntity extends HostileEntity implements Monster, BulletEffe
                 Vec3d lookDirection = this.getRotation(this.getYaw());
                 MissileEntity missile = getMissileEntity(this, range, 20, 3);
                 missile.setFlag(length);
-                AttackTypes brimstoneType = new AttackTypes(AttackTypes.AttackType.BRIMSTONE);
+                AttackType brimstoneType = AttackTypes.BRIMSTONE;
                 missile.setAttackType(brimstoneType);
                 missile.setTreadable(true);
                 missile.setMissileModelType(MissileModelType.LARGE_BRIMSTONE);
@@ -692,7 +696,7 @@ public class SandWormEntity extends HostileEntity implements Monster, BulletEffe
                 Vec3d lookDirection = this.getRotation(this.getYaw());
                 MissileEntity missile = getMissileEntity(this, range, 20, 4);
                 missile.setFlag(length);
-                AttackTypes brimstoneType = new AttackTypes(AttackTypes.AttackType.BRIMSTONE);
+                AttackType brimstoneType = AttackTypes.BRIMSTONE;
                 missile.setAttackType(brimstoneType);
                 missile.setTreadable(true);
                 missile.setMissileModelType(MissileModelType.LARGE_BRIMSTONE);
@@ -952,7 +956,7 @@ public class SandWormEntity extends HostileEntity implements Monster, BulletEffe
     }
 
     private @NotNull MissileEntity getMissileEntity(Entity owner, double range, int time, int flag) {
-        AttackTypes bulletType = new AttackTypes(AttackTypes.AttackType.BULLET);
+        AttackType bulletType = AttackTypes.BULLET;
         MissileEntity missile = new MissileEntity(ModEntities.MISSILE,
                 owner.getWorld(),
                 owner,

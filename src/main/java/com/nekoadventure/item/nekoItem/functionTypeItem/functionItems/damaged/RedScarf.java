@@ -7,6 +7,7 @@ import com.nekoadventure.item.other.NekoPackageItem;
 import com.nekoadventure.other.itemApart.NekoPackageDataManager;
 import com.nekoadventure.other.mobApart.AttackTypes;
 import com.nekoadventure.other.mobApart.MissileModelType;
+import com.nekoadventure.other.mobApart.attackType.AttackType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.decoration.ArmorStandEntity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -31,7 +32,8 @@ public class RedScarf extends AbstractNekoFunctionItem {
     @Override
     public boolean applyDamagedFunction(PlayerEntity player) {
         double damage = 2;
-        if (player.getOffHandStack().getItem() instanceof NekoPackageItem nekoPackage){
+        if (NekoPackageItem.isCanUseNekoPackage(player)) {
+            NekoPackageItem nekoPackage = (NekoPackageItem) NekoPackageItem.getNekoPackage(player).getItem();
             damage=nekoPackage.getStrength(player)/2;
         }
         LivingEntity attacker=player.getAttacker();
@@ -47,7 +49,8 @@ public class RedScarf extends AbstractNekoFunctionItem {
         World world=player.getWorld();
         double range = 2;
         double damage = 2;
-        if (player.getOffHandStack().getItem() instanceof NekoPackageItem nekoPackage){
+        if (NekoPackageItem.isCanUseNekoPackage(player)) {
+            NekoPackageItem nekoPackage = (NekoPackageItem) NekoPackageItem.getNekoPackage(player).getItem();
             range= nekoPackage.getAttackRange(player);
             damage=nekoPackage.getStrength(player);
         }
@@ -77,7 +80,7 @@ public class RedScarf extends AbstractNekoFunctionItem {
         }
     }
     private @NotNull MissileEntity getMissileEntity(PlayerEntity player, double range, double damage) {
-        AttackTypes bulletType = new AttackTypes(AttackTypes.AttackType.BULLET);
+        AttackType bulletType = AttackTypes.BULLET;
         MissileEntity missile= new MissileEntity(ModEntities.MISSILE,
                 player.getWorld(),
                 player,

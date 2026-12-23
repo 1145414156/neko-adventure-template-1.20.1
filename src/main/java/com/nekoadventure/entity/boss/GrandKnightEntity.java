@@ -11,6 +11,7 @@ import com.nekoadventure.other.itemApart.SpawnRandomSoulItems;
 import com.nekoadventure.other.mobApart.AttackTypes;
 import com.nekoadventure.other.mobApart.BulletEffectHandler;
 import com.nekoadventure.other.mobApart.MissileModelType;
+import com.nekoadventure.other.mobApart.attackType.AttackType;
 import com.nekoadventure.sound.ModSoundEvents;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -616,7 +617,7 @@ public class GrandKnightEntity extends HostileEntity implements Monster, BulletE
                 MissileEntity bullet=getMissileEntity(this,16,40);
                 if (i==9){
                     bullet=getMissileEntity(this,36,40);
-                    bullet.setAttackType(new AttackTypes(AttackTypes.AttackType.DELAY));
+                    bullet.setAttackType(AttackTypes.DELAY);
                 }
                 bullet.setPosition(this.getEyePos().add(0,-2,0));
                 bullet.setYaw(this.getYaw()-40+10*i);
@@ -738,7 +739,7 @@ public class GrandKnightEntity extends HostileEntity implements Monster, BulletE
                 Vec3d lookDirection = this.getRotation(this.getYaw());
                 MissileEntity missile=getMissileEntity(this,range,40);
                 missile.setFlag(length);
-                AttackTypes brimstoneType = new AttackTypes(AttackTypes.AttackType.BRIMSTONE);
+                AttackType brimstoneType = AttackTypes.BRIMSTONE;
                 missile.setAttackType(brimstoneType);
                 missile.setTreadable(true);
                 missile.setMissileModelType(MissileModelType.BRIMSTONE);
@@ -815,7 +816,7 @@ public class GrandKnightEntity extends HostileEntity implements Monster, BulletE
         if (time<25){
             if (time%4==0){
                 MissileEntity missile=getMissileEntity(this,36,200,5);
-                missile.setAttackType(new AttackTypes(AttackTypes.AttackType.DELAY));
+                missile.setAttackType(AttackTypes.DELAY);
                 missile.setUuid(UUID.randomUUID());
                 missile.setPitch(0);
                 missile.setYaw(this.getYaw());
@@ -961,7 +962,7 @@ public class GrandKnightEntity extends HostileEntity implements Monster, BulletE
     }
 
     private @NotNull MissileEntity getMissileEntity(Entity owner, double range, int time) {
-        AttackTypes bulletType = new AttackTypes(AttackTypes.AttackType.BULLET);
+        AttackType bulletType = AttackTypes.BULLET;
         MissileEntity missile=new MissileEntity(ModEntities.MISSILE,
                 owner.getWorld(),
                 owner,
@@ -974,7 +975,7 @@ public class GrandKnightEntity extends HostileEntity implements Monster, BulletE
         return missile;
     }
     private @NotNull MissileEntity getMissileEntity(Entity owner, double range, int time,int flag) {
-        AttackTypes bulletType = new AttackTypes(AttackTypes.AttackType.BULLET);
+        AttackType bulletType = AttackTypes.BULLET;
         MissileEntity missile= new MissileEntity(ModEntities.MISSILE,
                 owner.getWorld(),
                 owner,

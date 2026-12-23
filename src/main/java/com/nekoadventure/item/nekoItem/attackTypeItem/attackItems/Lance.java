@@ -8,6 +8,8 @@ import com.nekoadventure.item.other.NekoPackageItem;
 import com.nekoadventure.other.itemApart.NekoPackageDataManager;
 import com.nekoadventure.other.mobApart.AttackTypes;
 import com.nekoadventure.other.mobApart.MissileModelType;
+import com.nekoadventure.other.mobApart.attackType.AttackTargetSelector;
+import com.nekoadventure.other.mobApart.attackType.AttackType;
 import com.nekoadventure.particle.ModParticleTypes;
 import com.nekoadventure.sound.ModSoundEvents;
 import net.minecraft.client.item.TooltipContext;
@@ -37,10 +39,12 @@ public class Lance extends AbstractNekoAttackItem {
 
     @Override
     public void changeMainAttackType(PlayerEntity player, float yaw) {
+        if (isUnFinishedCooldown(player)) {return;}
         if (player.getWorld().isClient) return;
         double range = 4;
         double damage=1;
-        if (player.getOffHandStack().getItem() instanceof NekoPackageItem nekoPackage) {
+        if (NekoPackageItem.isCanUseNekoPackage(player)) {
+            NekoPackageItem nekoPackage = (NekoPackageItem) NekoPackageItem.getNekoPackage(player).getItem();
             range = nekoPackage.getAttackRange(player);
             damage= nekoPackage.getStrength(player);
         }
@@ -51,7 +55,7 @@ public class Lance extends AbstractNekoAttackItem {
         List<LivingEntity> targets = getEntitiesOnLine(player, startPos, horizontalLook, attackDistance);
         if (!targets.isEmpty()) {
             for (LivingEntity target : targets) {
-                MissileEntity attack=getMissileEntity(player,damage);
+                MissileEntity attack=getMissileEntity(player,damage,player);
                 attack.setPosition(target.getX(), target.getY(), target.getZ());
                 player.getWorld().spawnEntity(attack);
             }
@@ -61,7 +65,7 @@ public class Lance extends AbstractNekoAttackItem {
             double attackSpeed = finalData != null ? finalData[3] : 0;
             int cooldown = (int) (100 - (attackSpeed / NekoPackageDataManager.MAX_ATTACK_SPEED) * 100);
             cooldown = Math.max(10, Math.min(60, cooldown));
-            player.getItemCooldownManager().set(player.getOffHandStack().getItem(), cooldown);
+            player.getItemCooldownManager().set(NekoPackageItem.getNekoPackage(player).getItem(), cooldown);
         }
     }
 
@@ -100,11 +104,7 @@ public class Lance extends AbstractNekoAttackItem {
                 startXZ.x + maxDistance, start.y + 2, startXZ.z + maxDistance
         );
 
-        return player.getWorld().getEntitiesByClass(
-                LivingEntity.class,
-                searchBox,
-                entity -> entity != player && entity.isAlive()
-        ).stream().filter(entity -> {
+        return AttackTargetSelector.findTargets(player, searchBox).stream().filter(entity -> {
             Vec3d entityPos = entity.getPos();
             Vec3d entityXZ = new Vec3d(entityPos.x, 0, entityPos.z);
             Vec3d relative = entityXZ.subtract(startXZ);
@@ -122,19 +122,18 @@ public class Lance extends AbstractNekoAttackItem {
         if (canExecute(player, missileEntity, 10)) {
             World world = player.getWorld();
             double damage;
-            if (player.getOffHandStack().getItem() instanceof NekoPackageItem nekoPackage) {
+            if (NekoPackageItem.isCanUseNekoPackage(player)) {
+                NekoPackageItem nekoPackage = (NekoPackageItem) NekoPackageItem.getNekoPackage(player).getItem();
                 damage= nekoPackage.getStrength(player);
             } else {
                 damage = 1;
             }
-            Optional<LivingEntity> nearestTarget = world.getEntitiesByClass(
-                    LivingEntity.class,
-                    missileEntity.getBoundingBox().expand(5),
-                    entity -> missileEntity.getOwner() != entity && entity.isAlive()&&entity.isAttackable()
+            Optional<LivingEntity> nearestTarget = AttackTargetSelector.findTargets(
+                    missileEntity, missileEntity.getBoundingBox().expand(5)
             ).stream().min(Comparator.comparingDouble(entity -> entity.squaredDistanceTo(missileEntity)));
 
             nearestTarget.ifPresent(target -> {
-                MissileEntity missile = getMissileEntity(missileEntity, damage);
+                MissileEntity missile = getMissileEntity(missileEntity, damage,player);
                 missile.setPosition(target.getEyePos());
                 world.spawnEntity(missile);
                 target.takeKnockback(0.5f,
@@ -146,8 +145,8 @@ public class Lance extends AbstractNekoAttackItem {
         }
     }
 
-    private @NotNull MissileEntity getMissileEntity(Entity owner, double damage) {
-        AttackTypes brimstoneType = new AttackTypes(AttackTypes.AttackType.HOMING);
+    private @NotNull MissileEntity getMissileEntity(Entity owner, double damage,PlayerEntity realOwner) {
+        AttackType brimstoneType = AttackTypes.HOMING;
         MissileEntity missile=new MissileEntity(ModEntities.MISSILE,
                 owner.getWorld(),
                 owner,
@@ -155,7 +154,8 @@ public class Lance extends AbstractNekoAttackItem {
                 false,
                 40,
                 3,
-                damage);
+                damage,
+                realOwner);
         missile.setMissileModelType(MissileModelType.NULL);
         return missile;
     }

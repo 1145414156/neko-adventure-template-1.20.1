@@ -1,18 +1,17 @@
 package com.nekoadventure.other.itemApart;
 
 import net.minecraft.entity.player.PlayerEntity;
-import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicLong;
 
 public class NekoPackageDataManager {
     public static final double MAX_ATTACK_SPEED=24;
     public static final double MAX_ATTACK_RANGE=36;
     public static final double MAX_SPEED=24.0;
     private static final ConcurrentHashMap<UUID, PlayerNekoData> SERVER_DATA = new ConcurrentHashMap<>();
-    private static final ConcurrentHashMap<UUID, Set<String>> ITEM_STATE = new ConcurrentHashMap<>();
-    private static final ConcurrentHashMap<UUID, ConcurrentHashMap<String, Integer>> ITEM_INT_STATE = new ConcurrentHashMap<>();
     private static final ConcurrentHashMap<UUID, ConcurrentHashMap<UUID, Long>> ENTITY_RECORD = new ConcurrentHashMap<>();
+    private static final AtomicLong SESSION_COUNTER = new AtomicLong();
     private static volatile double[] clientFinalData;
     private static volatile int clientLevel = 1;
 
@@ -27,6 +26,12 @@ public class NekoPackageDataManager {
         // [4]=attackRange,[5]=attackMultiplier,[6]=attackSpeedMultiplier
         public int recycleTime = 0;
         public long lastDecayTick = -1;
+        //玩家数据生命周期标识，每次重新创建 PlayerNekoData 都会不同，供道具同步自身nbt中依赖本次会话的状态
+        public final long sessionId;
+
+        public PlayerNekoData() {
+            this.sessionId = SESSION_COUNTER.incrementAndGet();
+        }
     }
 
     public static PlayerNekoData getOrCreate(PlayerEntity player) {
@@ -39,33 +44,7 @@ public class NekoPackageDataManager {
 
     public static void remove(UUID playerUuid) {
         SERVER_DATA.remove(playerUuid);
-        ITEM_STATE.remove(playerUuid);
-        ITEM_INT_STATE.remove(playerUuid);
         ENTITY_RECORD.remove(playerUuid);
-    }
-
-    public static boolean getItemState(PlayerEntity player, String key) {
-        Set<String> states = ITEM_STATE.get(player.getUuid());
-        return states != null && states.contains(key);
-    }
-
-    public static void setItemState(PlayerEntity player, String key, boolean value) {
-        Set<String> states = ITEM_STATE.computeIfAbsent(player.getUuid(), uuid -> ConcurrentHashMap.newKeySet());
-        if (value) {
-            states.add(key);
-        } else {
-            states.remove(key);
-        }
-    }
-
-    public static int getItemIntState(PlayerEntity player, String key) {
-        ConcurrentHashMap<String, Integer> states = ITEM_INT_STATE.get(player.getUuid());
-        return states == null ? 0 : states.getOrDefault(key, 0);
-    }
-
-    public static void setItemIntState(PlayerEntity player, String key, int value) {
-        ConcurrentHashMap<String, Integer> states = ITEM_INT_STATE.computeIfAbsent(player.getUuid(), uuid -> new ConcurrentHashMap<>());
-        states.put(key, value);
     }
 
     // 记录一次实体处理，有效期内重复调用返回false；过期记录在写入时顺带清理

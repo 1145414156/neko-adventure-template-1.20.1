@@ -1,6 +1,5 @@
 package com.nekoadventure.item.nekoItem.attackTypeItem.attackItems;
 
-import com.nekoadventure.NekoAdventure;
 import com.nekoadventure.client.ShiftKeyHelper;
 import com.nekoadventure.entity.ModEntities;
 import com.nekoadventure.entity.missile.MissileEntity;
@@ -9,13 +8,13 @@ import com.nekoadventure.item.other.NekoPackageItem;
 import com.nekoadventure.other.itemApart.NekoPackageDataManager;
 import com.nekoadventure.other.mobApart.AttackTypes;
 import com.nekoadventure.other.mobApart.MissileModelType;
+import com.nekoadventure.other.mobApart.attackType.AttackType;
 import net.minecraft.client.item.TooltipContext;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
-import net.minecraft.util.Identifier;
 import net.minecraft.world.World;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -30,10 +29,11 @@ public class Bullet extends AbstractNekoAttackItem {
 
     @Override
     public void changeMainAttackType(PlayerEntity player, float yaw) {
-        super.changeMainAttackType(player, yaw);
+        if (isUnFinishedCooldown(player)) {return;}
         double range = 2;
         double damage = 2;
-        if (player.getOffHandStack().getItem() instanceof NekoPackageItem nekoPackage){
+        if (NekoPackageItem.isCanUseNekoPackage(player)) {
+            NekoPackageItem nekoPackage = (NekoPackageItem) NekoPackageItem.getNekoPackage(player).getItem();
             range= nekoPackage.getAttackRange(player);
             damage=nekoPackage.getStrength(player);
         }
@@ -47,14 +47,14 @@ public class Bullet extends AbstractNekoAttackItem {
         double attackSpeed = finalData != null ? finalData[3] : 0;
         int cooldown = (int) (60 - (attackSpeed / NekoPackageDataManager.MAX_ATTACK_SPEED) * 60);
         cooldown = Math.max(5, Math.min(60, cooldown));
-        player.getItemCooldownManager().set(player.getOffHandStack().getItem(), cooldown);
+        player.getItemCooldownManager().set(NekoPackageItem.getNekoPackage(player).getItem(), cooldown);
     }
 
 
 
 
     private @NotNull MissileEntity getMissileEntity(PlayerEntity player, double range, double damage) {
-        AttackTypes bulletType = new AttackTypes(AttackTypes.AttackType.BULLET);
+        AttackType bulletType = AttackTypes.BULLET;
         MissileEntity missileEntity=new MissileEntity(ModEntities.MISSILE,
                 player.getWorld(),
                 player,

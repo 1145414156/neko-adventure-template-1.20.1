@@ -11,15 +11,12 @@ import com.nekoadventure.other.itemApart.SpawnRandomSoulItems;
 import com.nekoadventure.other.mobApart.AttackTypes;
 import com.nekoadventure.other.mobApart.BulletEffectHandler;
 import com.nekoadventure.other.mobApart.MissileModelType;
+import com.nekoadventure.other.mobApart.attackType.AttackType;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
 import net.minecraft.command.argument.EntityAnchorArgumentType;
-import net.minecraft.entity.AnimationState;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.LightningEntity;
-import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.*;
 import net.minecraft.entity.ai.goal.*;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
 import net.minecraft.entity.attribute.EntityAttributes;
@@ -47,12 +44,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
 
 public class HorusEyeEntity extends HostileEntity implements Monster, BulletEffectHandler {
 
@@ -166,7 +158,9 @@ public class HorusEyeEntity extends HostileEntity implements Monster, BulletEffe
             this.syncClientAnimations();
             return;
         }
-
+        if (!this.getActiveStatusEffects().isEmpty()) {
+            this.clearStatusEffects();
+        }
         this.updateBossRoomArena();
         this.bossBar.setPercent(this.getHealth() / this.getMaxHealth());
 
@@ -247,9 +241,9 @@ public class HorusEyeEntity extends HostileEntity implements Monster, BulletEffe
                 return;
             }
             if (elapsed == 10) {
-                missile.setAttackType(new AttackTypes(AttackTypes.AttackType.BULLET));
+                missile.setAttackType(AttackTypes.BULLET);
             } else if (elapsed == 30) {
-                missile.setAttackType(new AttackTypes(AttackTypes.AttackType.LAZY));
+                missile.setAttackType(AttackTypes.LAZY);
             }
             Vec3d step = this.getCarryStep(missile);
             Vec3d nextPos = missile.getPos().add(step);
@@ -505,7 +499,7 @@ public class HorusEyeEntity extends HostileEntity implements Monster, BulletEffe
         }
         if (times>=20&&times % 10==0) {
             MissileEntity missileEntity=getMissileEntity(this,23,20,getDamageAmount(),
-                    0,this,MissileModelType.TEXTURE,new AttackTypes(AttackTypes.AttackType.BULLET));
+                    0,this,MissileModelType.TEXTURE,AttackTypes.BULLET);
             missileEntity.setMissileModelType(MissileModelType.ITEM_TEXTURE,new Identifier("minecraft", "textures/item/diamond_sword"));
             missileEntity.setPos(this.getX(), this.getY()+1.0, this.getZ());
             missileEntity.lookAt(EntityAnchorArgumentType.EntityAnchor.EYES,getTarget().getEyePos());
@@ -580,7 +574,7 @@ public class HorusEyeEntity extends HostileEntity implements Monster, BulletEffe
                 MissileEntity laser = getMissileEntity(
                         this, 20, 40, this.getDamageAmount() / 2,
                         1, this, MissileModelType.VERTICAL_TEXTURE,
-                        new AttackTypes(AttackTypes.AttackType.LAZY)
+                        AttackTypes.LAZY
                 );
                 laser.setMissileModelType(MissileModelType.VERTICAL_TEXTURE,new Identifier(NekoAdventure.MOD_ID,
                         "entity/missile/horus_eye_laser.png"));
@@ -672,7 +666,7 @@ public class HorusEyeEntity extends HostileEntity implements Monster, BulletEffe
     }
     private void spawnPillar(Vec3d pos, int range) {
         MissileEntity pillar = getMissileEntity(this, 36, 40, this.getDamageAmount(),
-                30 + range, this, MissileModelType.NULL, new AttackTypes(AttackTypes.AttackType.LAZY));
+                30 + range, this, MissileModelType.NULL, AttackTypes.LAZY);
         pillar.setMissileModelType(MissileModelType.BLOCK_MODEL, Blocks.CHISELED_SANDSTONE);
         pillar.setHitboxSize(3.0f, 3.0F);
         pillar.setPosition(pos.x, pos.y-2.7, pos.z);
@@ -810,7 +804,7 @@ public class HorusEyeEntity extends HostileEntity implements Monster, BulletEffe
                 for (int i=-1;i<=1;i++) {
                     this.playSound(SoundEvents.BLOCK_DISPENSER_LAUNCH, 1.0F, 0.5F);
                     MissileEntity missile = getMissileEntity(this, 48, 80, this.getDamageAmount(), 5, this,
-                            MissileModelType.JOYEUSE, new AttackTypes(AttackTypes.AttackType.BULLET));
+                            MissileModelType.JOYEUSE, AttackTypes.BULLET);
                     missile.setPitch(0);
                     missile.setYaw(180 + rotation+i*20);
                     missile.setPos(this.getX(), this.getAttackBaseY() + 1.0, this.getZ());
@@ -822,7 +816,7 @@ public class HorusEyeEntity extends HostileEntity implements Monster, BulletEffe
         else {
             this.playSound(SoundEvents.BLOCK_DISPENSER_LAUNCH, 1.0F, 0.5F);
             MissileEntity missile = getMissileEntity(this, 48, 40, this.getDamageAmount(), 5, this,
-                    MissileModelType.JOYEUSE, new AttackTypes(AttackTypes.AttackType.BULLET));
+                    MissileModelType.JOYEUSE, AttackTypes.BULLET);
             missile.setPitch(0);
             missile.setYaw( (times - 20) * 5);
             missile.setPos(this.getX(), this.getAttackBaseY() + 1.0, this.getZ());
@@ -845,7 +839,7 @@ public class HorusEyeEntity extends HostileEntity implements Monster, BulletEffe
             if (inBossRoomArena) {
                 MissileEntity missile = getMissileEntity(
                         this, 32, 60, this.getDamageAmount(), 6, this,
-                        MissileModelType.JOYEUSE, new AttackTypes(AttackTypes.AttackType.DELAY));
+                        MissileModelType.JOYEUSE, AttackTypes.DELAY);
                 missile.setPitch(0);
                 missile.setPos(this.getX()-12+ (double) times/SKILL_DURATIONS[6] *24, getAttackBaseY()+1, this.getZ()-3);
                 missile.setTreadable(true);
@@ -866,7 +860,7 @@ public class HorusEyeEntity extends HostileEntity implements Monster, BulletEffe
                     double spawnZ = this.getZ() + dz * radius;
                     MissileEntity missile = getMissileEntity(
                             this, 72, 40, this.getDamageAmount(), 6, this,
-                            MissileModelType.JOYEUSE, new AttackTypes(AttackTypes.AttackType.DELAY));
+                            MissileModelType.JOYEUSE, AttackTypes.DELAY);
                     missile.setPitch(0);
                     missile.setPos(spawnX, baseY, spawnZ);
                     missile.setTreadable(true);
@@ -918,7 +912,7 @@ public class HorusEyeEntity extends HostileEntity implements Monster, BulletEffe
                 Vec3d mobPos = new Vec3d(this.getX(), this.getAttackBaseY() + 1.0, this.getZ());
                 Vec3d lookDirection = this.getRotation(randomYaw);
                 MissileEntity missile=getMissileEntity(this,range,skillTick+40,this.getDamageAmount(),7,this,
-                        MissileModelType.TEXTURE,new AttackTypes(AttackTypes.AttackType.LAZY));
+                        MissileModelType.TEXTURE,AttackTypes.LAZY);
                 missile.setTreadable(true);
                 missile.setMissileModelType(MissileModelType.VERTICAL_TEXTURE,
                         new Identifier(NekoAdventure.MOD_ID,"entity/missile/horus_eye_laser.png"));
@@ -965,7 +959,7 @@ public class HorusEyeEntity extends HostileEntity implements Monster, BulletEffe
         super.onDeath(damageSource);
     }
 
-    private MissileEntity getMissileEntity(Entity owner, int range, int time, double strength, int flag, Entity realOwner, MissileModelType missileModelType, AttackTypes attackType) {
+    private MissileEntity getMissileEntity(Entity owner, int range, int time, double strength, int flag, Entity realOwner, MissileModelType missileModelType, AttackType attackType) {
         MissileEntity missileEntity=new MissileEntity(ModEntities.MISSILE,this.getWorld(),owner,attackType,false,range,time,strength,flag,realOwner);
         missileEntity.setMissileModelType(missileModelType);
         missileEntity.setYaw(this.getYaw());

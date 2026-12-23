@@ -4,23 +4,37 @@ import com.nekoadventure.item.nekoItem.functionTypeItem.functionItems.AbstractNe
 import com.nekoadventure.item.other.NekoPackageItem;
 import com.nekoadventure.other.itemApart.NekoPackageDataManager;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.text.Text;
 
 public class Adrenaline extends AbstractNekoFunctionItem {
+    private static final String LOW_HEALTH_KEY = "lowHealth";
+    private static final String SESSION_KEY = "session";
+
     public Adrenaline(Settings settings) {
         super(settings);
         text = Text.of("生命低于1/2时，+0.2力量乘区，+0.5速度，+0.3射速乘区");
     }
 
     @Override
-    public void applyTickFunction(PlayerEntity player) {
+    public void applyTickFunction(PlayerEntity player, ItemStack stack) {
         if (player.getWorld().isClient()) return;
-        if (!(player.getOffHandStack().getItem() instanceof NekoPackageItem nekoPackage)) return;
+        if (!NekoPackageItem.isCanUseNekoPackage(player)) return;
+        NekoPackageItem nekoPackage = (NekoPackageItem) NekoPackageItem.getNekoPackage(player).getItem();
         boolean lowHealth = player.getHealth() <= player.getMaxHealth() / 2;
-        if (lowHealth == NekoPackageDataManager.getItemState(player, "adrenaline")) return;
-        NekoPackageDataManager.setItemState(player, "adrenaline", lowHealth);
-        nekoPackage.addOtherData(player, lowHealth
-                ? new double[]{0, 0.5, 0, 0, 0, 0.2, 0.3}
-                : new double[]{0, -0.5, 0, 0, 0, -0.2, -0.3});
+        NbtCompound nbt = stack.getOrCreateNbt();
+        long session = NekoPackageDataManager.getOrCreate(player).sessionId;
+        boolean stateValid = nbt.getLong(SESSION_KEY) == session;
+        boolean applied = stateValid && nbt.getBoolean(LOW_HEALTH_KEY);
+        if (stateValid && lowHealth == applied) return;
+        if (lowHealth) {
+            nekoPackage.addOtherData(player, new double[]{0, 0.5, 0, 0, 0, 0.2, 0.3});
+        } else if (applied) {
+            nekoPackage.addOtherData(player, new double[]{0, -0.5, 0, 0, 0, -0.2, -0.3});
+        }
+        nbt.putLong(SESSION_KEY, session);
+        nbt.putBoolean(LOW_HEALTH_KEY, lowHealth);
+        stack.setNbt(nbt);
     }
 }

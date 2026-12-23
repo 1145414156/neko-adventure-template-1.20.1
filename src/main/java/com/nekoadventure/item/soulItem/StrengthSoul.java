@@ -14,11 +14,11 @@ public class StrengthSoul extends AbstractSoulItem{
 
     @Override
     public boolean onUseEffect(World world, PlayerEntity player, ItemStack stack) {
-        if (player.getOffHandStack().getItem() instanceof NekoPackageItem nekoPackageItem){
+        if (NekoPackageItem.isCanUseNekoPackage(player)){
+            NekoPackageItem nekoPackageItem = (NekoPackageItem) NekoPackageItem.getNekoPackage(player).getItem();
             nekoPackageItem.addTickData(player,new double[]{0,0,7,0,0,0,0});
             return true;
         }
-        // 副手没有攻击道具时无法生效，不消耗魂石
         return false;
     }
 }

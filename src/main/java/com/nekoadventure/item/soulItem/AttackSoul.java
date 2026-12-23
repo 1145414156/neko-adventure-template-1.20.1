@@ -14,7 +14,7 @@ public class AttackSoul extends AbstractSoulItem{
 
     @Override
     public boolean onUseEffect(World world, PlayerEntity player, ItemStack stack) {
-        if (player.getOffHandStack().getItem() instanceof NekoPackageItem){
+        if (NekoPackageItem.isCanUseNekoPackage(player)){
             NekoPackageItem.applyMainAttackTypeItem(player);
             return true;
         }

@@ -34,8 +34,9 @@ public class NekoPackageScreen implements HudRenderCallback {
 
         if (player == null || client.currentScreen != null) return;
 
-        ItemStack offHand = player.getOffHandStack();
-        if (offHand.isEmpty() || !(offHand.getItem() instanceof NekoPackageItem nekoPackageItem)) return;
+        if (!NekoPackageItem.isCanUseNekoPackage(player)) return;
+        ItemStack offHand = NekoPackageItem.getNekoPackage(player);
+        NekoPackageItem nekoPackageItem = (NekoPackageItem) offHand.getItem();
 
         NbtCompound nbt = offHand.getNbt();
         if (nbt == null) return;

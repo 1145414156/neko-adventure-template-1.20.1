@@ -12,6 +12,7 @@
     "client.HandledScreenAccessor",
     "client.MinecraftClientMusicMixin",
     "client.PostEffectProcessorAccessor",
+    "client.WorldRendererSkyMixin",
     "ui.NekoBossBarMixin"
   ],
   "injectors": {

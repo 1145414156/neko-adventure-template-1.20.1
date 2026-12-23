@@ -11,6 +11,7 @@ import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 
 //天顶剑刀光拖尾渲染
+//通过强行计算运动逻辑的刀光渲染
 //该类由AI辅助完成
 public final class ZenithSlashRenderer {
 

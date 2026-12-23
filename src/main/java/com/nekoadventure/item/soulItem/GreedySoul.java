@@ -47,14 +47,5 @@ public class GreedySoul extends AbstractSoulItem{
                 output.add(itemStack);
             }
         }
-        ItemStack offhand = player.getOffHandStack();
-        if (!offhand.isEmpty() && offhand.getItem() instanceof AbstractNekoItem) {
-            output.add(offhand);
-        }
-        for (ItemStack armorStack : player.getInventory().armor) {
-            if (!armorStack.isEmpty() && armorStack.getItem() instanceof AbstractNekoItem) {
-                output.add(armorStack);
-            }
-        }
     }
 }

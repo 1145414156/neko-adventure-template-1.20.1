@@ -8,6 +8,8 @@ import com.nekoadventure.item.other.NekoPackageItem;
 import com.nekoadventure.other.itemApart.NekoPackageDataManager;
 import com.nekoadventure.other.mobApart.AttackTypes;
 import com.nekoadventure.other.mobApart.MissileModelType;
+import com.nekoadventure.other.mobApart.attackType.AttackTargetSelector;
+import com.nekoadventure.other.mobApart.attackType.AttackType;
 import com.nekoadventure.sound.ModSoundEvents;
 import net.minecraft.client.item.TooltipContext;
 import net.minecraft.entity.Entity;
@@ -23,7 +25,6 @@ import net.minecraft.text.Text;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
-import org.jetbrains.annotations.UnknownNullability;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -39,22 +40,22 @@ public class ExposedWire extends AbstractNekoAttackItem {
 
     @Override
     public void changeMainAttackType(PlayerEntity player, float yaw) {
-        super.changeMainAttackType(player, yaw);
-
+        if (isUnFinishedCooldown(player)) {return;}
         World world = player.getWorld();
         double attackRange = 3;
         double strength = 1;
-        if (player.getOffHandStack().getItem() instanceof NekoPackageItem nekoPackage) {
+        if (NekoPackageItem.isCanUseNekoPackage(player)) {
+            NekoPackageItem nekoPackage = (NekoPackageItem) NekoPackageItem.getNekoPackage(player).getItem();
             attackRange = nekoPackage.getAttackRange(player);
             strength = nekoPackage.getStrength(player);
         }
-        List<Entity> entities = getEntitiesInRange(player, player.getWorld() ,(int) attackRange);
-        entities=entityChooseHandler(player, entities, world, MAX_CONNECT);
+        List<LivingEntity> entities = entityChooseHandler(player,
+                getEntitiesInRange(player, (int) attackRange), world, MAX_CONNECT);
 
         if (!entities.isEmpty()) {
-            for (Entity entity : entities) {
+            for (LivingEntity entity : entities) {
                 Vec3d pos=new Vec3d(entity.getX(),entity.getEyeY(),entity.getZ());
-                AttackTypes attack =new AttackTypes(AttackTypes.AttackType.HOMING);
+                AttackType attack = AttackTypes.HOMING;
                 MissileEntity missile=new MissileEntity(ModEntities.MISSILE,world,player,
                         attack,false,attackRange,5, strength);
                 missile.setMissileModelType(MissileModelType.NULL);
@@ -69,7 +70,7 @@ public class ExposedWire extends AbstractNekoAttackItem {
         double attackSpeed = finalData != null ? finalData[3] : 0;
         int cooldown = (int) (60 - (attackSpeed / NekoPackageDataManager.MAX_ATTACK_SPEED) * 60);
         cooldown = Math.max(4, Math.min(60, cooldown));
-        player.getItemCooldownManager().set(player.getOffHandStack().getItem(), cooldown);
+        player.getItemCooldownManager().set(NekoPackageItem.getNekoPackage(player).getItem(), cooldown);
     }
 
     @Override
@@ -77,49 +78,32 @@ public class ExposedWire extends AbstractNekoAttackItem {
         if (canExecute(player, missileEntity, 10)){
             World world = player.getWorld();
             double attackRange = 3;
-            if (player.getOffHandStack().getItem() instanceof NekoPackageItem nekoPackage) {
+            if (NekoPackageItem.isCanUseNekoPackage(player)) {
+                NekoPackageItem nekoPackage = (NekoPackageItem) NekoPackageItem.getNekoPackage(player).getItem();
                 attackRange = nekoPackage.getAttackRange(player);
             }
-            if (missileEntity!=null&& Objects.equals(missileEntity.getRealOwner(), player)) {
-                        List<Entity> entities = getEntitiesInRange(missileEntity, world, attackRange<=4? (int) attackRange :4);
-                        List<LivingEntity> livingEntities = entities.stream()
-                                .filter(e -> e instanceof LivingEntity&&!Objects.equals(missileEntity.getRealOwner(), e)&&e.isAttackable())
-                                .limit(8)
-                                .map(e -> (LivingEntity) e)
-                                .collect(Collectors.toList());
-                        entityChooseHandler(missileEntity, livingEntities, world, MAX_CONNECT);
-                        applyDamageHandler(missileEntity, entities);
-                    }
+            if (missileEntity != null && Objects.equals(missileEntity.getRealOwner(), player)) {
+                List<LivingEntity> entities = getEntitiesInRange(missileEntity, attackRange <= 4 ? (int) attackRange : 4);
+                List<LivingEntity> livingEntities = entities.stream()
+                        .limit(8)
+                        .collect(Collectors.toList());
+                entityChooseHandler(missileEntity, livingEntities, world, MAX_CONNECT);
+                applyDamageHandler(player, entities);
+            }
         }
     }
 
-    private List<Entity> getEntitiesInRange(Entity center, World world,int range) {
-        return world.getEntitiesByClass(
-                Entity.class,
-                center.getBoundingBox().expand(range),
-                entity -> entity != center &&
-                        entity instanceof LivingEntity &&
-                        !(entity instanceof PlayerEntity)
-        );
+    private List<LivingEntity> getEntitiesInRange(Entity center, int range) {
+        return AttackTargetSelector.findTargets(center, center.getBoundingBox().expand(range));
     }
 
 
-    private void applyDamageHandler(Entity owner, @UnknownNullability List<Entity> entities) {
-        for (Entity entity : entities) {
-            DamageSource damageSource=null;
-            if (owner instanceof MissileEntity){
-                damageSource=owner.getDamageSources().mobAttack((LivingEntity)((MissileEntity) owner).getRealOwner());
-            }
-            if (owner instanceof PlayerEntity) {
-               damageSource=owner.getDamageSources().mobAttack((PlayerEntity)owner);
-            }
-
-            if (entity instanceof LivingEntity livingEntity) {
-                livingEntity.damage(damageSource,
-                        (float) getPlayerStrength(owner)/2);
-                owner.getWorld().playSound(null, owner.getBlockPos(), ModSoundEvents.ELECTRICITY_RUN_THROUGH,
-                        SoundCategory.PLAYERS, 1.0F, 1.0F);
-            }
+    private void applyDamageHandler(LivingEntity owner, List<LivingEntity> targets) {
+        for (LivingEntity livingEntity : targets) {
+            DamageSource damageSource=owner.getDamageSources().mobAttack(owner);
+            livingEntity.damage(damageSource, (float) getPlayerStrength(owner)/2);
+            owner.getWorld().playSound(null, owner.getBlockPos(), ModSoundEvents.ELECTRICITY_RUN_THROUGH,
+                    SoundCategory.PLAYERS, 1.0F, 1.0F);
         }
     }
 
@@ -129,19 +113,15 @@ public class ExposedWire extends AbstractNekoAttackItem {
             playerEntity = missile.getOwner();
         }
         if (playerEntity instanceof PlayerEntity player
-                && player.getOffHandStack().getItem() instanceof NekoPackageItem nekoPackage) {
-            return nekoPackage.getStrength(player);
+                && NekoPackageItem.isCanUseNekoPackage(player)) {
+            return ((NekoPackageItem) NekoPackageItem.getNekoPackage(player).getItem()).getStrength(player);
         }
         return 1;
     }
 
 
-    private <T extends Entity> List<Entity> entityChooseHandler(Entity owner, List<T> entities, World world, int count) {
-        if (!entities.isEmpty()) {
-            List<Entity> livingEntities = entities.stream()
-                    .filter(e -> e instanceof LivingEntity)
-                    .map(e -> (LivingEntity) e)
-                    .collect(Collectors.toList());
+    private List<LivingEntity> entityChooseHandler(Entity owner, List<LivingEntity> livingEntities, World world, int count) {
+        if (!livingEntities.isEmpty()) {
             Vec3d pos = owner.getPos();
             livingEntities.sort(Comparator.comparingDouble(e ->
                     e.getPos().squaredDistanceTo(pos)));
@@ -149,25 +129,25 @@ public class ExposedWire extends AbstractNekoAttackItem {
             if (livingEntities.size() > count) {
                 livingEntities.subList(count, livingEntities.size()).clear();
             }
-            List<Entity> chainOrder = new ArrayList<>(livingEntities);
-            Entity current = null;
+            List<LivingEntity> chainOrder = new ArrayList<>(livingEntities);
+            LivingEntity current = null;
             double nearestDistance = Double.MAX_VALUE;
-            for (Entity entity : chainOrder) {
+            for (LivingEntity entity : chainOrder) {
                 double distance = entity.getPos().squaredDistanceTo(pos);
                 if (distance < nearestDistance) {
                     nearestDistance = distance;
                     current = entity;
                 }
             }
-            List<Entity> chain = new ArrayList<>();
+            List<LivingEntity> chain = new ArrayList<>();
             chain.add(current);
             chainOrder.remove(current);
             while (!chainOrder.isEmpty()) {
                 if (current != null) {
                     Vec3d lastPos = current.getPos();
                     nearestDistance = Double.MAX_VALUE;
-                    Entity next = null;
-                    for (Entity entity : chainOrder) {
+                    LivingEntity next = null;
+                    for (LivingEntity entity : chainOrder) {
                         double distance = entity.getPos().squaredDistanceTo(lastPos);
                         if (distance < nearestDistance) {
                             nearestDistance = distance;

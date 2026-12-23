@@ -896,4 +896,95 @@ public class GreedyEntityModelAnimation  {
 					new Keyframe(6.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, -4.0F), Transformation.Interpolations.LINEAR)
 			))
 			.build();
+	public static final Animation on_death = Animation.Builder.create(8.0F)
+			.addBoneAnimation("Waist", new Transformation(Transformation.Targets.ROTATE,
+					new Keyframe(0.0F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR),
+					new Keyframe(4.0F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 10.0F), Transformation.Interpolations.LINEAR)
+			))
+			.addBoneAnimation("Head", new Transformation(Transformation.Targets.ROTATE,
+					new Keyframe(0.0F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR),
+					new Keyframe(0.25F, AnimationHelper.createRotationalVector(47.5F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR),
+					new Keyframe(1.25F, AnimationHelper.createRotationalVector(-22.5F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR),
+					new Keyframe(2.0F, AnimationHelper.createRotationalVector(-47.5F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR),
+					new Keyframe(2.25F, AnimationHelper.createRotationalVector(-17.5F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR),
+					new Keyframe(2.75F, AnimationHelper.createRotationalVector(-47.5F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR),
+					new Keyframe(2.9167F, AnimationHelper.createRotationalVector(-50.9402F, -3.1554F, 3.8805F), Transformation.Interpolations.LINEAR),
+					new Keyframe(3.125F, AnimationHelper.createRotationalVector(-55.463F, 6.0292F, -9.1884F), Transformation.Interpolations.LINEAR),
+					new Keyframe(3.2917F, AnimationHelper.createRotationalVector(-58.6279F, -4.2711F, 7.494F), Transformation.Interpolations.LINEAR),
+					new Keyframe(3.5417F, AnimationHelper.createRotationalVector(-65.7673F, 17.0391F, -24.7752F), Transformation.Interpolations.LINEAR),
+					new Keyframe(4.0F, AnimationHelper.createRotationalVector(-72.5F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR),
+					new Keyframe(5.0F, AnimationHelper.createRotationalVector(-80.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR)
+			))
+			.addBoneAnimation("Head", new Transformation(Transformation.Targets.TRANSLATE,
+					new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR),
+					new Keyframe(2.0F, AnimationHelper.createTranslationalVector(0.0F, 0.5F, 0.0F), Transformation.Interpolations.LINEAR)
+			))
+			.addBoneAnimation("Right_Arm", new Transformation(Transformation.Targets.ROTATE,
+					new Keyframe(0.0F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR),
+					new Keyframe(0.25F, AnimationHelper.createRotationalVector(-116.1575F, 29.7623F, -13.7011F), Transformation.Interpolations.LINEAR),
+					new Keyframe(1.0F, AnimationHelper.createRotationalVector(-93.7259F, 63.7362F, 25.602F), Transformation.Interpolations.LINEAR),
+					new Keyframe(1.25F, AnimationHelper.createRotationalVector(5.2363F, -0.1258F, 35.5331F), Transformation.Interpolations.LINEAR),
+					new Keyframe(2.0F, AnimationHelper.createRotationalVector(4.9649F, 1.6704F, 15.6113F), Transformation.Interpolations.LINEAR),
+					new Keyframe(2.25F, AnimationHelper.createRotationalVector(4.9575F, -1.6927F, 52.9656F), Transformation.Interpolations.LINEAR),
+					new Keyframe(2.75F, AnimationHelper.createRotationalVector(-58.12F, 1.61F, 14.76F), Transformation.Interpolations.LINEAR),
+					new Keyframe(3.0F, AnimationHelper.createRotationalVector(-138.4034F, 3.2667F, -4.3447F), Transformation.Interpolations.LINEAR),
+					new Keyframe(4.0F, AnimationHelper.createRotationalVector(-162.3185F, 8.0236F, -18.6443F), Transformation.Interpolations.LINEAR),
+					new Keyframe(5.0F, AnimationHelper.createRotationalVector(-169.8185F, 8.0236F, -18.6443F), Transformation.Interpolations.LINEAR)
+			))
+			.addBoneAnimation("Right_Arm", new Transformation(Transformation.Targets.TRANSLATE,
+					new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR),
+					new Keyframe(1.25F, AnimationHelper.createTranslationalVector(0.0F, -0.5F, 0.0F), Transformation.Interpolations.LINEAR),
+					new Keyframe(2.0F, AnimationHelper.createTranslationalVector(0.0F, -3.5F, 0.0F), Transformation.Interpolations.LINEAR),
+					new Keyframe(2.25F, AnimationHelper.createTranslationalVector(0.0F, -1.0F, 0.0F), Transformation.Interpolations.LINEAR),
+					new Keyframe(2.75F, AnimationHelper.createTranslationalVector(0.0F, -2.57F, 0.0F), Transformation.Interpolations.LINEAR),
+					new Keyframe(4.0F, AnimationHelper.createTranslationalVector(0.0F, 4.0F, 0.0F), Transformation.Interpolations.LINEAR),
+					new Keyframe(5.0F, AnimationHelper.createTranslationalVector(0.0F, 5.0F, 0.0F), Transformation.Interpolations.LINEAR)
+			))
+			.addBoneAnimation("Right_Arm_Up", new Transformation(Transformation.Targets.ROTATE,
+					new Keyframe(0.0F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR),
+					new Keyframe(0.25F, AnimationHelper.createRotationalVector(0.0F, 0.0F, -35.0F), Transformation.Interpolations.LINEAR),
+					new Keyframe(1.0F, AnimationHelper.createRotationalVector(0.0F, 0.0F, -82.5F), Transformation.Interpolations.LINEAR),
+					new Keyframe(1.25F, AnimationHelper.createRotationalVector(0.0F, 0.0F, -27.5F), Transformation.Interpolations.LINEAR),
+					new Keyframe(2.25F, AnimationHelper.createRotationalVector(0.0F, 0.0F, -45.0F), Transformation.Interpolations.LINEAR),
+					new Keyframe(2.5417F, AnimationHelper.createRotationalVector(0.0F, 0.0F, -27.5F), Transformation.Interpolations.LINEAR),
+					new Keyframe(2.75F, AnimationHelper.createRotationalVector(0.0F, 0.0F, -15.0F), Transformation.Interpolations.LINEAR),
+					new Keyframe(5.0F, AnimationHelper.createRotationalVector(0.0F, 0.0F, -5.0F), Transformation.Interpolations.LINEAR)
+			))
+			.addBoneAnimation("Left_Arm", new Transformation(Transformation.Targets.ROTATE,
+					new Keyframe(0.0F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR),
+					new Keyframe(0.25F, AnimationHelper.createRotationalVector(30.0F, 0.0F, -100.0F), Transformation.Interpolations.LINEAR),
+					new Keyframe(1.0F, AnimationHelper.createRotationalVector(25.3113F, 16.6658F, -131.2326F), Transformation.Interpolations.LINEAR),
+					new Keyframe(1.25F, AnimationHelper.createRotationalVector(31.5737F, 1.559F, -22.941F), Transformation.Interpolations.LINEAR),
+					new Keyframe(2.0F, AnimationHelper.createRotationalVector(-8.7457F, -4.9752F, -12.2742F), Transformation.Interpolations.LINEAR),
+					new Keyframe(2.25F, AnimationHelper.createRotationalVector(1.2543F, -4.9752F, -12.2742F), Transformation.Interpolations.LINEAR),
+					new Keyframe(2.75F, AnimationHelper.createRotationalVector(2.6948F, -4.3674F, -29.8224F), Transformation.Interpolations.LINEAR),
+					new Keyframe(4.0F, AnimationHelper.createRotationalVector(1.4706F, -4.9157F, -14.7828F), Transformation.Interpolations.LINEAR)
+			))
+			.addBoneAnimation("Left_Arm", new Transformation(Transformation.Targets.TRANSLATE,
+					new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR),
+					new Keyframe(1.25F, AnimationHelper.createTranslationalVector(0.0F, -0.5F, 0.0F), Transformation.Interpolations.LINEAR),
+					new Keyframe(2.0F, AnimationHelper.createTranslationalVector(0.0F, -3.5F, 0.0F), Transformation.Interpolations.LINEAR),
+					new Keyframe(2.75F, AnimationHelper.createTranslationalVector(0.0F, -3.5F, 0.0F), Transformation.Interpolations.LINEAR)
+			))
+			.addBoneAnimation("Left_Arm_Up", new Transformation(Transformation.Targets.ROTATE,
+					new Keyframe(0.0F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR),
+					new Keyframe(0.25F, AnimationHelper.createRotationalVector(-100.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR),
+					new Keyframe(1.25F, AnimationHelper.createRotationalVector(-21.8064F, 5.6842F, 13.9042F), Transformation.Interpolations.LINEAR),
+					new Keyframe(2.0F, AnimationHelper.createRotationalVector(18.1936F, 5.6842F, 13.9042F), Transformation.Interpolations.LINEAR),
+					new Keyframe(2.25F, AnimationHelper.createRotationalVector(8.1936F, 5.6842F, 13.9042F), Transformation.Interpolations.LINEAR),
+					new Keyframe(2.75F, AnimationHelper.createRotationalVector(9.8792F, 1.2817F, 41.1076F), Transformation.Interpolations.LINEAR),
+					new Keyframe(4.0F, AnimationHelper.createRotationalVector(7.3861F, 6.7023F, 6.4298F), Transformation.Interpolations.LINEAR)
+			))
+			.addBoneAnimation("root", new Transformation(Transformation.Targets.TRANSLATE,
+					new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR),
+					new Keyframe(2.0F, AnimationHelper.createTranslationalVector(0.0F, 1.0F, 0.0F), Transformation.Interpolations.LINEAR),
+					new Keyframe(2.25F, AnimationHelper.createTranslationalVector(0.0F, 0.25F, 0.0F), Transformation.Interpolations.LINEAR),
+					new Keyframe(2.75F, AnimationHelper.createTranslationalVector(0.0F, 4.25F, 0.0F), Transformation.Interpolations.LINEAR),
+					new Keyframe(3.0F, AnimationHelper.createTranslationalVector(0.0F, 5.25F, 0.0F), Transformation.Interpolations.LINEAR)
+			))
+			.addBoneAnimation("root", new Transformation(Transformation.Targets.SCALE,
+					new Keyframe(6.0F, AnimationHelper.createScalingVector(1.0F, 1.0F, 1.0F), Transformation.Interpolations.LINEAR),
+					new Keyframe(6.0417F, AnimationHelper.createScalingVector(0.0F, 0.0F, 1.0F), Transformation.Interpolations.LINEAR)
+			))
+			.build();
 }

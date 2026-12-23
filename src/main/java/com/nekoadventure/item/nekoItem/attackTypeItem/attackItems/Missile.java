@@ -10,6 +10,7 @@ import com.nekoadventure.item.other.NekoPackageItem;
 import com.nekoadventure.other.itemApart.NekoPackageDataManager;
 import com.nekoadventure.other.mobApart.AttackTypes;
 import com.nekoadventure.other.mobApart.MissileModelType;
+import com.nekoadventure.other.mobApart.attackType.AttackType;
 import com.nekoadventure.sound.ModSoundEvents;
 import net.minecraft.client.item.TooltipContext;
 import net.minecraft.entity.Entity;
@@ -34,13 +35,15 @@ public class Missile extends AbstractNekoAttackItem {
 
     @Override
     public void changeMainAttackType(PlayerEntity player, float yaw) {
+        if (isUnFinishedCooldown(player)) {return;}
         double damage=4;
         double attackRange = 3;
-        if (player.getOffHandStack().getItem() instanceof NekoPackageItem nekoPackage){
+        if (NekoPackageItem.isCanUseNekoPackage(player)) {
+            NekoPackageItem nekoPackage = (NekoPackageItem) NekoPackageItem.getNekoPackage(player).getItem();
             damage=nekoPackage.getStrength(player);
             attackRange = nekoPackage.getAttackRange(player);
         }
-        MissileEntity missileEntity=getMissileEntity(player,attackRange,damage);
+        MissileEntity missileEntity=getMissileEntity(player,attackRange,damage,player);
         missileEntity.setYaw(yaw);
         missileEntity.setPitch(-90);
         Vec3d look = player.getRotationVec(1.0F);
@@ -56,16 +59,16 @@ public class Missile extends AbstractNekoAttackItem {
         double attackSpeed = finalData != null ? finalData[3] : 0;
         int cooldown = (int) (240 - (attackSpeed / NekoPackageDataManager.MAX_ATTACK_SPEED) * 240);
         cooldown = Math.max(80, Math.min(240, cooldown));
-        player.getItemCooldownManager().set(player.getOffHandStack().getItem(), cooldown);
+        player.getItemCooldownManager().set(NekoPackageItem.getNekoPackage(player).getItem(), cooldown);
     }
 
     @Override
     public void changeOffAttackType(PlayerEntity player, MissileEntity missileEntity, float yaw) {
-        if (Objects.equals(missileEntity.getAttackType(), AttackTypes.AttackType.MISSILE)) {
+        if (Objects.equals(missileEntity.getAttackType(), AttackTypes.MISSILE)) {
         return;
         }
-        if (player.getOffHandStack().getItem() instanceof NekoPackageItem){
-            ArrayList<AbstractNekoItem> attackItems=NekoPackageItem.getNekoItems(player.getOffHandStack(),true,3);
+        if (NekoPackageItem.isCanUseNekoPackage(player)){
+            ArrayList<AbstractNekoItem> attackItems=NekoPackageItem.getNekoItems(NekoPackageItem.getNekoPackage(player),true,3);
             if (attackItems.get(attackItems.size()-1).equals(ModItems.SINGULARITY)) {
                 if (missileEntity.age < missileEntity.getTime())return;
             }
@@ -83,13 +86,12 @@ public class Missile extends AbstractNekoAttackItem {
                 Math.min(4.0F,(float) missileEntity.getDamage()/50),
                 World.ExplosionSourceType.NONE
         );
-        // age 已自增，本 tick 结束即达到寿命上限而死亡
         missileEntity.age = missileEntity.getTime();
     }
 
 
-    private @NotNull MissileEntity getMissileEntity(Entity owner, double range, double damage) {
-        AttackTypes attackType = new AttackTypes(AttackTypes.AttackType.MISSILE);
+    private @NotNull MissileEntity getMissileEntity(Entity owner, double range, double damage,PlayerEntity realOwner) {
+        AttackType attackType = AttackTypes.MISSILE;
         MissileEntity missile= new MissileEntity(ModEntities.MISSILE,
                 owner.getWorld(),
                 owner,
@@ -97,7 +99,8 @@ public class Missile extends AbstractNekoAttackItem {
                 true,
                 range,
                 100,
-                damage*2
+                damage*2,
+                realOwner
         );
         missile.setMissileModelType(MissileModelType.MISSILE);
         return  missile;

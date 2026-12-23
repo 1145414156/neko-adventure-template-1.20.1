@@ -41,8 +41,8 @@ public class CobraEntity extends HostileEntity implements Monster {
 
     public static DefaultAttributeContainer.Builder createAttributes() {
         return MobEntity.createMobAttributes()
-                .add(EntityAttributes.GENERIC_MAX_HEALTH, 24.0D)
-                .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 4.0D)
+                .add(EntityAttributes.GENERIC_MAX_HEALTH, 12.0D)
+                .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 2.0D)
                 .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.3D)
                 .add(EntityAttributes.GENERIC_FOLLOW_RANGE, 24.0D)
                 .add(EntityAttributes.GENERIC_ARMOR, 2.0D);
@@ -91,7 +91,7 @@ public class CobraEntity extends HostileEntity implements Monster {
     private void applyPoison(LivingEntity target) {
         StatusEffectInstance current = target.getStatusEffect(StatusEffects.POISON);
 
-        int newDuration = 100;
+        int newDuration = 60;
         int newAmplifier = 0;
 
         if (current != null) {
@@ -102,7 +102,7 @@ public class CobraEntity extends HostileEntity implements Monster {
         if (newAmplifier > 4) {
             newAmplifier = 4;
             target.addStatusEffect(new StatusEffectInstance(StatusEffects.POISON, newDuration, newAmplifier));
-            target.addStatusEffect(new StatusEffectInstance(StatusEffects.WITHER, 100, 0));
+            target.addStatusEffect(new StatusEffectInstance(StatusEffects.WITHER, newDuration, 0));
         } else {
             target.addStatusEffect(new StatusEffectInstance(StatusEffects.POISON, newDuration, newAmplifier));
         }

@@ -42,7 +42,8 @@ public class ModEntityModelLayers {
             new EntityModelLayer(new Identifier(NekoAdventure.MOD_ID,"husk_villager"),"main");
     public static final EntityModelLayer DUST_HUSK=
             new EntityModelLayer(new Identifier(NekoAdventure.MOD_ID,"dust_husk"),"main");
-
+    public static final EntityModelLayer MISER=
+            new EntityModelLayer( new Identifier(NekoAdventure.MOD_ID,"miser"),"main");
 
     //boss
     public static final EntityModelLayer HUGE_SLIME_INNER =

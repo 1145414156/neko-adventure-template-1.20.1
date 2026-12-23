@@ -8,6 +8,8 @@ import com.nekoadventure.item.other.NekoPackageItem;
 import com.nekoadventure.other.itemApart.NekoPackageDataManager;
 import com.nekoadventure.other.mobApart.AttackTypes;
 import com.nekoadventure.other.mobApart.MissileModelType;
+import com.nekoadventure.other.mobApart.attackType.AttackTargetSelector;
+import com.nekoadventure.other.mobApart.attackType.AttackType;
 import com.nekoadventure.sound.ModSoundEvents;
 import net.minecraft.client.item.TooltipContext;
 import net.minecraft.entity.Entity;
@@ -34,11 +36,12 @@ public class ShortHook extends AbstractNekoAttackItem {
 
     @Override
     public void changeMainAttackType(PlayerEntity player, float yaw) {
-        super.changeMainAttackType(player, yaw);
+        if (isUnFinishedCooldown(player)) {return;}
         if (player.getWorld().isClient) return;
         double range = 4;
         double damage=1;
-        if (player.getOffHandStack().getItem() instanceof NekoPackageItem nekoPackage) {
+        if (NekoPackageItem.isCanUseNekoPackage(player)) {
+            NekoPackageItem nekoPackage = (NekoPackageItem) NekoPackageItem.getNekoPackage(player).getItem();
             range = nekoPackage.getAttackRange(player);
             damage= nekoPackage.getStrength(player);
         }
@@ -49,8 +52,7 @@ public class ShortHook extends AbstractNekoAttackItem {
         List<LivingEntity> targets = getEntitiesOnLine(player, startPos, horizontalLook, attackDistance);
         if (!targets.isEmpty()) {
             for (LivingEntity target : targets) {
-                MissileEntity attack=getMissileEntity(player,damage);
-
+                MissileEntity attack=getMissileEntity(player,damage,player);
                 Vec3d pullDirection = player.getEyePos().subtract(target.getEyePos()).normalize();
                 double pullStrength = 1.0;
                 target.setVelocity(pullDirection.multiply(pullStrength));
@@ -65,7 +67,7 @@ public class ShortHook extends AbstractNekoAttackItem {
             double attackSpeed = finalData != null ? finalData[3] : 0;
             int cooldown = (int) (100 - (attackSpeed / NekoPackageDataManager.MAX_ATTACK_SPEED) * 100);
             cooldown = Math.max(10, Math.min(60, cooldown));
-            player.getItemCooldownManager().set(player.getOffHandStack().getItem(), cooldown);
+            player.getItemCooldownManager().set(NekoPackageItem.getNekoPackage(player).getItem(), cooldown);
         }
     }
 
@@ -80,11 +82,7 @@ public class ShortHook extends AbstractNekoAttackItem {
                 startXZ.x + maxDistance, start.y + 2, startXZ.z + maxDistance
         );
 
-        return player.getWorld().getEntitiesByClass(
-                LivingEntity.class,
-                searchBox,
-                entity -> entity != player && entity.isAlive()
-        ).stream().filter(entity -> {
+        return AttackTargetSelector.findTargets(player, searchBox).stream().filter(entity -> {
             Vec3d entityPos = entity.getPos();
             Vec3d entityXZ = new Vec3d(entityPos.x, 0, entityPos.z);
             Vec3d relative = entityXZ.subtract(startXZ);
@@ -102,22 +100,19 @@ public class ShortHook extends AbstractNekoAttackItem {
         if (canExecute(player, missileEntity, 5)) {
             World world = player.getWorld();
             double damage;
-            double attackRange = 3;
-            if (player.getOffHandStack().getItem() instanceof NekoPackageItem nekoPackage) {
+            if (NekoPackageItem.isCanUseNekoPackage(player)) {
+                NekoPackageItem nekoPackage = (NekoPackageItem) NekoPackageItem.getNekoPackage(player).getItem();
                 damage= nekoPackage.getStrength(player);
-                attackRange = nekoPackage.getAttackRange(player);
             } else {
                 damage = 1;
             }
 
-            Optional<LivingEntity> farthestTarget = world.getEntitiesByClass(
-                    LivingEntity.class,
-                    missileEntity.getBoundingBox().expand(4),
-                    entity -> missileEntity.getOwner() != entity && entity.isAlive()&&entity.isAttackable()
+            Optional<LivingEntity> farthestTarget = AttackTargetSelector.findTargets(
+                    missileEntity, missileEntity.getBoundingBox().expand(4)
             ).stream().max(Comparator.comparingDouble(entity -> entity.squaredDistanceTo(missileEntity)));
 
             farthestTarget.ifPresent(target -> {
-                MissileEntity missile = getMissileEntity(missileEntity, damage);
+                MissileEntity missile = getMissileEntity(missileEntity, damage,player);
                 missile.setPosition(target.getEyePos());
                 world.spawnEntity(missile);
 
@@ -132,8 +127,8 @@ public class ShortHook extends AbstractNekoAttackItem {
         }
     }
 
-    private @NotNull MissileEntity getMissileEntity(Entity owner, double damage) {
-        AttackTypes attackTypes = new AttackTypes(AttackTypes.AttackType.HOMING);
+    private @NotNull MissileEntity getMissileEntity(Entity owner, double damage,PlayerEntity player) {
+        AttackType attackTypes = AttackTypes.HOMING;
         MissileEntity missile= new MissileEntity(ModEntities.MISSILE,
                 owner.getWorld(),
                 owner,
@@ -141,7 +136,8 @@ public class ShortHook extends AbstractNekoAttackItem {
                 false,
                 40,
                 3,
-                damage);
+                damage,
+                player);
         missile.setMissileModelType(MissileModelType.NULL);
         return missile;
     }

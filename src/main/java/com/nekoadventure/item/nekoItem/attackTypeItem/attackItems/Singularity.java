@@ -8,6 +8,8 @@ import com.nekoadventure.item.other.NekoPackageItem;
 import com.nekoadventure.other.itemApart.NekoPackageDataManager;
 import com.nekoadventure.other.mobApart.AttackTypes;
 import com.nekoadventure.other.mobApart.MissileModelType;
+import com.nekoadventure.other.mobApart.attackType.AttackTargetSelector;
+import com.nekoadventure.other.mobApart.attackType.AttackType;
 import net.minecraft.client.item.TooltipContext;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
@@ -29,13 +31,15 @@ public class Singularity extends AbstractNekoAttackItem {
     }
     @Override
     public void changeMainAttackType(PlayerEntity player, float yaw) {
+        if (isUnFinishedCooldown(player)) {return;}
         double damage=4;
         double attackRange = 3;
-        if (player.getOffHandStack().getItem() instanceof NekoPackageItem nekoPackage){
+        if (NekoPackageItem.isCanUseNekoPackage(player)) {
+            NekoPackageItem nekoPackage = (NekoPackageItem) NekoPackageItem.getNekoPackage(player).getItem();
             damage=nekoPackage.getStrength(player);
             attackRange = nekoPackage.getAttackRange(player);
         }
-        MissileEntity missileEntity=getMissileEntity(player,attackRange,damage);
+        MissileEntity missileEntity=getMissileEntity(player,attackRange,damage,player);
         missileEntity.setYaw(yaw);
         missileEntity.setPitch(player.getPitch());
         missileEntity.setPosition(player.getX(), player.getEyePos().y, player.getZ());
@@ -46,7 +50,7 @@ public class Singularity extends AbstractNekoAttackItem {
         double attackSpeed = finalData != null ? finalData[3] : 0;
         int cooldown = (int) (240 - (attackSpeed / NekoPackageDataManager.MAX_ATTACK_SPEED) * 240);
         cooldown = Math.max(60, Math.min(240, cooldown));
-        player.getItemCooldownManager().set(player.getOffHandStack().getItem(), cooldown);
+        player.getItemCooldownManager().set(NekoPackageItem.getNekoPackage(player).getItem(), cooldown);
     }
 
     @Override
@@ -56,8 +60,8 @@ public class Singularity extends AbstractNekoAttackItem {
         }
     }
 
-    private @NotNull MissileEntity getMissileEntity(Entity owner, double range, double damage) {
-        AttackTypes attackType = new AttackTypes(AttackTypes.AttackType.SINGULARITY);
+    private @NotNull MissileEntity getMissileEntity(Entity owner, double range, double damage,PlayerEntity realOwner) {
+        AttackType attackType = AttackTypes.SINGULARITY;
         MissileEntity missile= new MissileEntity(ModEntities.MISSILE,
                 owner.getWorld(),
                 owner,
@@ -65,7 +69,8 @@ public class Singularity extends AbstractNekoAttackItem {
                 true,
                 range,
                 120,
-                damage*2
+                damage*2,
+                realOwner
         );
         missile.setMissileModelType(MissileModelType.TEXTURE);
         return  missile;
@@ -76,12 +81,8 @@ public class Singularity extends AbstractNekoAttackItem {
             return;
         }
         Vec3d center = entity.getBoundingBox().getCenter();
-        Entity realOwner = entity.getRealOwner();
-        List<LivingEntity> targets = entity.getWorld().getEntitiesByClass(
-                LivingEntity.class,
-                entity.getBoundingBox().expand(range),
-                e -> e != realOwner && e.isAlive()
-        );
+        List<LivingEntity> targets = AttackTargetSelector.findTargets(
+                entity, entity.getBoundingBox().expand(range));
         for (LivingEntity target : targets) {
             Vec3d diff = center.subtract(target.getBoundingBox().getCenter());
             double distance = diff.length();

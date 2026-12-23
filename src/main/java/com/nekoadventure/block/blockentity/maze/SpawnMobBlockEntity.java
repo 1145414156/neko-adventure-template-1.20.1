@@ -205,7 +205,7 @@ public class SpawnMobBlockEntity extends AbstractMazeBlockEntity {
                     if (isBossActive) {
                         spawnBossAt(checkPos);
                         if (isBossRoomBlock) {
-                            BossRoomBlock.setCanTeleport(belowState, false);
+                            BossRoomBlock.setCanTeleport(world, belowPos, false);
                         }
                     } else {
                         if (storedMob != null) {

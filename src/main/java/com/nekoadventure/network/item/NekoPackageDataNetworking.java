@@ -25,8 +25,6 @@ public class NekoPackageDataNetworking {
         buf.writeInt(level);
         ServerPlayNetworking.send(player, DATA_CHANNEL, buf);
     }
-
-    // 服务端注册（主类调用）
     public static void registerServerReceivers() {
         // 客户端请求重置纸盒数据
         ServerPlayNetworking.registerGlobalReceiver(RESET_CHANNEL,

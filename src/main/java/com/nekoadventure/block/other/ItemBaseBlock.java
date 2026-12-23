@@ -65,7 +65,7 @@ public class ItemBaseBlock extends Block implements BlockEntityProvider {
                     }
                     removeCoins(player, requiredCoins);
                     player.giveItemStack(storedItem);
-                    textAndRemoveOtherItemBaseBlock(world, pos,player);
+                    testAndRemoveOtherItemBaseBlock(world, pos,player);
                     itemBaseBlockEntity.markDirty();
                     itemBaseBlockEntity.syncToClient();
                     return ActionResult.SUCCESS;
@@ -113,7 +113,7 @@ public class ItemBaseBlock extends Block implements BlockEntityProvider {
         player.getInventory().markDirty();
     }
 
-    private void textAndRemoveOtherItemBaseBlock(World world, BlockPos pos,PlayerEntity player) {
+    private void testAndRemoveOtherItemBaseBlock(World world, BlockPos pos, PlayerEntity player) {
         if (!world.getBlockState(pos).get(INDEPENDENCE)) {
             ItemStack nekoPackageItemStack =findNekoPackage(player);
             if (nekoPackageItemStack!=null&&nekoPackageItemStack.getItem() instanceof NekoPackageItem packageItem) {

@@ -8,6 +8,8 @@ import com.nekoadventure.item.other.NekoPackageItem;
 import com.nekoadventure.other.itemApart.NekoPackageDataManager;
 import com.nekoadventure.other.mobApart.AttackTypes;
 import com.nekoadventure.other.mobApart.MissileModelType;
+import com.nekoadventure.other.mobApart.attackType.AttackTargetSelector;
+import com.nekoadventure.other.mobApart.attackType.AttackType;
 import net.minecraft.client.item.TooltipContext;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
@@ -32,9 +34,11 @@ public class Boomerang extends AbstractNekoAttackItem {
 
     @Override
     public void changeMainAttackType(PlayerEntity player, float yaw) {
+        if (isUnFinishedCooldown(player)) {return;}
         double range = 2;
         double damage = 2;
-        if (player.getOffHandStack().getItem() instanceof NekoPackageItem nekoPackage){
+        if (NekoPackageItem.isCanUseNekoPackage(player)) {
+            NekoPackageItem nekoPackage = (NekoPackageItem) NekoPackageItem.getNekoPackage(player).getItem();
             range= nekoPackage.getAttackRange(player);
             damage=nekoPackage.getStrength(player);
         }
@@ -47,7 +51,7 @@ public class Boomerang extends AbstractNekoAttackItem {
         double attackSpeed = finalData != null ? finalData[3] : 0;
         int cooldown = (int) (100 - (attackSpeed / NekoPackageDataManager.MAX_ATTACK_SPEED) * 100);
         cooldown = Math.max(10, Math.min(100, cooldown));
-        player.getItemCooldownManager().set(player.getOffHandStack().getItem(), cooldown);
+        player.getItemCooldownManager().set(NekoPackageItem.getNekoPackage(player).getItem(), cooldown);
     }
 
     @Override
@@ -55,16 +59,15 @@ public class Boomerang extends AbstractNekoAttackItem {
         if (canExecute(player, missileEntity, 10)){
             double range = 2;
             double damage = 2;
-            if (player.getOffHandStack().getItem() instanceof NekoPackageItem nekoPackage) {
+            if (NekoPackageItem.isCanUseNekoPackage(player)) {
+                NekoPackageItem nekoPackage = (NekoPackageItem) NekoPackageItem.getNekoPackage(player).getItem();
                 range = nekoPackage.getAttackRange(player);
                 damage = nekoPackage.getStrength(player);
             }
             if (missileEntity !=null&& Objects.equals(missileEntity.getRealOwner(), player)) {
-                LivingEntity target = missileEntity.getWorld().getEntitiesByClass(
-                            LivingEntity.class,
-                            player.getBoundingBox().expand(range*4),
-                            entity -> entity.isAlive() && entity != player
-                    ).stream().min(Comparator.comparingDouble(entity -> entity.distanceTo(missileEntity))).orElse(null);
+                LivingEntity target = AttackTargetSelector.findTargets(
+                        player, player.getBoundingBox().expand(range * 4)
+                ).stream().min(Comparator.comparingDouble(entity -> entity.distanceTo(missileEntity))).orElse(null);
                     if (target != null) {
                         Vec3d pos = missileEntity.getPos();
                         MissileEntity offMissile = getMissileEntity(player, missileEntity, range, damage);
@@ -82,7 +85,7 @@ public class Boomerang extends AbstractNekoAttackItem {
     }
 
     private @NotNull MissileEntity getMissileEntity(PlayerEntity realOwner,Entity owner, double range, double damage) {
-        AttackTypes bulletType = new AttackTypes(AttackTypes.AttackType.BOOMERANG);
+        AttackType bulletType = AttackTypes.BOOMERANG;
         MissileEntity missileEntity=new MissileEntity(ModEntities.MISSILE,
                 owner.getWorld(),
                 owner,

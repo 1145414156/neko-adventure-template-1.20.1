@@ -194,7 +194,7 @@ public class StoredMobBlockInputScreen extends Screen {
             }
 
             String[] kv = mainPart.split("=", 2);
-            if (kv.length != 2) throw new IllegalArgumentException("格式应为 id=min-max{nbt},例如:zombie=1-3{IsBaby:1b},id=*-1-*+2");
+            if (kv.length != 2) throw new IllegalArgumentException("格式应为 id=min-max{nbt}/id=*-1-*+2,例如:zombie=1-3{IsBaby:1b}");
 
             String idStr = kv[0].trim();
             if (!idStr.contains(":")) idStr = "minecraft:" + idStr;
@@ -307,7 +307,7 @@ public class StoredMobBlockInputScreen extends Screen {
         int panelY = (height - PANEL_H) / 2;
 
         context.drawCenteredTextWithShadow(textRenderer, this.title, width / 2, panelY + 4, 0xFFFFFF);
-        context.drawText(textRenderer, "格式: id=min-max{nbt}  数量*=楼层,可接+-*/ (如*-1)",
+        context.drawText(textRenderer, "格式: id=min-max{nbt}  数量*可表示楼层,可接+-*/ (如*-1)",
                 panelX + 20, panelY + 42, 0xAAAAAA, false);
 
         int total = 0;

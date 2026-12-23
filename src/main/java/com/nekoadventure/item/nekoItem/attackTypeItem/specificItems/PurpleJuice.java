@@ -23,7 +23,8 @@ public class PurpleJuice extends AbstractNekoSpecificItem {
     @Override
     public void applySpecificItem(PlayerEntity player, LivingEntity target) {
         if (player.getWorld().isClient()) return;
-        if (!(player.getOffHandStack().getItem() instanceof NekoPackageItem nekoPackage)) return;
+        if (!NekoPackageItem.isCanUseNekoPackage(player)) return;
+        NekoPackageItem nekoPackage = (NekoPackageItem) NekoPackageItem.getNekoPackage(player).getItem();
         double randomStrength = 0.1 + player.getRandom().nextDouble() * 1.9;
         if (strength!=0) {
             nekoPackage.addOtherData(player, new double[]{0, 0, -strength, 0, 0, 0, 0});

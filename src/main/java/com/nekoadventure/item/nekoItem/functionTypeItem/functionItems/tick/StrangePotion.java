@@ -1,11 +1,12 @@
 package com.nekoadventure.item.nekoItem.functionTypeItem.functionItems.tick;
 
 import com.nekoadventure.item.nekoItem.functionTypeItem.functionItems.AbstractNekoFunctionItem;
-import com.nekoadventure.other.itemApart.NekoPackageDataManager;
 import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.text.Text;
 
 import java.util.Arrays;
@@ -13,21 +14,25 @@ import java.util.List;
 import java.util.Random;
 
 public class StrangePotion extends AbstractNekoFunctionItem {
+    private static final String TIMER_KEY = "timer";
+
     public StrangePotion(Settings settings) {
         super(settings);
         text= Text.of("自身随机获得药水1效果(无论好坏)，持续2秒(除去瞬间伤害)");
     }
 
     @Override
-    public void applyTickFunction(PlayerEntity player) {
+    public void applyTickFunction(PlayerEntity player, ItemStack stack) {
         if (player.getWorld().isClient()) return;
-        int tick = NekoPackageDataManager.getItemIntState(player, "strangePotion");
+        NbtCompound nbt = stack.getOrCreateNbt();
+        int tick = nbt.getInt(TIMER_KEY);
         if (tick <= 0) {
             applyRandomPotionEffect(player);
-            NekoPackageDataManager.setItemIntState(player, "strangePotion", 200);
+            nbt.putInt(TIMER_KEY, 200);
         } else {
-            NekoPackageDataManager.setItemIntState(player, "strangePotion", tick - 1);
+            nbt.putInt(TIMER_KEY, tick - 1);
         }
+        stack.setNbt(nbt);
     }
 
     private void applyRandomPotionEffect(PlayerEntity player) {

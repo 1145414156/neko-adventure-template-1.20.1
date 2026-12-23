@@ -3,11 +3,11 @@ package com.nekoadventure.item.nekoItem.attackTypeItem.specificItems;
 import com.nekoadventure.client.ShiftKeyHelper;
 import com.nekoadventure.item.nekoItem.attackTypeItem.AbstractNekoSpecificItem;
 import com.nekoadventure.item.other.NekoPackageItem;
-import com.nekoadventure.other.itemApart.NekoPackageDataManager;
 import net.minecraft.client.item.TooltipContext;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.text.Text;
 import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
@@ -15,7 +15,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 public class SandwormFang extends AbstractNekoSpecificItem {
-    private static final String STATE_KEY = "sand_worm_fang";
+    private static final String STATE_KEY = "strengthState";
     private static final int MAX_STRENGTH_STATE = 1000;
     private static final int STRENGTH_PER_HIT_STATE = 50;
 
@@ -24,13 +24,16 @@ public class SandwormFang extends AbstractNekoSpecificItem {
     }
 
     @Override
-    public void applySpecificItem(PlayerEntity player, LivingEntity target) {
+    public void applySpecificItem(PlayerEntity player, LivingEntity target, ItemStack stack) {
         if (player.getWorld().isClient) return;
-        if (player.getOffHandStack().getItem() instanceof NekoPackageItem nekoPackageItem){
-            int current = NekoPackageDataManager.getItemIntState(player, STATE_KEY);
+        if (NekoPackageItem.isCanUseNekoPackage(player)) {
+            NekoPackageItem nekoPackageItem = (NekoPackageItem) NekoPackageItem.getNekoPackage(player).getItem();
+            NbtCompound nbt = stack.getOrCreateNbt();
+            int current = nbt.getInt(STATE_KEY);
             int gained = Math.min(STRENGTH_PER_HIT_STATE, MAX_STRENGTH_STATE - current);
             if (gained <= 0) return;
-            NekoPackageDataManager.setItemIntState(player, STATE_KEY, current + gained);
+            nbt.putInt(STATE_KEY, current + gained);
+            stack.setNbt(nbt);
             nekoPackageItem.addTickData(player, new double[]{0, 0, gained / 100.0, 0, 0, 0, 0});
         }
     }
@@ -45,10 +48,12 @@ public class SandwormFang extends AbstractNekoSpecificItem {
     }
 
     @Override
-    public void calculateOnTick(PlayerEntity player) {
+    public void calculateOnTick(PlayerEntity player, ItemStack stack) {
         if (player.getWorld().isClient) return;
-        int current = NekoPackageDataManager.getItemIntState(player, STATE_KEY);
+        NbtCompound nbt = stack.getOrCreateNbt();
+        int current = nbt.getInt(STATE_KEY);
         if (current <= 0) return;
-        NekoPackageDataManager.setItemIntState(player, STATE_KEY, Math.max(current - 1, 0));
+        nbt.putInt(STATE_KEY, Math.max(current - 1, 0));
+        stack.setNbt(nbt);
     }
 }

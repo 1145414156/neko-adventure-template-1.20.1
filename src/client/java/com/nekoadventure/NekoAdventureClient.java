@@ -20,6 +20,7 @@ import com.nekoadventure.network.mob.ClientFloorShakeHandler;
 import com.nekoadventure.network.mob.ClientScreenFlashHandler;
 import com.nekoadventure.network.mob.ClientScreenShakeHandler;
 import com.nekoadventure.network.mob.ClientScreenSwayHandler;
+import com.nekoadventure.network.mob.ClientSkyImageHandler;
 import com.nekoadventure.other.itemApart.SpawnRandomNekoItems;
 import com.nekoadventure.particle.ModClientParticle;
 import com.nekoadventure.sound.BossMusicHandler;
@@ -94,6 +95,7 @@ public class NekoAdventureClient implements ClientModInitializer {
 		ClientScreenShakeHandler.init();
 		ClientScreenFlashHandler.init();
 		ClientScreenSwayHandler.init();
+		ClientSkyImageHandler.init();
 		ClientFloorShakeHandler.init();
 		ClientNekoPackageDataHandler.init();
 		ModClientParticle.init();

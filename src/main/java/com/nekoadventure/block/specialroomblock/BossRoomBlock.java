@@ -153,8 +153,12 @@ public class BossRoomBlock extends AbstractRoomBlock {
         );
     }
 
-    public static void setCanTeleport(BlockState state, boolean canTeleport) {
-        state.with(CAN_TELEPORT, canTeleport);
+    public static void setCanTeleport(World world, BlockPos pos, boolean canTeleport) {
+        BlockState state = world.getBlockState(pos);
+        if (!state.isOf(ModBlocks.BOSS_ROOM_BLOCK) || state.get(CAN_TELEPORT) == canTeleport) {
+            return;
+        }
+        world.setBlockState(pos, state.with(CAN_TELEPORT, canTeleport));
     }
     public static boolean canTeleport(BlockState state) {
         return state.get(CAN_TELEPORT);

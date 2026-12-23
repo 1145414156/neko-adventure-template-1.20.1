@@ -42,13 +42,9 @@ public class TPNextLevelBlock extends Block {
     }
     @Override
     public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
-        if (findNekoPackage(player)!=null) {
-            world.setBlockState(player.getBlockPos(), Blocks.AIR.getDefaultState());
-            apply(player, world);
-            return ActionResult.SUCCESS;
+        apply(player, world);
+        return ActionResult.SUCCESS;
         }
-        return ActionResult.PASS;
-    }
 
     private void apply(PlayerEntity player, World world) {
         if (!world.isClient) {

@@ -3,11 +3,11 @@ package com.nekoadventure.item.nekoItem.attackTypeItem.specificItems;
 import com.nekoadventure.client.ShiftKeyHelper;
 import com.nekoadventure.item.nekoItem.attackTypeItem.AbstractNekoSpecificItem;
 import com.nekoadventure.item.other.NekoPackageItem;
-import com.nekoadventure.other.itemApart.NekoPackageDataManager;
 import net.minecraft.client.item.TooltipContext;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.text.Text;
 import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
@@ -15,6 +15,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 public class BrokenCrown extends AbstractNekoSpecificItem {
+    private static final String LAST_TRIGGER_KEY = "lastTriggerTime";
 
 
     public BrokenCrown(Settings settings, double health, double strength, double speed, double attackSpeed, double attackRange, double attackMultiplier, double attackSpeedMultiplier, boolean isSpecific) {
@@ -22,14 +23,16 @@ public class BrokenCrown extends AbstractNekoSpecificItem {
     }
 
     @Override
-    public void applySpecificItem(PlayerEntity player, LivingEntity target) {
+    public void applySpecificItem(PlayerEntity player, LivingEntity target, ItemStack stack) {
         if (player.getWorld().isClient()) return;
-        if (!(player.getOffHandStack().getItem() instanceof NekoPackageItem nekoPackage)) return;
-        int age=player.age;
-        int age1=NekoPackageDataManager.getItemIntState(player,"broken_crown");
-        if (age-age1>=100){
-            nekoPackage.addTickData(player,new double[]{0, 0, 0, 0, 0, 0.5, 0.5});
-            NekoPackageDataManager.setItemIntState(player,"broken_crown",age);
+        if (!NekoPackageItem.isCanUseNekoPackage(player)) return;
+        NekoPackageItem nekoPackage = (NekoPackageItem) NekoPackageItem.getNekoPackage(player).getItem();
+        NbtCompound nbt = stack.getOrCreateNbt();
+        long now = player.getWorld().getTime();
+        if (now - nbt.getLong(LAST_TRIGGER_KEY) >= 100) {
+            nekoPackage.addTickData(player, new double[]{0, 0, 0, 0, 0, 0.5, 0.5});
+            nbt.putLong(LAST_TRIGGER_KEY, now);
+            stack.setNbt(nbt);
         }
     }
 

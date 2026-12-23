@@ -100,7 +100,6 @@ public class ModEntities  {
                             .dimensions(EntityDimensions.fixed(0.51f, 0.75f))
                             .disableSummon()
                             .build());
-
     public static final EntityType<CobraEntity> COBRA =Registry.register(
             Registries.ENTITY_TYPE,
             new Identifier(NekoAdventure.MOD_ID,"cobra"),
@@ -135,6 +134,13 @@ public class ModEntities  {
             FabricEntityTypeBuilder.create(SpawnGroup.MONSTER,
                             DustHuskEntity::new)
                     .dimensions(EntityDimensions.fixed(0.6f,2.1f)).build()
+    );
+    public static final EntityType<MiserEntity> MISER=Registry.register(
+            Registries.ENTITY_TYPE,
+            new Identifier(NekoAdventure.MOD_ID,"miser"),
+            FabricEntityTypeBuilder.create(SpawnGroup.MONSTER,
+                    MiserEntity::new)
+                    .dimensions(EntityDimensions.fixed(0.6f,1.99f)).build()
     );
 
     //boss
@@ -217,6 +223,7 @@ public class ModEntities  {
         FabricDefaultAttributeRegistry.register(ModEntities.BARBARIAN_KING,BarbarianKingEntity.createBarbarianKingAttributes());
         FabricDefaultAttributeRegistry.register(ModEntities.HUSK_VILLAGER,HuskVillagerEntity.createHuskVillagerAttributes());
         FabricDefaultAttributeRegistry.register(ModEntities.DUST_HUSK,DustHuskEntity.createDustHuskAttributes());
+        FabricDefaultAttributeRegistry.register(ModEntities.MISER,MiserEntity.createMiserAttributes());
 
         FabricDefaultAttributeRegistry.register(ModEntities.HUGE_SLIME,HugeSlimeEntity.createHugeSlimeAttributes());
         FabricDefaultAttributeRegistry.register(ModEntities.PRIEST_SKELETON,PriestSkeletonEntity.createPriestSkeletonAttributes());

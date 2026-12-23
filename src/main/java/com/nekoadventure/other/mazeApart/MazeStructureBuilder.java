@@ -9,6 +9,8 @@ import com.nekoadventure.block.specialroomblock.TreasureRoomBlock;
 import com.nekoadventure.item.ModItems;
 import com.nekoadventure.item.nekoItem.AbstractNekoItem;
 import com.nekoadventure.item.soulItem.AbstractSoulItem;
+import net.fabricmc.loader.api.FabricLoader;
+import net.fabricmc.loader.api.ModContainer;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -17,7 +19,6 @@ import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.packet.s2c.play.ChunkDataS2CPacket;
-import net.minecraft.registry.RegistryKey;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerChunkManager;
 import net.minecraft.server.world.ServerWorld;
@@ -36,6 +37,8 @@ import net.minecraft.world.World;
 import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.chunk.light.LightingProvider;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.*;
 import java.util.stream.Stream;
 
@@ -63,8 +66,8 @@ public class MazeStructureBuilder {
     //这个方法是执行放置的入口
     public void placeAllSpecialRoom(World world) {
         if (!world.isClient) {
+            MazeDataManager mazeDataManager=MazeDataManager.get(world);
             if (roomRange<=0){
-                MazeDataManager mazeDataManager=MazeDataManager.get(world);
                 if (mazeDataManager!=null){
                     roomRange=mazeDataManager.getMazeRange();
                 }
@@ -80,6 +83,9 @@ public class MazeStructureBuilder {
                 impasse.addAll(Stream.concat(calculateRoomType(world, 3).stream(), calculateRoomType(world, 2).stream()).toList());
                 impasseCount =impasse.size();
                 if (impasseCount<MIN_IMPASSE_COUNT) {
+                    if (mazeDataManager != null) {
+                        mazeDataManager.clearAllData();
+                    }
                     throw new RuntimeException("Impasse count is less than " + MIN_IMPASSE_COUNT + "!");
                 }
                 else {
@@ -417,18 +423,24 @@ public class MazeStructureBuilder {
         if (!(world instanceof ServerWorld serverWorld)) {
             return false;
         }
+        Identifier path=getPath(serverWorld, roomType);
+        if (path == null) {
+            return false;
+        }
         StructureTemplateManager structureManager = serverWorld.getStructureTemplateManager();
-        return structureManager.getTemplate(getPath(world, roomType)).isPresent();
+        return structureManager.getTemplate(path).isPresent();
     }
 
-    public void placeStructure(World world, BlockPos pos, String roomType,int roomRange) {
+    public void placeStructure(World world, BlockPos pos, String roomType, int roomRange) {
         if (!(world instanceof ServerWorld serverWorld)) {
             return;
         }
         Identifier structurePath = getPath(world, roomType);
+        if (structurePath == null) {
+            return;
+        }
 
         StructureTemplateManager structureManager = serverWorld.getStructureTemplateManager();
-
         Optional<StructureTemplate> optional = structureManager.getTemplate(structurePath);
         BlockPos placePos = new BlockPos(pos.getX() - roomRange, pos.getY() - 1, pos.getZ() - roomRange);
         if (optional.isPresent()) {
@@ -442,72 +454,76 @@ public class MazeStructureBuilder {
                     .setInitializeMobs(true);
             template.place(serverWorld, placePos, placePos, placementData, Random.create(), 2);
 
-            //开发辅助
             NekoAdventure.LOGGER.info("place special room : {} in: {}", structurePath, pos);
-            //开发辅助
-
         }
     }
 
     private Identifier getPath(World world, String roomType) {
+        if (!(world instanceof ServerWorld serverWorld)) {
+            return null;
+        }
         MazeDataManager data = MazeDataManager.get(world);
-        int level=1;
+        int level = 1;
         if (data != null) {
-            level=data.getLevelData();
+            level = data.getLevelData();
         }
         String roomLevelPath;
         if (level % 2 == 0) {
-            int level1 = level - 1;
-            roomLevelPath=level1 + "-" + level;
+            roomLevelPath = (level - 1) + "-" + level;
+        } else {
+            roomLevelPath = level + "-" + (level + 1);
         }
-        else {
-            int level1 = level + 1;
-            roomLevelPath=level + "-" + level1;
+        String dimensionPath = world.getRegistryKey().getValue().getPath();
+        StructureTemplateManager structureManager = serverWorld.getStructureTemplateManager();
+        String levelBasePath = dimensionPath + "/specific_room/" + roomType + "/" + roomLevelPath + "/";
+        if (hasStructureFolder(serverWorld, levelBasePath)) {
+            return tryResolveRoomTemplate(structureManager, levelBasePath, roomType);
         }
-
-        RegistryKey<World> worldKey = world.getRegistryKey();
-        String dimensionPath = worldKey.getValue().getPath();
-        String path = dimensionPath + "/specific_room/" + roomType+"/"+roomLevelPath+"/"+roomType+1;
-        if (world instanceof  ServerWorld serverWorld) {
-            StructureTemplateManager structureManager = serverWorld.getStructureTemplateManager();
-            Optional<StructureTemplate> optional = structureManager.getTemplate(new Identifier(NekoAdventure.MOD_ID,path));
-            if (optional.isEmpty()) {
-                path = dimensionPath + "/specific_room/" + roomType+"/"+roomLevelPath+"/"+roomType;
-                optional = structureManager.getTemplate(new Identifier(NekoAdventure.MOD_ID,path));
-                if (optional.isEmpty()){
-                    path = dimensionPath + "/specific_room/" + roomType+"/"+roomType+1;
-                    optional = structureManager.getTemplate(new Identifier(NekoAdventure.MOD_ID,path));
-                    if (optional.isEmpty()){
-                        path = dimensionPath + "/specific_room/" + roomType+"/"+roomType;
-                    }
-                    else {
-                        List<String> allPath=new ArrayList<>();
-                        for (int a = 1; structureManager.getTemplate(new Identifier(NekoAdventure.MOD_ID,path)).isPresent(); a++){
-                            if (a==1){
-                                continue;
-                            }
-                            allPath.add(path);
-                            path=dimensionPath + "/specific_room/" + roomType+"/"+roomType+a;
-                        }
-                        path=allPath.get(Random.create().nextInt(allPath.size()));
-
-                    }
+        String genericBasePath = dimensionPath + "/specific_room/" + roomType + "/";
+        return tryResolveRoomTemplate(structureManager, genericBasePath, roomType);
+    }
+    private boolean hasStructureFolder(ServerWorld serverWorld, String folderPath) {
+        String normalizedPath = folderPath.endsWith("/")
+                ? folderPath.substring(0, folderPath.length() - 1)
+                : folderPath;
+        Optional<ModContainer> container = FabricLoader.getInstance().getModContainer(NekoAdventure.MOD_ID);
+        if (container.isPresent()) {
+            for (Path root : container.get().getRootPaths()) {
+                Path folder = root.resolve("data")
+                        .resolve(NekoAdventure.MOD_ID)
+                        .resolve("structures")
+                        .resolve(normalizedPath);
+                if (Files.isDirectory(folder)) {
+                    return true;
                 }
             }
-            else {
-                List<String> allPath=new ArrayList<>();
-                for (int a = 1; structureManager.getTemplate(new Identifier(NekoAdventure.MOD_ID,path)).isPresent(); a++){
-                    if (a==1){
-                        continue;
-                    }
-                    allPath.add(path);
-                    path=dimensionPath + "/specific_room/" + roomType+"/"+roomLevelPath+"/"+roomType+a;
-                }
-                path=allPath.get(Random.create().nextInt(allPath.size()));
-
+        }
+        return !serverWorld.getServer().getResourceManager().findResources(
+                "structures/" + normalizedPath,
+                id -> id.getNamespace().equals(NekoAdventure.MOD_ID)
+                        && id.getPath().endsWith(".nbt")
+        ).isEmpty();
+    }
+    private Identifier tryResolveRoomTemplate(StructureTemplateManager structureManager,
+                                              String basePath, String roomType) {
+        List<String> series = new ArrayList<>();
+        for (int a = 1; ; a++) {
+            String candidate = basePath + roomType + a;
+            if (structureManager.getTemplate(new Identifier(NekoAdventure.MOD_ID, candidate)).isPresent()) {
+                series.add(candidate);
+            } else {
+                break;
             }
         }
-        return new Identifier(NekoAdventure.MOD_ID, path);
+        if (!series.isEmpty()) {
+            String pick = series.get(Random.create().nextInt(series.size()));
+            return new Identifier(NekoAdventure.MOD_ID, pick);
+        }
+        String single = basePath + roomType;
+        if (structureManager.getTemplate(new Identifier(NekoAdventure.MOD_ID, single)).isPresent()) {
+            return new Identifier(NekoAdventure.MOD_ID, single);
+        }
+        return null;
     }
 
 

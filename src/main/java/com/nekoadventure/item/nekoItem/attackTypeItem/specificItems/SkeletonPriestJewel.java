@@ -30,7 +30,8 @@ public class SkeletonPriestJewel extends AbstractNekoSpecificItem {
         if (target.getHealth() < target.getMaxHealth()/2) {
             Random rand = new Random();
             double strength = 1;
-            if (player.getOffHandStack().getItem() instanceof NekoPackageItem nekoPackage) {
+            if (NekoPackageItem.isCanUseNekoPackage(player)) {
+                NekoPackageItem nekoPackage = (NekoPackageItem) NekoPackageItem.getNekoPackage(player).getItem();
                 strength = nekoPackage.getStrength(player);
             }
             double randomNum = Math.min(10,rand.nextDouble(strength)/5);
