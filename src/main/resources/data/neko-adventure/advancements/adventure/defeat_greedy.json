@@ -1,0 +1,40 @@
+{
+  "parent": "neko-adventure:adventure/first_enter_desert_dimension",
+  "criteria": {
+    "kill_greedy": {
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "neko-adventure:greedy"
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:player_killed_entity"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "text": "击败boss——贪婪"
+    },
+    "frame": "goal",
+    "hidden": false,
+    "icon": {
+      "item": "neko-adventure:broken_sword_hilt"
+    },
+    "show_toast": true,
+    "title": {
+      "text": "贪婪者，焚金噬心"
+    }
+  },
+  "requirements": [
+    [
+      "kill_greedy"
+    ]
+  ],
+  "sends_telemetry_event": false
+}

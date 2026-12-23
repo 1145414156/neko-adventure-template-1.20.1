@@ -1,0 +1,32 @@
+{
+  "parent": "neko-adventure:adventure/first_enter_desert_structure",
+  "criteria": {
+    "in_desert_dimension": {
+      "conditions": {
+        "to": "neko-adventure:desert"
+      },
+      "trigger": "minecraft:changed_dimension"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "text": "进入地牢——沙漠()"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "neko-adventure:broken_sword"
+    },
+    "show_toast": true,
+    "title": {
+      "text": "初入地牢"
+    }
+  },
+  "requirements": [
+    [
+      "in_desert_dimension"
+    ]
+  ],
+  "sends_telemetry_event": false
+}

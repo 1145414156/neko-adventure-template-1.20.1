@@ -1,0 +1,42 @@
+{
+  "parent": "neko-adventure:adventure/defeat_grand_knight",
+  "criteria": {
+    "in_desert_structure": {
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structure": "neko-adventure:desert"
+              }
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:location"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "text": "找到进入维度——沙漠的入口(在沙漠刷新)"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "neko-adventure:tp_desert_block"
+    },
+    "show_toast": true,
+    "title": {
+      "text": "大教堂？"
+    }
+  },
+  "requirements": [
+    [
+      "in_desert_structure"
+    ]
+  ],
+  "sends_telemetry_event": false
+}
