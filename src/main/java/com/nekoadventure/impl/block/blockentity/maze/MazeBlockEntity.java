@@ -22,7 +22,7 @@ public class MazeBlockEntity extends AbstractMazeBlockEntity {
 
     @Override
     protected List<StatusEffect> getCurseEffects() {
-        return List.of(ModStatusEffects.MAZE_CURSE, ModStatusEffects.BOSS_FIGHT);
+        return List.of(ModStatusEffects.MAZE_CURSE);
     }
 
     @Override

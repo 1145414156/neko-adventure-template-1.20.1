@@ -43,9 +43,10 @@ dependencies {
 
 processResources {
 	inputs.property "version", project.version
+	inputs.property "api_version", project.api_version
 
 	filesMatching("fabric.mod.json") {
-		expand "version": inputs.properties.version
+		expand "version": inputs.properties.version, "api_version": inputs.properties.api_version
 	}
 }
 
@@ -77,15 +78,31 @@ publishing {
 		create("mavenJava", MavenPublication) {
 			artifactId = project.archives_base_name
 			from components.java
+			pom {
+				name = "Neko Adventure"
+				description = "Neko Adventure mod and companion API for Minecraft 1.20.1"
+			}
 		}
 	}
 
 	// See https://docs.gradle.org/current/userguide/publishing_maven.html for information on how to set up publishing.
 	repositories {
-		// Add repositories to publish to here.
-		// Notice: This block does NOT have the same function as the block in the top level.
-		// The repositories here will be used for publishing your artifact, not for
-		// retrieving dependencies.
+		// Local maven repository (~/.m2/repository), used by companion mods via mavenLocal()
+		mavenLocal()
+
+		// GitHub Packages, enabled when gpr.user/gpr.key or GITHUB_ACTOR/GITHUB_TOKEN are provided
+		def gprUser = project.findProperty("gpr.user") ?: System.getenv("GITHUB_ACTOR")
+		def gprKey = project.findProperty("gpr.key") ?: System.getenv("GITHUB_TOKEN")
+		if (gprUser && gprKey) {
+			maven {
+				name = "GitHubPackages"
+				url = uri("https://maven.pkg.github.com/1145414156/neko-adventure-template-1.20.1")
+				credentials {
+					username = gprUser
+					password = gprKey
+				}
+			}
+		}
 	}
 	fabricApi {
 		configureDataGeneration()
