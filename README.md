@@ -25,7 +25,7 @@
 .\gradlew publishToMavenLocal
 ```
 
-- GitHub Packages：在个人 `gradle.properties` 中配置 `gpr.user` / `gpr.key`（GitHub 用户名与带 `read:packages` 权限的 Token），或直接推送 release 由 GitHub Actions 自动发布。
+- GitHub Packages：在个人 `gradle.properties` 中配置 `gpr.user` / `gpr.key`（GitHub 用户名与 Token：发布需勾选 `write:packages`（Classic Token 同时勾选 `repo`），仅拉取依赖需 `read:packages`），或直接推送 release 由 GitHub Actions 自动发布。
 
 ## 2. 在附属模组中声明依赖
 
