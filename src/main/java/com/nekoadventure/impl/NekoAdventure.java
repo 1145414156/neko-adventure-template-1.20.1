@@ -40,6 +40,6 @@ public class NekoAdventure implements ModInitializer {
 
 		ModEntities.initialize();
 
-		NekoAdventureConstants.LOGGER.info("create by Inf;version:0.1.3");
+		NekoAdventureConstants.LOGGER.info("create by Inf;version:0.1.3.pre");
 	}
 }
