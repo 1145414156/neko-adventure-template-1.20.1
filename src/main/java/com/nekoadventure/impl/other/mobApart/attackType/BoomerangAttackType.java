@@ -1,11 +1,12 @@
 package com.nekoadventure.impl.other.mobApart.attackType;
 
-import com.nekoadventure.impl.entity.missile.MissileEntity;
+import com.nekoadventure.api.entity.missile.AbstractMissileEntity;
+import com.nekoadventure.api.entity.missile.attackType.AttackType;
 import net.minecraft.util.math.Vec3d;
 
 public class BoomerangAttackType extends AttackType {
     @Override
-    public void executeMovement(MissileEntity entity, double range, double speed) {
+    public void executeMovement(AbstractMissileEntity entity, double range, double speed) {
         int aliveDuration = entity.age - 1;
         int maxDistanceDuration = (int) (range / speed / 2);
         double progress = (double) aliveDuration / maxDistanceDuration;

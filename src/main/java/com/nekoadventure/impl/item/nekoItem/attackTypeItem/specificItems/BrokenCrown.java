@@ -1,7 +1,8 @@
 package com.nekoadventure.impl.item.nekoItem.attackTypeItem.specificItems;
 
-import com.nekoadventure.impl.client.ShiftKeyHelper;
-import com.nekoadventure.impl.item.nekoItem.attackTypeItem.AbstractNekoSpecificItem;
+import com.nekoadventure.api.tool.ShiftKeyHelper;
+import com.nekoadventure.api.item.nekoItem.attacktypeItem.AbstractNekoSpecificItem;
+import com.nekoadventure.api.tool.itemApart.NekoPackageItemToolsManager;
 import com.nekoadventure.impl.item.other.NekoPackageItem;
 import net.minecraft.client.item.TooltipContext;
 import net.minecraft.entity.LivingEntity;
@@ -25,8 +26,8 @@ public class BrokenCrown extends AbstractNekoSpecificItem {
     @Override
     public void applySpecificItem(PlayerEntity player, LivingEntity target, ItemStack stack) {
         if (player.getWorld().isClient()) return;
-        if (!NekoPackageItem.isCanUseNekoPackage(player)) return;
-        NekoPackageItem nekoPackage = (NekoPackageItem) NekoPackageItem.getNekoPackage(player).getItem();
+        if (!NekoPackageItemToolsManager.isCanUseNekoPackage(player)) return;
+        NekoPackageItem nekoPackage = (NekoPackageItem) NekoPackageItemToolsManager.getNekoPackage(player).getItem();
         NbtCompound nbt = stack.getOrCreateNbt();
         long now = player.getWorld().getTime();
         if (now - nbt.getLong(LAST_TRIGGER_KEY) >= 100) {

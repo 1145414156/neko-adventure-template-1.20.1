@@ -1,7 +1,7 @@
 package com.nekoadventure.impl.block.blockentity.maze;
 
 import com.nekoadventure.api.block.blockentity.maze.AbstractMazeBlockEntity;
-import com.nekoadventure.api.tool.mazeapart.ClearRoomIssueRewardManager;
+import com.nekoadventure.api.tool.mazeApart.ClearRoomIssueRewardManager;
 import com.nekoadventure.impl.block.ModBlocks;
 import com.nekoadventure.impl.block.blockentity.ModBlockEntityTypes;
 import com.nekoadventure.impl.block.maze.MazeRoomStageBlock;

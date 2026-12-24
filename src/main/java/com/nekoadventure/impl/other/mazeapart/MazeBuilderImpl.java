@@ -1,6 +1,6 @@
 package com.nekoadventure.impl.other.mazeapart;
 
-import com.nekoadventure.api.tool.mazeapart.MazeBuilder;
+import com.nekoadventure.api.tool.mazeApart.MazeBuilder;
 import com.nekoadventure.impl.block.ModBlocks;
 import net.minecraft.block.Block;
 

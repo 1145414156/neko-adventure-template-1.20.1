@@ -1,13 +1,14 @@
 package com.nekoadventure.impl.other.mobApart.attackType;
 
-import com.nekoadventure.impl.entity.missile.MissileEntity;
+import com.nekoadventure.api.entity.missile.AbstractMissileEntity;
+import com.nekoadventure.api.entity.missile.attackType.AttackType;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.util.math.Vec3d;
 
 public class DelayAttackType extends AttackType {
     @Override
-    public void executeMovement(MissileEntity entity, double range, double speed) {
+    public void executeMovement(AbstractMissileEntity entity, double range, double speed) {
         lazyMovement(entity);
         int aliveDuration = entity.age - 1;
         int halfTime = entity.getTime() / 2;

@@ -1,4 +1,4 @@
-package com.nekoadventure.impl.other.mobApart;
+package com.nekoadventure.api.entity.missile;
 
 public enum MissileModelType {
     TEXTURE,
@@ -13,5 +13,5 @@ public enum MissileModelType {
     BLOCK_MODEL,
     VERTICAL_TEXTURE,
     ITEM_TEXTURE,
-    JSON_MODEL;
+    JSON_MODEL
 }

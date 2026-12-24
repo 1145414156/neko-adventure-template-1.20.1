@@ -1,4 +1,4 @@
-package com.nekoadventure.api.tool.mazeapart;
+package com.nekoadventure.api.tool.mazeApart;
 
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;

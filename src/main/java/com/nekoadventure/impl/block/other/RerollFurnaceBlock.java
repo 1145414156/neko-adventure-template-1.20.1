@@ -2,10 +2,10 @@ package com.nekoadventure.impl.block.other;
 
 import com.nekoadventure.impl.block.blockentity.other.RerollFurnaceBlockEntity;
 import com.nekoadventure.impl.item.ModItems;
-import com.nekoadventure.impl.item.nekoItem.AbstractNekoItem;
-import com.nekoadventure.impl.item.soulItem.AbstractSoulItem;
-import com.nekoadventure.impl.other.itemApart.SpawnRandomNekoItems;
-import com.nekoadventure.impl.other.itemApart.SpawnRandomSoulItems;
+import com.nekoadventure.api.item.nekoItem.AbstractNekoItem;
+import com.nekoadventure.api.item.soulItem.AbstractSoulItem;
+import com.nekoadventure.api.tool.itemApart.SpawnRandomNekoItems;
+import com.nekoadventure.api.tool.itemApart.SpawnRandomSoulItems;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockEntityProvider;
 import net.minecraft.block.BlockState;

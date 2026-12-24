@@ -8,7 +8,7 @@ import com.nekoadventure.impl.entity.model.missile.BoomerangModel;
 import com.nekoadventure.impl.entity.model.missile.MissileModel;
 import com.nekoadventure.impl.entity.model.missile.TornadoModel;
 import com.nekoadventure.impl.item.ModItems;
-import com.nekoadventure.impl.other.mobApart.MissileModelType;
+import com.nekoadventure.api.entity.missile.MissileModelType;
 import com.nekoadventure.impl.particle.ModParticleTypes;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.MinecraftClient;

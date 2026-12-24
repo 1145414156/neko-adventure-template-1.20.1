@@ -1,14 +1,15 @@
 package com.nekoadventure.api.event.maze;
 
-import com.nekoadventure.api.tool.mazeapart.MazeBlockToolManager;
-import com.nekoadventure.api.tool.mazeapart.MazeDataManager;
-import com.nekoadventure.api.tool.mazeapart.MazePosNBTCompound;
+import com.nekoadventure.api.tool.mazeApart.MazeBlockToolManager;
+import com.nekoadventure.api.tool.mazeApart.MazeDataManager;
+import com.nekoadventure.api.tool.mazeApart.MazePosNBTCompound;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.registry.tag.TagKey;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
@@ -16,6 +17,7 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.ChunkPos;
+import net.minecraft.world.dimension.DimensionType;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -23,19 +25,31 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Predicate;
 
 public class MazeRemoveHandler {
     private static final int APPLY_TICK = 60;
     private static final int BOSS_AREA_RADIUS = 32;
 
+    /** 注册迷宫自动清理逻辑：对任意命名空间的 is_maze 迷宫维度生效 */
     public static void register() {
+        registerInternal(MazeBlockToolManager::isMazeDimension);
+    }
+
+    /** 注册指定标签的迷宫自动清理逻辑 */
+    public static void register(TagKey<DimensionType> mazeTag) {
+        registerInternal(world -> MazeBlockToolManager.isMazeDimension(world, mazeTag));
+    }
+
+    private static void registerInternal(Predicate<ServerWorld> isMazeWorld) {
         //每个维度的倒计时单独存放，避免多个迷宫维度之间互相覆盖计时数据
         Map<Identifier, Integer> ticks = new ConcurrentHashMap<>();
         ServerTickEvents.START_WORLD_TICK.register((ServerWorld world) -> {
-            if (!MazeBlockToolManager.isMazeDimension(world)) {return;}
+            if (!isMazeWorld.test(world)) {return;}
             Identifier dimensionId = world.getRegistryKey().getValue();
-            //只通知当前迷宫维度的玩家，避免跨维度打扰
-            List<ServerPlayerEntity> allPlayers = new ArrayList<>(world.getPlayers());
+
+            List<ServerPlayerEntity> allPlayers = new ArrayList<>(
+                    world.getServer().getPlayerManager().getPlayerList());
             MazeDataManager mazeDataManager = MazeDataManager.get(world);
             List<MazePosNBTCompound> mazeData = new ArrayList<>();
             if (mazeDataManager != null) {
@@ -53,7 +67,9 @@ public class MazeRemoveHandler {
                 }
                 ticks.put(dimensionId, tick);
                 if (tick == 1) {
-                    allPlayers.forEach(e -> e.sendMessage(Text.of("§e正在清除迷宫中，请勿退出游戏"), false));
+                    Identifier worldId = world.getRegistryKey().getValue();
+                    Text message = Text.of("§e正在清除迷宫 [" + worldId + "] 中，请勿退出游戏");
+                    allPlayers.forEach(e -> e.sendMessage(message, false));
                 } else if (tick == 5) {
                     mazeData.forEach(room -> clearRoomEntities(world, room.roomCenter(), mazeDataManager.getMazeRange(), mazeDataManager.getMazeHeight()));
                     removeBossEntity(world, new BlockPos(0, 0, 0));

@@ -1,7 +1,7 @@
-package com.nekoadventure.impl.item.nekoItem;
+package com.nekoadventure.api.item.nekoItem;
 
-import com.nekoadventure.impl.client.ShiftKeyHelper;
-import com.nekoadventure.impl.item.nekoItem.functionTypeItem.functionItems.AbstractNekoFunctionItem;
+import com.nekoadventure.api.tool.ShiftKeyHelper;
+import com.nekoadventure.api.item.nekoItem.functionItem.AbstractNekoFunctionItem;
 import net.minecraft.client.item.TooltipContext;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;

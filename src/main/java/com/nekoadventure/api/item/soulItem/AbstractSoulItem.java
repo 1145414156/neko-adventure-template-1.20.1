@@ -1,6 +1,6 @@
-package com.nekoadventure.impl.item.soulItem;
+package com.nekoadventure.api.item.soulItem;
 
-import com.nekoadventure.impl.client.ShiftKeyHelper;
+import com.nekoadventure.api.tool.ShiftKeyHelper;
 import net.minecraft.client.item.TooltipContext;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
@@ -24,7 +24,7 @@ import java.util.List;
 //3.通过清理房间完成的时候充能一次（除非有特别说明）
 //做个比喻：类似于以撒的结合里面的卡牌+药丸+主动道具的结合体
 public abstract class AbstractSoulItem extends Item {
-    Text text;
+    protected Text text;
     private final int maxCharge;
 
     public  AbstractSoulItem(Settings settings, int maxCharge) {

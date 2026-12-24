@@ -1,6 +1,6 @@
 package com.nekoadventure.impl.mixin.client;
 
-import com.nekoadventure.impl.client.ShiftKeyHelper;
+import com.nekoadventure.api.tool.ShiftKeyHelper;
 import com.nekoadventure.impl.item.other.PropPrototypeItem;
 import com.nekoadventure.impl.ui.PoolPreviewComponent;
 import net.minecraft.client.MinecraftClient;

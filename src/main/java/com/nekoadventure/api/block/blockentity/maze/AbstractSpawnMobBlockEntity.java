@@ -1,7 +1,7 @@
 package com.nekoadventure.api.block.blockentity.maze;
 
-import com.nekoadventure.api.tool.mazeapart.MazeDataManager;
-import com.nekoadventure.api.tool.mazeapart.MazeBlockToolManager;
+import com.nekoadventure.api.tool.mazeApart.MazeDataManager;
+import com.nekoadventure.api.tool.mazeApart.MazeBlockToolManager;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;

@@ -1,5 +1,6 @@
 package com.nekoadventure.impl.event.item;
 
+import com.nekoadventure.api.tool.itemApart.NekoPackageItemToolsManager;
 import com.nekoadventure.impl.item.other.NekoPackageItem;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.entity.player.PlayerEntity;
@@ -13,8 +14,8 @@ public class NekoPackageDamagedHandler {
             if (!(entity instanceof PlayerEntity player)) {
                 return true;
             }
-            if (NekoPackageItem.isCanUseNekoPackage(player)) {
-                if (NekoPackageItem.applyFunction(NekoPackageItem.getNekoPackage(player), player, 2)) {
+            if (NekoPackageItemToolsManager.isCanUseNekoPackage(player)) {
+                if (NekoPackageItem.applyFunction(NekoPackageItemToolsManager.getNekoPackage(player), player, 2)) {
                     player.getWorld().playSound(null, player.getBlockPos(), SoundEvents.ENTITY_PLAYER_BIG_FALL,
                             SoundCategory.PLAYERS, 1.0F, 0.9F);
                     return false;

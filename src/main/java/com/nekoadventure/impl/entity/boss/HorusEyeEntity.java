@@ -4,14 +4,15 @@ import com.nekoadventure.api.tool.NekoAdventureConstants;
 import com.nekoadventure.impl.block.ModBlocks;
 import com.nekoadventure.impl.effect.ModStatusEffects;
 import com.nekoadventure.impl.entity.ModEntities;
+import com.nekoadventure.api.entity.missile.AbstractMissileEntity;
 import com.nekoadventure.impl.entity.missile.MissileEntity;
 import com.nekoadventure.impl.entity.mob.JarGremlinEntity;
 import com.nekoadventure.impl.item.ModItems;
-import com.nekoadventure.impl.other.itemApart.SpawnRandomSoulItems;
+import com.nekoadventure.api.tool.itemApart.SpawnRandomSoulItems;
 import com.nekoadventure.impl.other.mobApart.AttackTypes;
-import com.nekoadventure.impl.other.mobApart.BulletEffectHandler;
-import com.nekoadventure.impl.other.mobApart.MissileModelType;
-import com.nekoadventure.impl.other.mobApart.attackType.AttackType;
+import com.nekoadventure.api.entity.missile.BulletEffectHandler;
+import com.nekoadventure.api.entity.missile.MissileModelType;
+import com.nekoadventure.api.entity.missile.attackType.AttackType;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
@@ -220,7 +221,10 @@ public class HorusEyeEntity extends HostileEntity implements Monster, BulletEffe
     }
 
     @Override
-    public void applyBulletEffect(MissileEntity missile) {
+    public void applyBulletEffect(AbstractMissileEntity rawMissile) {
+        if (!(rawMissile instanceof MissileEntity missile)) {
+            return;
+        }
         if (missile.getFlag()-30>=0){
             this.carriedEntities.values().removeIf(data -> data.missile.isRemoved());
             int elapsed = missile.age - 1;

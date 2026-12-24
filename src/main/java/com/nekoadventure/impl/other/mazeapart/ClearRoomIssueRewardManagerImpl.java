@@ -1,11 +1,12 @@
 package com.nekoadventure.impl.other.mazeapart;
 
-import com.nekoadventure.api.tool.mazeapart.ClearRoomIssueRewardManager;
+import com.nekoadventure.api.tool.itemApart.NekoPackageItemToolsManager;
+import com.nekoadventure.api.tool.mazeApart.ClearRoomIssueRewardManager;
 import com.nekoadventure.impl.item.ModItems;
 import com.nekoadventure.impl.item.other.NekoPackageItem;
-import com.nekoadventure.impl.item.soulItem.AbstractSoulItem;
-import com.nekoadventure.impl.other.itemApart.SpawnRandomNekoItems;
-import com.nekoadventure.impl.other.itemApart.SpawnRandomSoulItems;
+import com.nekoadventure.api.item.soulItem.AbstractSoulItem;
+import com.nekoadventure.api.tool.itemApart.SpawnRandomNekoItems;
+import com.nekoadventure.api.tool.itemApart.SpawnRandomSoulItems;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.world.ServerWorld;
@@ -29,10 +30,10 @@ public class ClearRoomIssueRewardManagerImpl extends ClearRoomIssueRewardManager
 
     @Override
     protected boolean hasBatteryInNekoPackage(PlayerEntity player) {
-        if (!NekoPackageItem.isCanUseNekoPackage(player)) {
+        if (!NekoPackageItemToolsManager.isCanUseNekoPackage(player)) {
             return false;
         }
-        ItemStack packageStack = NekoPackageItem.getNekoPackage(player);
+        ItemStack packageStack = NekoPackageItemToolsManager.getNekoPackage(player);
         if (!(packageStack.getItem() instanceof NekoPackageItem nekoPackage)) {
             return false;
         }

@@ -3,9 +3,8 @@ package com.nekoadventure.impl.item.itemGroup;
 import com.nekoadventure.api.tool.NekoAdventureConstants;
 import com.nekoadventure.impl.block.ModBlocks;
 import com.nekoadventure.impl.item.ModItems;
-import com.nekoadventure.impl.item.nekoItem.AbstractNekoItem;
-import com.nekoadventure.impl.item.other.NekoPackageItem;
-import com.nekoadventure.impl.item.soulItem.AbstractSoulItem;
+import com.nekoadventure.api.item.nekoItem.AbstractNekoItem;
+import com.nekoadventure.api.item.soulItem.AbstractSoulItem;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.minecraft.item.ItemGroup;
 import net.minecraft.item.ItemGroups;
@@ -62,9 +61,7 @@ public class ModItemGroups {
                         .displayName(Text.translatable("itemgroup.neko_group"))
                         .icon(() -> new ItemStack(ModItems.NEKO_PACKAGE))
                         .entries((displayContext, entries) -> {
-                            ItemStack itemStack=new ItemStack(ModItems.NEKO_PACKAGE);
-                            itemStack.getOrCreateNbt().getInt(NekoPackageItem.FINISHED_KEY);
-                            entries.add(itemStack);
+                            entries.add(ModItems.NEKO_PACKAGE.getDefaultStack());
                             entries.add(ModItems.BINDING_SOUL_SUBSTANCE);
                             entries.add(ModItems.EMERGENCY_FOOD);
                             entries.add(ModItems.PROP_PROTOTYPE);

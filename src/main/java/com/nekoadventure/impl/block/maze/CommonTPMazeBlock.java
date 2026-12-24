@@ -1,8 +1,8 @@
 package com.nekoadventure.impl.block.maze;
 
 import com.nekoadventure.api.tool.NekoAdventureConstants;
-import com.nekoadventure.api.tool.mazeapart.MazeDataManager;
-import com.nekoadventure.impl.item.ModItems;
+import com.nekoadventure.api.tool.itemApart.NekoPackageItemToolsManager;
+import com.nekoadventure.api.tool.mazeApart.MazeDataManager;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.Entity;
@@ -82,8 +82,9 @@ public class CommonTPMazeBlock extends Block {
                 return ActionResult.FAIL;
             }
             removeItemFromInventory(serverPlayer, NEED_ITEM);
+            Identifier mazeId = dungeonDimension.getValue();
             for (ServerPlayerEntity p : allPlayers) {
-                p.giveItemStack(ModItems.NEKO_PACKAGE.getDefaultStack());
+                p.giveItemStack(NekoPackageItemToolsManager.createMazePackage(mazeId));
             }
             world.removeBlock(pos, false);
             BlockPos spawnPos = new BlockPos(0, 100, 0);

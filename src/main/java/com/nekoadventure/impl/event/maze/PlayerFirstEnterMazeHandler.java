@@ -1,8 +1,8 @@
 package com.nekoadventure.impl.event.maze;
 
 import com.nekoadventure.api.event.maze.AbstractPlayerFirstEnterMazeHandler;
-import com.nekoadventure.api.tool.mazeapart.MazeBuilder;
-import com.nekoadventure.api.tool.mazeapart.MazeStructureBuilder;
+import com.nekoadventure.api.tool.mazeApart.MazeBuilder;
+import com.nekoadventure.api.tool.mazeApart.MazeStructureBuilder;
 import com.nekoadventure.impl.block.ModBlocks;
 import com.nekoadventure.impl.block.maze.MazeStructureBlock;
 import com.nekoadventure.impl.other.mazeapart.MazeBuilderImpl;

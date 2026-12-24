@@ -1,6 +1,6 @@
 package com.nekoadventure.impl.keyboard;
 
-import com.nekoadventure.impl.item.other.NekoPackageItem;
+import com.nekoadventure.api.tool.itemApart.NekoPackageItemToolsManager;
 import com.nekoadventure.impl.item.other.PropPrototypeItem;
 import com.nekoadventure.impl.mixin.client.HandledScreenAccessor;
 import com.nekoadventure.impl.network.item.ClientNekoPackageDataHandler;
@@ -104,7 +104,7 @@ public class ModKeyBoard {
     private static void resetNekoItems(MinecraftClient client) {
         if (client.player != null) {
             PlayerEntity player = client.player;
-            if (NekoPackageItem.isCanUseNekoPackage(player)) {
+            if (NekoPackageItemToolsManager.isCanUseNekoPackage(player)) {
                 ClientNekoPackageDataHandler.requestReset();
                 player.playSound(SoundEvents.ENTITY_CAT_AMBIENT, 1.5F, 1.0F);
             }
@@ -112,7 +112,7 @@ public class ModKeyBoard {
     }
     private static void applyMainAttackType(MinecraftClient client) {
         if (client.player != null) {
-            if (NekoPackageItem.isCanUseNekoPackage(client.player)) {
+            if (NekoPackageItemToolsManager.isCanUseNekoPackage(client.player)) {
                 ClientNekoPackageDataHandler.requestMainAttackType();
             }
         }

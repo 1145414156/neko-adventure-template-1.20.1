@@ -1,16 +1,18 @@
 package com.nekoadventure.impl.item.nekoItem.attackTypeItem.attackItems;
 
-import com.nekoadventure.impl.client.ShiftKeyHelper;
+import com.nekoadventure.api.tool.ShiftKeyHelper;
+import com.nekoadventure.api.tool.itemApart.NekoPackageItemToolsManager;
 import com.nekoadventure.impl.entity.ModEntities;
 import com.nekoadventure.impl.entity.missile.MissileEntity;
 import com.nekoadventure.impl.item.ModItems;
-import com.nekoadventure.impl.item.nekoItem.AbstractNekoItem;
-import com.nekoadventure.impl.item.nekoItem.attackTypeItem.AbstractNekoAttackItem;
+import com.nekoadventure.api.item.nekoItem.AbstractNekoItem;
+import com.nekoadventure.api.item.nekoItem.attacktypeItem.AbstractNekoAttackItem;
 import com.nekoadventure.impl.item.other.NekoPackageItem;
 import com.nekoadventure.impl.other.itemApart.NekoPackageDataManager;
 import com.nekoadventure.impl.other.mobApart.AttackTypes;
-import com.nekoadventure.impl.other.mobApart.MissileModelType;
-import com.nekoadventure.impl.other.mobApart.attackType.AttackType;
+import com.nekoadventure.api.entity.missile.AbstractMissileEntity;
+import com.nekoadventure.api.entity.missile.MissileModelType;
+import com.nekoadventure.api.entity.missile.attackType.AttackType;
 import com.nekoadventure.impl.sound.ModSoundEvents;
 import net.minecraft.client.item.TooltipContext;
 import net.minecraft.entity.Entity;
@@ -38,8 +40,8 @@ public class Missile extends AbstractNekoAttackItem {
         if (isUnFinishedCooldown(player)) {return;}
         double damage=4;
         double attackRange = 3;
-        if (NekoPackageItem.isCanUseNekoPackage(player)) {
-            NekoPackageItem nekoPackage = (NekoPackageItem) NekoPackageItem.getNekoPackage(player).getItem();
+        if (NekoPackageItemToolsManager.isCanUseNekoPackage(player)) {
+            NekoPackageItem nekoPackage = (NekoPackageItem) NekoPackageItemToolsManager.getNekoPackage(player).getItem();
             damage=nekoPackage.getStrength(player);
             attackRange = nekoPackage.getAttackRange(player);
         }
@@ -59,16 +61,16 @@ public class Missile extends AbstractNekoAttackItem {
         double attackSpeed = finalData != null ? finalData[3] : 0;
         int cooldown = (int) (240 - (attackSpeed / NekoPackageDataManager.MAX_ATTACK_SPEED) * 240);
         cooldown = Math.max(80, Math.min(240, cooldown));
-        player.getItemCooldownManager().set(NekoPackageItem.getNekoPackage(player).getItem(), cooldown);
+        player.getItemCooldownManager().set(NekoPackageItemToolsManager.getNekoPackage(player).getItem(), cooldown);
     }
 
     @Override
-    public void changeOffAttackType(PlayerEntity player, MissileEntity missileEntity, float yaw) {
+    public void changeOffAttackType(PlayerEntity player, AbstractMissileEntity missileEntity, float yaw) {
         if (Objects.equals(missileEntity.getAttackType(), AttackTypes.MISSILE)) {
         return;
         }
-        if (NekoPackageItem.isCanUseNekoPackage(player)){
-            ArrayList<AbstractNekoItem> attackItems=NekoPackageItem.getNekoItems(NekoPackageItem.getNekoPackage(player),true,3);
+        if (NekoPackageItemToolsManager.isCanUseNekoPackage(player)){
+            ArrayList<AbstractNekoItem> attackItems=NekoPackageItem.getNekoItems(NekoPackageItemToolsManager.getNekoPackage(player),true,3);
             if (attackItems.get(attackItems.size()-1).equals(ModItems.SINGULARITY)) {
                 if (missileEntity.age < missileEntity.getTime())return;
             }

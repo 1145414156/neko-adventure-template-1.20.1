@@ -1,6 +1,6 @@
 package com.nekoadventure.impl.item.nekoItem.functionTypeItem.functionItems.tick;
 
-import com.nekoadventure.impl.item.nekoItem.functionTypeItem.functionItems.AbstractNekoFunctionItem;
+import com.nekoadventure.api.item.nekoItem.functionItem.AbstractNekoFunctionItem;
 import com.nekoadventure.impl.sound.ModSoundEvents;
 import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectInstance;

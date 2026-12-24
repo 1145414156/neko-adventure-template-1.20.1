@@ -5,15 +5,16 @@ import com.nekoadventure.api.tool.NekoAdventureConstants;
 import com.nekoadventure.impl.block.ModBlocks;
 import com.nekoadventure.impl.effect.ModStatusEffects;
 import com.nekoadventure.impl.entity.ModEntities;
+import com.nekoadventure.api.entity.missile.AbstractMissileEntity;
 import com.nekoadventure.impl.entity.missile.MissileEntity;
 import com.nekoadventure.impl.item.ModItems;
-import com.nekoadventure.impl.item.nekoItem.AbstractNekoItem;
+import com.nekoadventure.api.item.nekoItem.AbstractNekoItem;
 import com.nekoadventure.impl.item.other.NekoPackageItem;
-import com.nekoadventure.impl.other.itemApart.SpawnRandomSoulItems;
+import com.nekoadventure.api.tool.itemApart.SpawnRandomSoulItems;
 import com.nekoadventure.impl.other.mobApart.AttackTypes;
-import com.nekoadventure.impl.other.mobApart.BulletEffectHandler;
-import com.nekoadventure.impl.other.mobApart.MissileModelType;
-import com.nekoadventure.impl.other.mobApart.attackType.AttackType;
+import com.nekoadventure.api.entity.missile.BulletEffectHandler;
+import com.nekoadventure.api.entity.missile.MissileModelType;
+import com.nekoadventure.api.entity.missile.attackType.AttackType;
 import com.nekoadventure.impl.particle.ModParticleTypes;
 import com.nekoadventure.impl.sound.ModSoundEvents;
 import net.fabricmc.api.EnvType;
@@ -2280,7 +2281,10 @@ public class GreedyEntity extends HostileEntity implements Monster, BulletEffect
     }
 
     @Override
-    public void applyBulletEffect(MissileEntity missile) {
+    public void applyBulletEffect(AbstractMissileEntity rawMissile) {
+        if (!(rawMissile instanceof MissileEntity missile)) {
+            return;
+        }
         if (Objects.equals(missile.getOwner(), this) && isSummonStatueFlag(missile.getFlag())) {
             if (missile.blockCheckCollision()) {
                 if (this.statueBlockBreakPlayed.add(missile)) {

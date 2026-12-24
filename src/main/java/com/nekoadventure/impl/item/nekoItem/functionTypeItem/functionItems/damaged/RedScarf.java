@@ -1,13 +1,14 @@
 package com.nekoadventure.impl.item.nekoItem.functionTypeItem.functionItems.damaged;
 
+import com.nekoadventure.api.tool.itemApart.NekoPackageItemToolsManager;
 import com.nekoadventure.impl.entity.ModEntities;
 import com.nekoadventure.impl.entity.missile.MissileEntity;
-import com.nekoadventure.impl.item.nekoItem.functionTypeItem.functionItems.AbstractNekoFunctionItem;
+import com.nekoadventure.api.item.nekoItem.functionItem.AbstractNekoFunctionItem;
 import com.nekoadventure.impl.item.other.NekoPackageItem;
 import com.nekoadventure.impl.other.itemApart.NekoPackageDataManager;
 import com.nekoadventure.impl.other.mobApart.AttackTypes;
-import com.nekoadventure.impl.other.mobApart.MissileModelType;
-import com.nekoadventure.impl.other.mobApart.attackType.AttackType;
+import com.nekoadventure.api.entity.missile.MissileModelType;
+import com.nekoadventure.api.entity.missile.attackType.AttackType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.decoration.ArmorStandEntity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -32,8 +33,8 @@ public class RedScarf extends AbstractNekoFunctionItem {
     @Override
     public boolean applyDamagedFunction(PlayerEntity player) {
         double damage = 2;
-        if (NekoPackageItem.isCanUseNekoPackage(player)) {
-            NekoPackageItem nekoPackage = (NekoPackageItem) NekoPackageItem.getNekoPackage(player).getItem();
+        if (NekoPackageItemToolsManager.isCanUseNekoPackage(player)) {
+            NekoPackageItem nekoPackage = (NekoPackageItem) NekoPackageItemToolsManager.getNekoPackage(player).getItem();
             damage=nekoPackage.getStrength(player)/2;
         }
         LivingEntity attacker=player.getAttacker();
@@ -49,8 +50,8 @@ public class RedScarf extends AbstractNekoFunctionItem {
         World world=player.getWorld();
         double range = 2;
         double damage = 2;
-        if (NekoPackageItem.isCanUseNekoPackage(player)) {
-            NekoPackageItem nekoPackage = (NekoPackageItem) NekoPackageItem.getNekoPackage(player).getItem();
+        if (NekoPackageItemToolsManager.isCanUseNekoPackage(player)) {
+            NekoPackageItem nekoPackage = (NekoPackageItem) NekoPackageItemToolsManager.getNekoPackage(player).getItem();
             range= nekoPackage.getAttackRange(player);
             damage=nekoPackage.getStrength(player);
         }

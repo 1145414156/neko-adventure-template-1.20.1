@@ -1,15 +1,16 @@
 package com.nekoadventure.impl.other.mobApart.attackType;
 
-import com.nekoadventure.impl.entity.missile.MissileEntity;
+import com.nekoadventure.api.entity.missile.AbstractMissileEntity;
+import com.nekoadventure.api.entity.missile.attackType.AttackType;
 import net.minecraft.util.math.Vec3d;
 
 public class EllipseAttackType extends AttackType {
     @Override
-    public void executeMovement(MissileEntity entity, double range, double speed) {
+    public void executeMovement(AbstractMissileEntity entity, double range, double speed) {
         ellipsoidMovement(entity, range, 0.0f);
     }
 
-    protected void ellipsoidMovement(MissileEntity entity, double range, float trackPitch) {
+    protected void ellipsoidMovement(AbstractMissileEntity entity, double range, float trackPitch) {
         int time = entity.getTime();
         int t = entity.age - 1;
         double a = range / 2.0;

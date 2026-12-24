@@ -1,7 +1,7 @@
 package com.nekoadventure.impl.item.nekoItem.attackTypeItem.specificItems;
 
-import com.nekoadventure.impl.client.ShiftKeyHelper;
-import com.nekoadventure.impl.item.nekoItem.attackTypeItem.AbstractNekoSpecificItem;
+import com.nekoadventure.api.tool.ShiftKeyHelper;
+import com.nekoadventure.api.item.nekoItem.attacktypeItem.AbstractNekoSpecificItem;
 import net.minecraft.client.item.TooltipContext;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.effect.StatusEffectInstance;

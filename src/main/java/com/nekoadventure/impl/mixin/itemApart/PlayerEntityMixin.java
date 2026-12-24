@@ -1,6 +1,6 @@
 package com.nekoadventure.impl.mixin.itemApart;
 
-import com.nekoadventure.api.tool.mazeapart.PlayerBlackScreenState;
+import com.nekoadventure.api.tool.mazeApart.PlayerBlackScreenState;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;

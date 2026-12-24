@@ -1,8 +1,6 @@
-package com.nekoadventure.api.tool.mazeapart;
+package com.nekoadventure.api.tool.mazeApart;
 
 import com.nekoadventure.api.tool.NekoAdventureConstants;
-import net.fabricmc.loader.api.FabricLoader;
-import net.fabricmc.loader.api.ModContainer;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -29,8 +27,6 @@ import net.minecraft.world.World;
 import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.chunk.light.LightingProvider;
 
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.*;
 import java.util.stream.Stream;
 
@@ -467,56 +463,28 @@ public abstract class MazeStructureBuilder {
             roomLevelPath = level + "-" + (level + 1);
         }
         String dimensionPath = world.getRegistryKey().getValue().getPath();
-        StructureTemplateManager structureManager = serverWorld.getStructureTemplateManager();
         String levelBasePath = dimensionPath + "/specific_room/" + roomType + "/" + roomLevelPath + "/";
-        if (hasStructureFolder(serverWorld, levelBasePath)) {
-            return tryResolveRoomTemplate(structureManager, levelBasePath, roomType);
+        //结构文件夹的命名空间不固定，任意命名空间下的结构都会被读取
+        if (MazeBlockToolManager.hasStructureFolder(serverWorld, levelBasePath)) {
+            return tryResolveRoomTemplate(serverWorld, levelBasePath, roomType);
         }
         String genericBasePath = dimensionPath + "/specific_room/" + roomType + "/";
-        return tryResolveRoomTemplate(structureManager, genericBasePath, roomType);
+        return tryResolveRoomTemplate(serverWorld, genericBasePath, roomType);
     }
-    private boolean hasStructureFolder(ServerWorld serverWorld, String folderPath) {
-        String normalizedPath = folderPath.endsWith("/")
-                ? folderPath.substring(0, folderPath.length() - 1)
-                : folderPath;
-        Optional<ModContainer> container = FabricLoader.getInstance().getModContainer(NekoAdventureConstants.MOD_ID);
-        if (container.isPresent()) {
-            for (Path root : container.get().getRootPaths()) {
-                Path folder = root.resolve("data")
-                        .resolve(NekoAdventureConstants.MOD_ID)
-                        .resolve("structures")
-                        .resolve(normalizedPath);
-                if (Files.isDirectory(folder)) {
-                    return true;
-                }
-            }
-        }
-        return !serverWorld.getServer().getResourceManager().findResources(
-                "structures/" + normalizedPath,
-                id -> id.getNamespace().equals(NekoAdventureConstants.MOD_ID)
-                        && id.getPath().endsWith(".nbt")
-        ).isEmpty();
-    }
-    private Identifier tryResolveRoomTemplate(StructureTemplateManager structureManager,
-                                              String basePath, String roomType) {
-        List<String> series = new ArrayList<>();
+
+    private Identifier tryResolveRoomTemplate(ServerWorld serverWorld, String basePath, String roomType) {
+        List<Identifier> series = new ArrayList<>();
         for (int a = 1; ; a++) {
-            String candidate = basePath + roomType + a;
-            if (structureManager.getTemplate(new Identifier(NekoAdventureConstants.MOD_ID, candidate)).isPresent()) {
-                series.add(candidate);
-            } else {
+            Identifier candidate = MazeBlockToolManager.findStructureId(serverWorld, basePath + roomType + a);
+            if (candidate == null) {
                 break;
             }
+            series.add(candidate);
         }
         if (!series.isEmpty()) {
-            String pick = series.get(Random.create().nextInt(series.size()));
-            return new Identifier(NekoAdventureConstants.MOD_ID, pick);
+            return series.get(Random.create().nextInt(series.size()));
         }
-        String single = basePath + roomType;
-        if (structureManager.getTemplate(new Identifier(NekoAdventureConstants.MOD_ID, single)).isPresent()) {
-            return new Identifier(NekoAdventureConstants.MOD_ID, single);
-        }
-        return null;
+        return MazeBlockToolManager.findStructureId(serverWorld, basePath + roomType);
     }
 
 

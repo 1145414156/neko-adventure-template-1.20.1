@@ -3,7 +3,7 @@ package com.nekoadventure.impl.entity.mob;
 import com.nekoadventure.impl.entity.ModEntities;
 import com.nekoadventure.impl.entity.missile.MissileEntity;
 import com.nekoadventure.impl.other.mobApart.AttackTypes;
-import com.nekoadventure.impl.other.mobApart.MissileModelType;
+import com.nekoadventure.api.entity.missile.MissileModelType;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.EntityGroup;
 import net.minecraft.entity.EntityType;

@@ -4,7 +4,7 @@ package com.nekoadventure.impl.entity.mob;
 import com.nekoadventure.impl.entity.ModEntities;
 import com.nekoadventure.impl.entity.missile.MissileEntity;
 import com.nekoadventure.impl.other.mobApart.AttackTypes;
-import com.nekoadventure.impl.other.mobApart.MissileModelType;
+import com.nekoadventure.api.entity.missile.MissileModelType;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.AnimationState;

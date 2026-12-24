@@ -1,4 +1,4 @@
-package com.nekoadventure.impl.client;
+package com.nekoadventure.api.tool;
 
 import java.util.function.BooleanSupplier;
 

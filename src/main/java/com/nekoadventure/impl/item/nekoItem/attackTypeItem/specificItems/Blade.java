@@ -1,7 +1,8 @@
 package com.nekoadventure.impl.item.nekoItem.attackTypeItem.specificItems;
 
-import com.nekoadventure.impl.client.ShiftKeyHelper;
-import com.nekoadventure.impl.item.nekoItem.attackTypeItem.AbstractNekoSpecificItem;
+import com.nekoadventure.api.tool.ShiftKeyHelper;
+import com.nekoadventure.api.item.nekoItem.attacktypeItem.AbstractNekoSpecificItem;
+import com.nekoadventure.api.tool.itemApart.NekoPackageItemToolsManager;
 import com.nekoadventure.impl.item.other.NekoPackageItem;
 import com.nekoadventure.impl.sound.ModSoundEvents;
 import net.minecraft.client.item.TooltipContext;
@@ -27,8 +28,8 @@ public class Blade extends AbstractNekoSpecificItem {
         Random random=new Random();
         if (random.nextInt(99) <10) {
             double strength = 1;
-            if (NekoPackageItem.isCanUseNekoPackage(player)) {
-                NekoPackageItem nekoPackage = (NekoPackageItem) NekoPackageItem.getNekoPackage(player).getItem();
+            if (NekoPackageItemToolsManager.isCanUseNekoPackage(player)) {
+                NekoPackageItem nekoPackage = (NekoPackageItem) NekoPackageItemToolsManager.getNekoPackage(player).getItem();
                 strength = nekoPackage.getStrength(player);
             }
             target.damage(player.getDamageSources().mobAttack(player),

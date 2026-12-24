@@ -1,11 +1,12 @@
 package com.nekoadventure.impl.item.soulItem;
 
+import com.nekoadventure.api.item.soulItem.AbstractSoulItem;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.text.Text;
 import net.minecraft.world.World;
 
-public class InstanceHealthSoul extends AbstractSoulItem{
+public class InstanceHealthSoul extends AbstractSoulItem {
     public InstanceHealthSoul(Settings settings, int maxCharge) {
         super(settings,maxCharge);
         text=Text.of("使用时，回复全部生命值");

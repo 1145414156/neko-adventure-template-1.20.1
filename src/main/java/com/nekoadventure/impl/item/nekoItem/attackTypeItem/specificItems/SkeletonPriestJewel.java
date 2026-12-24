@@ -1,7 +1,8 @@
 package com.nekoadventure.impl.item.nekoItem.attackTypeItem.specificItems;
 
-import com.nekoadventure.impl.client.ShiftKeyHelper;
-import com.nekoadventure.impl.item.nekoItem.attackTypeItem.AbstractNekoSpecificItem;
+import com.nekoadventure.api.tool.ShiftKeyHelper;
+import com.nekoadventure.api.item.nekoItem.attacktypeItem.AbstractNekoSpecificItem;
+import com.nekoadventure.api.tool.itemApart.NekoPackageItemToolsManager;
 import com.nekoadventure.impl.item.other.NekoPackageItem;
 import com.nekoadventure.impl.sound.ModSoundEvents;
 import net.minecraft.client.item.TooltipContext;
@@ -30,8 +31,8 @@ public class SkeletonPriestJewel extends AbstractNekoSpecificItem {
         if (target.getHealth() < target.getMaxHealth()/2) {
             Random rand = new Random();
             double strength = 1;
-            if (NekoPackageItem.isCanUseNekoPackage(player)) {
-                NekoPackageItem nekoPackage = (NekoPackageItem) NekoPackageItem.getNekoPackage(player).getItem();
+            if (NekoPackageItemToolsManager.isCanUseNekoPackage(player)) {
+                NekoPackageItem nekoPackage = (NekoPackageItem) NekoPackageItemToolsManager.getNekoPackage(player).getItem();
                 strength = nekoPackage.getStrength(player);
             }
             double randomNum = Math.min(10,rand.nextDouble(strength)/5);

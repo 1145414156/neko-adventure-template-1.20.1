@@ -1,5 +1,6 @@
 package com.nekoadventure.impl.ui;
 
+import com.nekoadventure.api.tool.itemApart.NekoPackageItemToolsManager;
 import com.nekoadventure.impl.item.other.NekoPackageItem;
 import com.nekoadventure.impl.other.itemApart.NekoPackageDataManager;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
@@ -34,8 +35,8 @@ public class NekoPackageScreen implements HudRenderCallback {
 
         if (player == null || client.currentScreen != null) return;
 
-        if (!NekoPackageItem.isCanUseNekoPackage(player)) return;
-        ItemStack offHand = NekoPackageItem.getNekoPackage(player);
+        if (!NekoPackageItemToolsManager.isCanUseNekoPackage(player)) return;
+        ItemStack offHand = NekoPackageItemToolsManager.getNekoPackage(player);
         NekoPackageItem nekoPackageItem = (NekoPackageItem) offHand.getItem();
 
         NbtCompound nbt = offHand.getNbt();

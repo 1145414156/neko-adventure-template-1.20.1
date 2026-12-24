@@ -1,5 +1,6 @@
 package com.nekoadventure.impl.mixin.client;
 
+import com.nekoadventure.api.tool.itemApart.NekoPackageItemToolsManager;
 import com.nekoadventure.impl.item.ModItems;
 import com.nekoadventure.impl.item.other.NekoPackageItem;
 import net.minecraft.client.network.ClientPlayerEntity;
@@ -32,10 +33,10 @@ public abstract class ClientPlayerEntityMixin {
         if (!pressedJump || nekoDoubleJumped || player.getAbilities().allowFlying) {
             return;
         }
-        if (!NekoPackageItem.isCanUseNekoPackage(player)) {
+        if (!NekoPackageItemToolsManager.isCanUseNekoPackage(player)) {
             return;
         }
-        ItemStack nekoPackageItemStack=NekoPackageItem.getNekoPackage(player);
+        ItemStack nekoPackageItemStack= NekoPackageItemToolsManager.getNekoPackage(player);
         NekoPackageItem nekoPackageItem = (NekoPackageItem) nekoPackageItemStack.getItem();
         if (!nekoPackageItem.isHaveNekoItem(nekoPackageItemStack, ModItems.CLOUD_BOOTS)) {
             return;

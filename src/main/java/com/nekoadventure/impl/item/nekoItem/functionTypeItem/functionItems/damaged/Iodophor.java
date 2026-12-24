@@ -1,6 +1,6 @@
 package com.nekoadventure.impl.item.nekoItem.functionTypeItem.functionItems.damaged;
 
-import com.nekoadventure.impl.item.nekoItem.functionTypeItem.functionItems.AbstractNekoFunctionItem;
+import com.nekoadventure.api.item.nekoItem.functionItem.AbstractNekoFunctionItem;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.player.PlayerEntity;

@@ -5,6 +5,7 @@ import com.nekoadventure.impl.block.ModBlocks;
 import com.nekoadventure.impl.block.blockentity.ModBlockEntityTypes;
 import com.nekoadventure.impl.effect.ModStatusEffects;
 import com.nekoadventure.impl.entity.ModEntities;
+import com.nekoadventure.impl.entity.missile.MissileHooksRegistrar;
 import com.nekoadventure.impl.event.ModEvents;
 import com.nekoadventure.impl.item.ModItems;
 import com.nekoadventure.impl.item.itemGroup.ModItemGroups;
@@ -39,6 +40,7 @@ public class NekoAdventure implements ModInitializer {
 		ModParticleTypes.initialize();
 
 		ModEntities.initialize();
+		MissileHooksRegistrar.ensureRegistered();
 
 		NekoAdventureConstants.LOGGER.info("create by Inf;version:0.1.3.pre");
 	}

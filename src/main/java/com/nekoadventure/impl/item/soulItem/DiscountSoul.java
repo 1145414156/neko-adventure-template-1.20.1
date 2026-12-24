@@ -1,5 +1,6 @@
 package com.nekoadventure.impl.item.soulItem;
 
+import com.nekoadventure.api.item.soulItem.AbstractSoulItem;
 import com.nekoadventure.impl.block.blockentity.other.ItemBaseBlockEntity;
 import com.nekoadventure.impl.block.other.ItemBaseBlock;
 import net.minecraft.block.BlockState;

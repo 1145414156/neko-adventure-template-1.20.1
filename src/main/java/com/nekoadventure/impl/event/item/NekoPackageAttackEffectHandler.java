@@ -1,5 +1,6 @@
 package com.nekoadventure.impl.event.item;
 
+import com.nekoadventure.api.tool.itemApart.NekoPackageItemToolsManager;
 import com.nekoadventure.impl.item.other.NekoPackageItem;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.entity.LivingEntity;
@@ -26,8 +27,8 @@ public class NekoPackageAttackEffectHandler {
         }
         if (!target.isAttackable()) {return;}
         if (target.timeUntilRegen > 10) {return;}
-        if (!NekoPackageItem.isCanUseNekoPackage(player)) {return;}
-        ItemStack nekoPackageItemStack = NekoPackageItem.getNekoPackage(player);
+        if (!NekoPackageItemToolsManager.isCanUseNekoPackage(player)) {return;}
+        ItemStack nekoPackageItemStack = NekoPackageItemToolsManager.getNekoPackage(player);
         isApplyingAttackEffect = true;
         try {
             NekoPackageItem.applySpecificItems(nekoPackageItemStack, player, target);

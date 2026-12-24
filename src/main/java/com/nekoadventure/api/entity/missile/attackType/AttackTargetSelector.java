@@ -1,6 +1,6 @@
-package com.nekoadventure.impl.other.mobApart.attackType;
+package com.nekoadventure.api.entity.missile.attackType;
 
-import com.nekoadventure.impl.entity.missile.MissileEntity;
+import com.nekoadventure.api.entity.missile.AbstractMissileEntity;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
@@ -11,15 +11,16 @@ import net.minecraft.util.math.Box;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+
 public final class AttackTargetSelector {
 
     private AttackTargetSelector() {
     }
-    //构造与 realOwner 对应的伤害源
 
+    //构造与 realOwner 对应的伤害源
     @Nullable
     private static Entity resolveRealOwner(Entity owner) {
-        return owner instanceof MissileEntity missile ? missile.getRealOwner() : owner;
+        return owner instanceof AbstractMissileEntity missile ? missile.getRealOwner() : owner;
     }
 
     //构造与 owner 对应的伤害源
@@ -28,7 +29,7 @@ public final class AttackTargetSelector {
     }
 
     private static DamageSource buildDamageSource(Entity owner, @Nullable Entity realOwner) {
-        if (owner instanceof MissileEntity missile) {
+        if (owner instanceof AbstractMissileEntity missile) {
             return realOwner instanceof LivingEntity living
                     ? missile.getDamageSources().mobProjectile(missile, living)
                     : missile.getDamageSources().mobProjectile(missile, null);

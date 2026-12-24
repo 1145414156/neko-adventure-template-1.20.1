@@ -1,7 +1,7 @@
-package com.nekoadventure.impl.item.soulItem;
+package com.nekoadventure.api.item.soulItem;
 
-import com.nekoadventure.impl.client.ShiftKeyHelper;
-import com.nekoadventure.impl.item.ModItems;
+import com.nekoadventure.api.item.other.AbstractProPrototypeItem;
+import com.nekoadventure.api.tool.ShiftKeyHelper;
 import net.minecraft.client.item.TooltipContext;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
@@ -27,7 +27,7 @@ public abstract class AbstractSoulPoolItem extends AbstractSoulItem {
             return TypedActionResult.fail(stack);
         }
         else {
-            if (player.getMainHandStack().getItem().equals(ModItems.PROP_PROTOTYPE)){
+            if (player.getMainHandStack().getItem() instanceof AbstractProPrototypeItem){
                 return TypedActionResult.success(stack);
             }
             return TypedActionResult.pass(stack);

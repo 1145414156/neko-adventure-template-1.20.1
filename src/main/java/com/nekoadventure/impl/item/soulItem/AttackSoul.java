@@ -1,12 +1,14 @@
 package com.nekoadventure.impl.item.soulItem;
 
+import com.nekoadventure.api.item.soulItem.AbstractSoulItem;
+import com.nekoadventure.api.tool.itemApart.NekoPackageItemToolsManager;
 import com.nekoadventure.impl.item.other.NekoPackageItem;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.text.Text;
 import net.minecraft.world.World;
 
-public class AttackSoul extends AbstractSoulItem{
+public class AttackSoul extends AbstractSoulItem {
     public AttackSoul(Settings settings, int maxCharge) {
         super(settings, maxCharge);
         text= Text.of("使用时，立刻触发一次攻击道具主攻击(如果条件允许)");
@@ -14,7 +16,7 @@ public class AttackSoul extends AbstractSoulItem{
 
     @Override
     public boolean onUseEffect(World world, PlayerEntity player, ItemStack stack) {
-        if (NekoPackageItem.isCanUseNekoPackage(player)){
+        if (NekoPackageItemToolsManager.isCanUseNekoPackage(player)){
             NekoPackageItem.applyMainAttackTypeItem(player);
             return true;
         }

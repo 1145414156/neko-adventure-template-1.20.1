@@ -3,7 +3,7 @@ package com.nekoadventure.impl.block.specialroomblock;
 import com.nekoadventure.api.block.specialroomblock.AbstractConcealRoomBlock;
 import com.nekoadventure.impl.block.ModBlocks;
 import com.nekoadventure.impl.block.blockentity.other.ItemBaseBlockEntity;
-import com.nekoadventure.impl.other.itemApart.SpawnRandomNekoItems;
+import com.nekoadventure.api.tool.itemApart.SpawnRandomNekoItems;
 import net.minecraft.block.Block;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;

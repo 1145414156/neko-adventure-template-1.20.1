@@ -1,4 +1,4 @@
-package com.nekoadventure.api.tool.mazeapart;
+package com.nekoadventure.api.tool.mazeApart;
 
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;

@@ -1,8 +1,8 @@
-package com.nekoadventure.impl.item.nekoItem.attackTypeItem;
+package com.nekoadventure.api.item.nekoItem.attacktypeItem;
 
-import com.nekoadventure.impl.entity.missile.MissileEntity;
-import com.nekoadventure.impl.item.ModItems;
-import com.nekoadventure.impl.item.nekoItem.AbstractNekoItem;
+import com.nekoadventure.api.entity.missile.AbstractMissileEntity;
+import com.nekoadventure.api.tool.itemApart.NekoPackageItemToolsManager;
+import com.nekoadventure.api.item.nekoItem.AbstractNekoItem;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
 
@@ -34,7 +34,7 @@ public abstract class AbstractNekoAttackItem extends AbstractNekoItem {
     /***
      * @param yaw 表示次弹幕发射初始角度(默认为弹幕的角度)
      * */
-    public void changeOffAttackType(PlayerEntity player, MissileEntity missileEntity, float yaw){
+    public void changeOffAttackType(PlayerEntity player, AbstractMissileEntity missileEntity, float yaw){
 
     }
 
@@ -64,6 +64,6 @@ public abstract class AbstractNekoAttackItem extends AbstractNekoItem {
 
     //在正常的主攻击的方法最前方必须要调用的方法(NekoPackage是否完成冷却)
     protected boolean isUnFinishedNekoPackageCooldown(PlayerEntity player) {
-        return player.getItemCooldownManager().isCoolingDown(ModItems.NEKO_PACKAGE);
+        return NekoPackageItemToolsManager.isUnFinishedNekoPackageCooldown(player);
     }
 }

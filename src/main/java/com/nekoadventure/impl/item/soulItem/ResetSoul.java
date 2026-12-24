@@ -1,7 +1,8 @@
 package com.nekoadventure.impl.item.soulItem;
 
-import com.nekoadventure.impl.item.nekoItem.AbstractNekoItem;
-import com.nekoadventure.impl.other.itemApart.SpawnRandomNekoItems;
+import com.nekoadventure.api.item.soulItem.AbstractSoulItem;
+import com.nekoadventure.api.item.nekoItem.AbstractNekoItem;
+import com.nekoadventure.api.tool.itemApart.SpawnRandomNekoItems;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.world.ServerWorld;
@@ -11,7 +12,7 @@ import net.minecraft.world.World;
 import java.util.ArrayList;
 import java.util.List;
 
-public class ResetSoul extends AbstractSoulItem{
+public class ResetSoul extends AbstractSoulItem {
     public ResetSoul(Settings settings, int maxCharge) {
         super(settings, maxCharge);
         text= Text.of("使用时，重置背包内的全部道具，道具池为全部道具");

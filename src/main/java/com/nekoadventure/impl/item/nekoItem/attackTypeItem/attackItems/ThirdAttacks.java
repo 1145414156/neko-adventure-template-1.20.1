@@ -1,8 +1,9 @@
 package com.nekoadventure.impl.item.nekoItem.attackTypeItem.attackItems;
 
-import com.nekoadventure.impl.client.ShiftKeyHelper;
-import com.nekoadventure.impl.item.nekoItem.AbstractNekoItem;
-import com.nekoadventure.impl.item.nekoItem.attackTypeItem.AbstractNekoAttackItem;
+import com.nekoadventure.api.tool.ShiftKeyHelper;
+import com.nekoadventure.api.item.nekoItem.AbstractNekoItem;
+import com.nekoadventure.api.item.nekoItem.attacktypeItem.AbstractNekoAttackItem;
+import com.nekoadventure.api.tool.itemApart.NekoPackageItemToolsManager;
 import com.nekoadventure.impl.item.other.NekoPackageItem;
 import net.minecraft.client.item.TooltipContext;
 import net.minecraft.entity.player.PlayerEntity;
@@ -22,8 +23,8 @@ public class ThirdAttacks extends AbstractNekoAttackItem {
     @Override
     public void changeMainAttackType(PlayerEntity player, float yaw) {
         if (isUnFinishedCooldown(player)) {return;}
-        if (NekoPackageItem.isCanUseNekoPackage(player)){
-            ArrayList<AbstractNekoItem> attackItems=NekoPackageItem.getNekoItems(NekoPackageItem.getNekoPackage(player),true,3);
+        if (NekoPackageItemToolsManager.isCanUseNekoPackage(player)){
+            ArrayList<AbstractNekoItem> attackItems=NekoPackageItem.getNekoItems(NekoPackageItemToolsManager.getNekoPackage(player),true,3);
             if (attackItems.get(attackItems.size()-2) instanceof AbstractNekoAttackItem abstractNekoAttackItem) {
                 if (attackItems.size() < 2) {
                     return;

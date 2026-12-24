@@ -1,7 +1,8 @@
 package com.nekoadventure.impl.item.nekoItem.functionTypeItem.functionItems.tick;
 
+import com.nekoadventure.api.tool.itemApart.NekoPackageItemToolsManager;
 import com.nekoadventure.impl.entity.missile.MissileEntity;
-import com.nekoadventure.impl.item.nekoItem.functionTypeItem.functionItems.AbstractNekoFunctionItem;
+import com.nekoadventure.api.item.nekoItem.functionItem.AbstractNekoFunctionItem;
 import com.nekoadventure.impl.item.other.NekoPackageItem;
 import com.nekoadventure.impl.other.mobApart.AttackTypes;
 import net.minecraft.entity.player.PlayerEntity;
@@ -23,8 +24,8 @@ public class Deceleration extends AbstractNekoFunctionItem {
     public void applyTickFunction(PlayerEntity player) {
         if (player.getWorld().isClient()) return;
         double range = 4;
-        if (NekoPackageItem.isCanUseNekoPackage(player)) {
-            NekoPackageItem nekoPackageItem = (NekoPackageItem) NekoPackageItem.getNekoPackage(player).getItem();
+        if (NekoPackageItemToolsManager.isCanUseNekoPackage(player)) {
+            NekoPackageItem nekoPackageItem = (NekoPackageItem) NekoPackageItemToolsManager.getNekoPackage(player).getItem();
             range = nekoPackageItem.getAttackRange(player);
         }
         double maxSpeed = 3.0;

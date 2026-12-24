@@ -1,7 +1,8 @@
 package com.nekoadventure.impl.item.nekoItem.attackTypeItem.specificItems;
 
-import com.nekoadventure.impl.client.ShiftKeyHelper;
-import com.nekoadventure.impl.item.nekoItem.attackTypeItem.AbstractNekoSpecificItem;
+import com.nekoadventure.api.tool.ShiftKeyHelper;
+import com.nekoadventure.api.item.nekoItem.attacktypeItem.AbstractNekoSpecificItem;
+import com.nekoadventure.api.tool.itemApart.NekoPackageItemToolsManager;
 import com.nekoadventure.impl.item.other.NekoPackageItem;
 import net.minecraft.client.item.TooltipContext;
 import net.minecraft.entity.LivingEntity;
@@ -26,8 +27,8 @@ public class SandwormFang extends AbstractNekoSpecificItem {
     @Override
     public void applySpecificItem(PlayerEntity player, LivingEntity target, ItemStack stack) {
         if (player.getWorld().isClient) return;
-        if (NekoPackageItem.isCanUseNekoPackage(player)) {
-            NekoPackageItem nekoPackageItem = (NekoPackageItem) NekoPackageItem.getNekoPackage(player).getItem();
+        if (NekoPackageItemToolsManager.isCanUseNekoPackage(player)) {
+            NekoPackageItem nekoPackageItem = (NekoPackageItem) NekoPackageItemToolsManager.getNekoPackage(player).getItem();
             NbtCompound nbt = stack.getOrCreateNbt();
             int current = nbt.getInt(STATE_KEY);
             int gained = Math.min(STRENGTH_PER_HIT_STATE, MAX_STRENGTH_STATE - current);

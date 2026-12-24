@@ -1,9 +1,10 @@
 package com.nekoadventure.impl.item.nekoItem.attackTypeItem.attackItems;
 
-import com.nekoadventure.impl.client.ShiftKeyHelper;
+import com.nekoadventure.api.tool.ShiftKeyHelper;
+import com.nekoadventure.api.tool.itemApart.NekoPackageItemToolsManager;
 import com.nekoadventure.impl.entity.ModEntities;
 import com.nekoadventure.impl.entity.missile.MissileEntity;
-import com.nekoadventure.impl.item.nekoItem.attackTypeItem.AbstractNekoAttackItem;
+import com.nekoadventure.api.item.nekoItem.attacktypeItem.AbstractNekoAttackItem;
 import com.nekoadventure.impl.item.other.NekoPackageItem;
 import com.nekoadventure.impl.other.itemApart.NekoPackageDataManager;
 import com.nekoadventure.impl.other.mobApart.AttackTypes;
@@ -41,8 +42,8 @@ public class SpiritSiphon extends AbstractNekoAttackItem {
         if (isUnFinishedNekoPackageCooldown(player)) {return;}
         int range=0;
         double damage=0;
-        if (NekoPackageItem.isCanUseNekoPackage(player)) {
-            NekoPackageItem nekoPackage = (NekoPackageItem) NekoPackageItem.getNekoPackage(player).getItem();
+        if (NekoPackageItemToolsManager.isCanUseNekoPackage(player)) {
+            NekoPackageItem nekoPackage = (NekoPackageItem) NekoPackageItemToolsManager.getNekoPackage(player).getItem();
             damage=nekoPackage.getStrength(player);
             range= (int) nekoPackage.getAttackRange(player);
         }
@@ -81,7 +82,7 @@ public class SpiritSiphon extends AbstractNekoAttackItem {
         double attackSpeed = finalData != null ? finalData[3] : 0;
         int cooldown = (int) (240 - (attackSpeed / NekoPackageDataManager.MAX_ATTACK_SPEED) * 240);
         cooldown = Math.max(80, Math.min(240, cooldown));
-        player.getItemCooldownManager().set(NekoPackageItem.getNekoPackage(player).getItem(), cooldown);
+        player.getItemCooldownManager().set(NekoPackageItemToolsManager.getNekoPackage(player).getItem(), cooldown);
     }
     @Nullable
     private LivingEntity getDeadEntity(PlayerEntity player, double range) {

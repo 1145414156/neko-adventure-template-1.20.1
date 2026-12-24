@@ -1,8 +1,7 @@
 package com.nekoadventure.api.block.specialroomblock;
 
-import com.nekoadventure.api.tool.NekoAdventureConstants;
-import com.nekoadventure.api.tool.mazeapart.MazeBlockToolManager;
-import com.nekoadventure.api.tool.mazeapart.MazeDataManager;
+import com.nekoadventure.api.tool.mazeApart.MazeBlockToolManager;
+import com.nekoadventure.api.tool.mazeApart.MazeDataManager;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.LivingEntity;
@@ -107,8 +106,8 @@ public abstract class AbstractBossRoomBlock extends AbstractRoomBlock {
     }
 
     private Identifier getRandomRoomPath(World world){
-        List<String> allMobPath=new ArrayList<>();
-        if (world != null) {
+        List<Identifier> allRoomPath=new ArrayList<>();
+        if (world instanceof ServerWorld serverWorld) {
             MazeDataManager mazeDataManager = MazeDataManager.get(world);
             int level = 1;
             if (mazeDataManager != null) {
@@ -116,27 +115,20 @@ public abstract class AbstractBossRoomBlock extends AbstractRoomBlock {
             }
             RegistryKey<World> worldKey = world.getRegistryKey();
             String dimensionPath = worldKey.getValue().getPath();
-            String path = dimensionPath + "/specific_room" +"/boss_room"+ "/room" + "/level/" + level + "/room"+1;
-            if (world instanceof ServerWorld serverWorld) {
-                StructureTemplateManager structureManager = serverWorld.getStructureTemplateManager();
-                Optional<StructureTemplate> optional = structureManager.getTemplate(new Identifier(NekoAdventureConstants.MOD_ID, path));
-                for (int i = 1; optional.isPresent(); i++){
-                    if (i==1){
-                        continue;
-                    }
-                    allMobPath.add(path);
-                    path=dimensionPath + "/specific_room" +"/boss_room"+ "/room" + "/level/" + level + "/room"+i;
-                    optional = structureManager.getTemplate(new Identifier(NekoAdventureConstants.MOD_ID, path));
+            String basePath = dimensionPath + "/specific_room" +"/boss_room"+ "/room" + "/level/" + level + "/room";
+            //结构文件夹的命名空间不固定，按优先级跨命名空间查找 boss_room 结构系列
+            for (int i = 1; ; i++) {
+                Identifier roomPath = MazeBlockToolManager.findStructureId(serverWorld, basePath + i);
+                if (roomPath == null) {
+                    break;
                 }
+                allRoomPath.add(roomPath);
             }
         }
-        String finalPath;
-        try {
-            finalPath=allMobPath.get(Random.create().nextInt(allMobPath.size()));
-        } catch (Exception e) {
+        if (allRoomPath.isEmpty()) {
             throw new RuntimeException(new RuntimeException("boss_room file is illegal"));
         }
-        return new Identifier(NekoAdventureConstants.MOD_ID,finalPath);
+        return allRoomPath.get(Random.create().nextInt(allRoomPath.size()));
     }
 
     private List<PlayerEntity> getPlayersInRange(World world, BlockPos pos) {

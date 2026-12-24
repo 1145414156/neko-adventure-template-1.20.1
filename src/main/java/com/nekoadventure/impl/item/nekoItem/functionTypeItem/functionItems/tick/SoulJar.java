@@ -1,7 +1,7 @@
 package com.nekoadventure.impl.item.nekoItem.functionTypeItem.functionItems.tick;
 
 import com.nekoadventure.impl.item.ModItems;
-import com.nekoadventure.impl.item.nekoItem.functionTypeItem.functionItems.AbstractNekoFunctionItem;
+import com.nekoadventure.api.item.nekoItem.functionItem.AbstractNekoFunctionItem;
 import com.nekoadventure.impl.other.itemApart.NekoPackageDataManager;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.decoration.ArmorStandEntity;

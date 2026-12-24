@@ -1,5 +1,6 @@
 package com.nekoadventure.impl.item.soulItem;
 
+import com.nekoadventure.api.item.soulItem.AbstractSoulPoolItem;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.text.Text;
@@ -8,7 +9,7 @@ import net.minecraft.util.Formatting;
 import java.util.ArrayList;
 import java.util.List;
 
-public class GetApartPoolSoul extends AbstractSoulPoolItem{
+public class GetApartPoolSoul extends AbstractSoulPoolItem {
 
     public GetApartPoolSoul(Settings settings, int maxCharge) {
         super(settings, maxCharge);

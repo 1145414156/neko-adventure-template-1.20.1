@@ -1,7 +1,7 @@
 package com.nekoadventure.impl.network.maze;
 
 import com.nekoadventure.api.screenfx.ScreenBlackEffectPacket;
-import com.nekoadventure.api.tool.mazeapart.PlayerBlackScreenState;
+import com.nekoadventure.api.tool.mazeApart.PlayerBlackScreenState;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;

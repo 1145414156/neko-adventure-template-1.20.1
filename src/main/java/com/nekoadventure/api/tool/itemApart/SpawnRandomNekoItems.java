@@ -1,8 +1,7 @@
-package com.nekoadventure.impl.other.itemApart;
+package com.nekoadventure.api.tool.itemApart;
 
 import com.nekoadventure.api.tool.NekoAdventureConstants;
 import com.nekoadventure.api.block.specialroomblock.*;
-import com.nekoadventure.impl.item.ModItems;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.registry.RegistryKeys;
@@ -17,6 +16,11 @@ import java.util.List;
 import java.util.Random;
 import java.util.Set;
 import java.util.stream.Collectors;
+
+//这个类的作用是为其他道具生成提供概率
+//通过获取tag来保证跨模组也能进行兼容共同生成
+//当然，如果需要加入后续兼容，则需要将自己的tag也打入 neko-adventure 命名空间
+//你也可以通过继承这个类来实现生成自己模组类的自定义道具池(不过你就得写挺多代码了)
 
 public class SpawnRandomNekoItems {
     public final int[] ALL_POOL_PROBABILITIES_HEIGHT = {70, 20, 8, 2};
@@ -91,9 +95,6 @@ public class SpawnRandomNekoItems {
         List<Item> candidates = pool.stream()
                 .filter(item -> new ItemStack(item).getRarity() == selectedRarity)
                 .toList();
-        if (candidates.isEmpty()) {
-            return ModItems.BINDING_SOUL_SUBSTANCE.getDefaultStack();
-        }
 
         Item selected = candidates.get(RANDOM.nextInt(candidates.size()));
         return new ItemStack(selected);

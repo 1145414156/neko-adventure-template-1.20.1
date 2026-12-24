@@ -1,17 +1,19 @@
 package com.nekoadventure.impl.item.nekoItem.attackTypeItem.attackItems;
 
-import com.nekoadventure.impl.client.ShiftKeyHelper;
+import com.nekoadventure.api.tool.ShiftKeyHelper;
+import com.nekoadventure.api.tool.itemApart.NekoPackageItemToolsManager;
 import com.nekoadventure.impl.entity.ModEntities;
 import com.nekoadventure.impl.entity.missile.MissileEntity;
 import com.nekoadventure.impl.item.ModItems;
-import com.nekoadventure.impl.item.nekoItem.AbstractNekoItem;
-import com.nekoadventure.impl.item.nekoItem.attackTypeItem.AbstractNekoAttackItem;
+import com.nekoadventure.api.item.nekoItem.AbstractNekoItem;
+import com.nekoadventure.api.item.nekoItem.attacktypeItem.AbstractNekoAttackItem;
 import com.nekoadventure.impl.item.other.NekoPackageItem;
 import com.nekoadventure.impl.other.itemApart.NekoPackageDataManager;
 import com.nekoadventure.impl.other.mobApart.AttackTypes;
-import com.nekoadventure.impl.other.mobApart.MissileModelType;
-import com.nekoadventure.impl.other.mobApart.attackType.AttackTargetSelector;
-import com.nekoadventure.impl.other.mobApart.attackType.AttackType;
+import com.nekoadventure.api.entity.missile.AbstractMissileEntity;
+import com.nekoadventure.api.entity.missile.MissileModelType;
+import com.nekoadventure.api.entity.missile.attackType.AttackTargetSelector;
+import com.nekoadventure.api.entity.missile.attackType.AttackType;
 import net.minecraft.client.item.TooltipContext;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
@@ -40,8 +42,8 @@ public class Zenith extends AbstractNekoAttackItem {
         if (isUnFinishedCooldown(player)) {return;}
         double range = 2;
         double damage = 2;
-        if (NekoPackageItem.isCanUseNekoPackage(player)) {
-            NekoPackageItem nekoPackage = (NekoPackageItem) NekoPackageItem.getNekoPackage(player).getItem();
+        if (NekoPackageItemToolsManager.isCanUseNekoPackage(player)) {
+            NekoPackageItem nekoPackage = (NekoPackageItem) NekoPackageItemToolsManager.getNekoPackage(player).getItem();
             range=nekoPackage.getAttackRange(player);
             damage=nekoPackage.getStrength(player);
         }
@@ -59,12 +61,12 @@ public class Zenith extends AbstractNekoAttackItem {
         missileEntity.setPitch(player.getPitch());
         player.getWorld().spawnEntity(missileEntity);
 
-        if (NekoPackageItem.isCanUseNekoPackage(player)) {
-            NekoPackageItem nekoPackage = (NekoPackageItem) NekoPackageItem.getNekoPackage(player).getItem();
-            if(nekoPackage.isHaveNekoItem(NekoPackageItem.getNekoPackage(player), ModItems.EXPOSED_WIRE)){
+        if (NekoPackageItemToolsManager.isCanUseNekoPackage(player)) {
+            NekoPackageItem nekoPackage = (NekoPackageItem) NekoPackageItemToolsManager.getNekoPackage(player).getItem();
+            if(nekoPackage.isHaveNekoItem(NekoPackageItemToolsManager.getNekoPackage(player), ModItems.EXPOSED_WIRE)){
                 specialAttackWithMore(player, range, damage,yaw);
             }
-            ArrayList<AbstractNekoItem> attackItems=NekoPackageItem.getNekoItems(NekoPackageItem.getNekoPackage(player),true,3);
+            ArrayList<AbstractNekoItem> attackItems=NekoPackageItem.getNekoItems(NekoPackageItemToolsManager.getNekoPackage(player),true,3);
             if (attackItems.get(attackItems.size()-2).equals(ModItems.ZENITH)) {
                 specialAttackWithMore(player, range, damage,yaw);
             }
@@ -74,7 +76,7 @@ public class Zenith extends AbstractNekoAttackItem {
         double attackSpeed = finalData != null ? finalData[3] : 0;
         int cooldown = (int) (60 - (attackSpeed / NekoPackageDataManager.MAX_ATTACK_SPEED) * 120);
         cooldown = Math.max(4, Math.min(60, cooldown));
-        player.getItemCooldownManager().set(NekoPackageItem.getNekoPackage(player).getItem(), cooldown);
+        player.getItemCooldownManager().set(NekoPackageItemToolsManager.getNekoPackage(player).getItem(), cooldown);
     }
 
     private void specialAttackWithMore(PlayerEntity player, double range, double damage, float yaw) {
@@ -96,15 +98,15 @@ public class Zenith extends AbstractNekoAttackItem {
     }
 
     @Override
-    public void changeOffAttackType(PlayerEntity player,MissileEntity missile ,float yaw) {
+    public void changeOffAttackType(PlayerEntity player,AbstractMissileEntity missile ,float yaw) {
         double range = 2;
         double damage = 2;
-        if (NekoPackageItem.isCanUseNekoPackage(player)) {
-            NekoPackageItem nekoPackage = (NekoPackageItem) NekoPackageItem.getNekoPackage(player).getItem();
+        if (NekoPackageItemToolsManager.isCanUseNekoPackage(player)) {
+            NekoPackageItem nekoPackage = (NekoPackageItem) NekoPackageItemToolsManager.getNekoPackage(player).getItem();
             range=nekoPackage.getAttackRange(player);
             damage=nekoPackage.getStrength(player);
             double attackSpeed=-nekoPackage.getAttackSpeed(player)*5/8+20;
-            ArrayList<AbstractNekoItem> attackItems=NekoPackageItem.getNekoItems(NekoPackageItem.getNekoPackage(player),true,3);
+            ArrayList<AbstractNekoItem> attackItems=NekoPackageItem.getNekoItems(NekoPackageItemToolsManager.getNekoPackage(player),true,3);
             if (attackItems.get(attackItems.size()-1).equals(ModItems.MISSILE)) {
                 if (missile.age > 62) {
                     if (canExecute(player, missile,(int) attackSpeed)) {
@@ -136,7 +138,7 @@ public class Zenith extends AbstractNekoAttackItem {
         }
     }
 
-    private void specialAttackWithMissile(PlayerEntity player, MissileEntity missile, double range, double damage) {
+    private void specialAttackWithMissile(PlayerEntity player, AbstractMissileEntity missile, double range, double damage) {
         for (int i=0;i<4;i++) {
             range=range/2;
             MissileEntity missileEntity = getMissileEntity(missile, range, damage,player);

@@ -2,7 +2,7 @@ package com.nekoadventure.impl.block.blockentity.other;
 
 import com.nekoadventure.impl.block.blockentity.ModBlockEntityTypes;
 import com.nekoadventure.api.block.specialroomblock.AbstractRoomBlock;
-import com.nekoadventure.impl.other.itemApart.SpawnRandomNekoItems;
+import com.nekoadventure.api.tool.itemApart.SpawnRandomNekoItems;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.item.ItemStack;

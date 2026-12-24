@@ -1,8 +1,9 @@
 package com.nekoadventure.impl.other.mobApart.attackType;
 
 import com.nekoadventure.api.screenfx.ScreenEffects;
-import com.nekoadventure.impl.entity.missile.MissileEntity;
-import com.nekoadventure.impl.other.mobApart.MissileModelType;
+import com.nekoadventure.api.entity.missile.AbstractMissileEntity;
+import com.nekoadventure.api.entity.missile.attackType.AttackType;
+import com.nekoadventure.api.entity.missile.MissileModelType;
 import com.nekoadventure.impl.particle.ModParticleTypes;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
@@ -19,7 +20,7 @@ import java.util.List;
 public class MissileAttackType extends AttackType {
 
     @Override
-    public void executeMovement(MissileEntity entity, double range, double speed) {
+    public void executeMovement(AbstractMissileEntity entity, double range, double speed) {
         int t = entity.age - 1;
         if (t == 0) {
             LivingEntity markedEntity = findNearestTarget(entity, range);

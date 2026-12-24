@@ -1,6 +1,7 @@
 package com.nekoadventure.impl.item.soulItem;
 
-import com.nekoadventure.impl.other.itemApart.SpawnRandomNekoItems;
+import com.nekoadventure.api.item.soulItem.AbstractSoulPoolItem;
+import com.nekoadventure.api.tool.itemApart.SpawnRandomNekoItems;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.registry.Registries;
@@ -13,7 +14,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
-public class GetTreasurePoolSoul extends AbstractSoulPoolItem{
+public class GetTreasurePoolSoul extends AbstractSoulPoolItem {
     public GetTreasurePoolSoul(Settings settings, int maxCharge) {
         super(settings, maxCharge);
         text= Text.literal("使用时，提取出道具池中涉及到宝箱池的道具").formatted(Formatting.GOLD);

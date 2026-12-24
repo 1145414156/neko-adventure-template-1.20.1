@@ -1,7 +1,8 @@
 package com.nekoadventure.impl.item.nekoItem.attackTypeItem.specificItems;
 
-import com.nekoadventure.impl.client.ShiftKeyHelper;
-import com.nekoadventure.impl.item.nekoItem.attackTypeItem.AbstractNekoSpecificItem;
+import com.nekoadventure.api.tool.ShiftKeyHelper;
+import com.nekoadventure.api.item.nekoItem.attacktypeItem.AbstractNekoSpecificItem;
+import com.nekoadventure.api.tool.itemApart.NekoPackageItemToolsManager;
 import com.nekoadventure.impl.item.other.NekoPackageItem;
 import net.minecraft.client.item.TooltipContext;
 import net.minecraft.entity.LivingEntity;
@@ -26,8 +27,8 @@ public class Cullet extends AbstractNekoSpecificItem {
     @Override
     public void applySpecificItem(PlayerEntity owner, LivingEntity target) {
         double strength = 1;
-        if (NekoPackageItem.isCanUseNekoPackage(owner)) {
-            NekoPackageItem nekoPackage = (NekoPackageItem) NekoPackageItem.getNekoPackage(owner).getItem();
+        if (NekoPackageItemToolsManager.isCanUseNekoPackage(owner)) {
+            NekoPackageItem nekoPackage = (NekoPackageItem) NekoPackageItemToolsManager.getNekoPackage(owner).getItem();
             strength = nekoPackage.getStrength(owner);
         }
         int a= (int) strength;

@@ -3,7 +3,7 @@ package com.nekoadventure.impl.datagen.recipe;
 import com.nekoadventure.api.tool.NekoAdventureConstants;
 import com.nekoadventure.impl.datagen.tags.ModItemTagsProvider;
 import com.nekoadventure.impl.item.ModItems;
-import com.nekoadventure.impl.other.itemApart.SpawnRandomNekoItems;
+import com.nekoadventure.api.tool.itemApart.SpawnRandomNekoItems;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricRecipeProvider;
 import net.minecraft.data.server.recipe.RecipeJsonProvider;

@@ -1,7 +1,7 @@
 package com.nekoadventure.api.screenfx;
 
 import com.nekoadventure.api.tool.NekoAdventureConstants;
-import com.nekoadventure.api.tool.mazeapart.PlayerBlackScreenState;
+import com.nekoadventure.api.tool.mazeApart.PlayerBlackScreenState;
 import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.network.PacketByteBuf;

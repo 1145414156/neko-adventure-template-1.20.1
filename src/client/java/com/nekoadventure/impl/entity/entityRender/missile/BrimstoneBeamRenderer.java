@@ -1,7 +1,7 @@
 package com.nekoadventure.impl.entity.entityRender.missile;
 
 import com.nekoadventure.impl.entity.missile.MissileEntity;
-import com.nekoadventure.impl.other.mobApart.MissileModelType;
+import com.nekoadventure.api.entity.missile.MissileModelType;
 import net.minecraft.client.render.LightmapTextureManager;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.VertexConsumer;

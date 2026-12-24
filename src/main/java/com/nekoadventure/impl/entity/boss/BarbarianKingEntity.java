@@ -4,13 +4,14 @@ package com.nekoadventure.impl.entity.boss;
 import com.nekoadventure.api.screenfx.ScreenEffects;
 import com.nekoadventure.impl.effect.ModStatusEffects;
 import com.nekoadventure.impl.entity.ModEntities;
+import com.nekoadventure.api.entity.missile.AbstractMissileEntity;
 import com.nekoadventure.impl.entity.missile.MissileEntity;
 import com.nekoadventure.impl.item.ModItems;
-import com.nekoadventure.impl.other.itemApart.SpawnRandomSoulItems;
+import com.nekoadventure.api.tool.itemApart.SpawnRandomSoulItems;
 import com.nekoadventure.impl.other.mobApart.AttackTypes;
-import com.nekoadventure.impl.other.mobApart.BulletEffectHandler;
-import com.nekoadventure.impl.other.mobApart.MissileModelType;
-import com.nekoadventure.impl.other.mobApart.attackType.AttackType;
+import com.nekoadventure.api.entity.missile.BulletEffectHandler;
+import com.nekoadventure.api.entity.missile.MissileModelType;
+import com.nekoadventure.api.entity.missile.attackType.AttackType;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.BlockState;
@@ -305,7 +306,10 @@ public class BarbarianKingEntity extends HostileEntity implements Monster, Bulle
     }
 
     @Override
-    public void applyBulletEffect(MissileEntity bullet){
+    public void applyBulletEffect(AbstractMissileEntity rawBullet){
+        if (!(rawBullet instanceof MissileEntity bullet)) {
+            return;
+        }
         if (bullet.getFlag()==1){
             bullet.setPitch(bullet.getPitch()+ (float) 135 /bullet.getTime());
             if (bullet.getOwner()==this&&(bullet.entityCheckCollision()||bullet.blockCheckCollision())){

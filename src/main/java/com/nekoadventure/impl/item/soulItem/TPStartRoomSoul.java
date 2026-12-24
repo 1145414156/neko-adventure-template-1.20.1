@@ -1,8 +1,9 @@
 package com.nekoadventure.impl.item.soulItem;
 
-import com.nekoadventure.api.tool.mazeapart.MazeBlockToolManager;
+import com.nekoadventure.api.item.soulItem.AbstractSoulItem;
+import com.nekoadventure.api.tool.mazeApart.MazeBlockToolManager;
 import com.nekoadventure.impl.effect.ModStatusEffects;
-import com.nekoadventure.api.tool.mazeapart.MazeDataManager;
+import com.nekoadventure.api.tool.mazeApart.MazeDataManager;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.world.ServerWorld;
@@ -10,7 +11,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
-public class TPStartRoomSoul extends AbstractSoulItem{
+public class TPStartRoomSoul extends AbstractSoulItem {
     public TPStartRoomSoul(Settings settings, int maxCharge) {
         super(settings, maxCharge);
         text= Text.of("使用时，如果玩家没有“迷宫诅咒”和“boss战”效果，则传送回该层房间开始点(如果可以)");

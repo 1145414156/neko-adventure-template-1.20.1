@@ -1,8 +1,7 @@
-package com.nekoadventure.impl.other.mobApart.attackType;
+package com.nekoadventure.api.entity.missile.attackType;
 
-import com.nekoadventure.impl.entity.missile.MissileEntity;
-import com.nekoadventure.impl.item.nekoItem.AbstractNekoItem;
-import com.nekoadventure.impl.item.other.NekoPackageItem;
+import com.nekoadventure.api.entity.missile.AbstractMissileEntity;
+import com.nekoadventure.api.entity.missile.MissileHooks;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.util.math.Box;
@@ -14,13 +13,28 @@ import java.util.List;
 //弹幕的运动逻辑基类，写自定义运动继承这个就行了
 public abstract class AttackType {
 
-    public abstract void executeMovement(MissileEntity entity, double range, double speed);
-    protected void lazyMovement(MissileEntity entity) {
+    public abstract void executeMovement(AbstractMissileEntity entity, double range, double speed);
+
+    /**
+     * 是否完全无视方块碰撞（不判定命中，也不会被方块销毁）
+     */
+    public boolean canPassThroughBlocks() {
+        return false;
+    }
+
+    /**
+     * 撞击方块后是否不销毁弹幕（例如吸附型弹幕需要停下来继续生效）
+     */
+    public boolean survivesBlockCollision() {
+        return false;
+    }
+
+    protected void lazyMovement(AbstractMissileEntity entity) {
         entity.setVelocity(entity.getVelocity().add(0, 0.1, 0));
         entity.setVelocity(entity.getVelocity().add(0, -0.1, 0));
     }
 
-    protected void followOwnerMovement(MissileEntity missile) {
+    protected void followOwnerMovement(AbstractMissileEntity missile) {
         if (missile.getOwner() == null) return;
 
         Vec3d currentOwnerPos = missile.getOwner().getPos();
@@ -34,27 +48,12 @@ public abstract class AttackType {
         lazyMovement(missile);
     }
 
-    protected void bulletMovement(MissileEntity entity, double speed) {
+    protected void bulletMovement(AbstractMissileEntity entity, double speed) {
         if (entity.getRealOwner() instanceof PlayerEntity player) {
-            float initialYaw = entity.getInitialYaw();
-            if (NekoPackageItem.isCanUseNekoPackage(player)) {
-                List<AbstractNekoItem> attackItems = NekoPackageItem.getNekoItems(NekoPackageItem.getNekoPackage(player),
-                        true, 0);
-                int count = 0;
-                float addYaw = initialYaw;
-                int alive = entity.age - 1;
-                for (int l = attackItems.size() - 1; l >= 0; l--) {
-                    AbstractNekoItem attackItem = attackItems.get(l);
-                    if (attackItem.getCalculateYaw(alive, entity.getTime()) != 114514) {
-                        addYaw += (attackItem.getCalculateYaw(alive, entity.getTime()));
-                        count++;
-                        if (count >= 3) {
-                            entity.setYaw(addYaw);
-                            break;
-                        }
-                    }
-                }
-
+            //主模组（纸盒攻击道具）的偏转逻辑通过钩子注入，附属模组默认不偏转
+            Float yawOverride = MissileHooks.getBulletYaw(entity, player);
+            if (yawOverride != null) {
+                entity.setYaw(yawOverride);
             }
         }
         Vec3d direction = Vec3d.fromPolar(entity.getPitch(), entity.getYaw()).normalize();
@@ -63,11 +62,12 @@ public abstract class AttackType {
         entity.addVelocity(velocityDelta.x, velocityDelta.y, velocityDelta.z);
     }
 
-    protected void gravityMovement(MissileEntity entity) {
+    protected void gravityMovement(AbstractMissileEntity entity) {
         entity.addVelocity(0, -0.1, 0);
     }
+
     @Nullable
-    protected LivingEntity findNearestTarget(MissileEntity entity, double range) {
+    protected LivingEntity findNearestTarget(AbstractMissileEntity entity, double range) {
         List<LivingEntity> candidates = findTargets(entity, entity.getBoundingBox().expand(range));
         LivingEntity nearest = null;
         double minSq = Double.MAX_VALUE;
@@ -82,22 +82,23 @@ public abstract class AttackType {
     }
 
     @Nullable
-    protected LivingEntity findRandomTarget(MissileEntity entity, double range) {
+    protected LivingEntity findRandomTarget(AbstractMissileEntity entity, double range) {
         List<LivingEntity> candidates = findTargets(entity, entity.getBoundingBox().expand(range));
         if (candidates.isEmpty()) {
             return null;
         }
         return candidates.get(entity.getWorld().getRandom().nextInt(candidates.size()));
     }
-    protected List<LivingEntity> findTargets(MissileEntity entity, Box box) {
+
+    protected List<LivingEntity> findTargets(AbstractMissileEntity entity, Box box) {
         return AttackTargetSelector.findTargets(entity, box);
     }
 
-    protected boolean entityCollision(MissileEntity entity) {
+    protected boolean entityCollision(AbstractMissileEntity entity) {
         return entity.entityCheckCollision();
     }
 
-    protected boolean blockCollision(MissileEntity entity) {
+    protected boolean blockCollision(AbstractMissileEntity entity) {
         return entity.blockCheckCollision();
     }
 }

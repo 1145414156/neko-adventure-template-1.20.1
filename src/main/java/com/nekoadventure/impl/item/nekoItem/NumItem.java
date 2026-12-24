@@ -1,5 +1,7 @@
 package com.nekoadventure.impl.item.nekoItem;
 
+import com.nekoadventure.api.item.nekoItem.AbstractNekoItem;
+
 public class NumItem extends AbstractNekoItem {
     public NumItem(Settings settings, double health, double strength, double speed, double attackSpeed,double attackRange,double attackMultiplier,double attackSpeedMultiplier) {
         super(settings.maxCount(1));

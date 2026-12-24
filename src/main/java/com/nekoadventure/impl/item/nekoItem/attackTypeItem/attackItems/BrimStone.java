@@ -2,17 +2,19 @@ package com.nekoadventure.impl.item.nekoItem.attackTypeItem.attackItems;
 
 import com.nekoadventure.api.screenfx.ScreenEffects;
 import com.nekoadventure.api.tool.NekoAdventureConstants;
-import com.nekoadventure.impl.client.ShiftKeyHelper;
+import com.nekoadventure.api.tool.ShiftKeyHelper;
+import com.nekoadventure.api.tool.itemApart.NekoPackageItemToolsManager;
 import com.nekoadventure.impl.entity.ModEntities;
 import com.nekoadventure.impl.entity.missile.MissileEntity;
 import com.nekoadventure.impl.item.ModItems;
-import com.nekoadventure.impl.item.nekoItem.AbstractNekoItem;
-import com.nekoadventure.impl.item.nekoItem.attackTypeItem.AbstractNekoAttackItem;
+import com.nekoadventure.api.item.nekoItem.AbstractNekoItem;
+import com.nekoadventure.api.item.nekoItem.attacktypeItem.AbstractNekoAttackItem;
 import com.nekoadventure.impl.item.other.NekoPackageItem;
 import com.nekoadventure.impl.other.itemApart.NekoPackageDataManager;
 import com.nekoadventure.impl.other.mobApart.AttackTypes;
-import com.nekoadventure.impl.other.mobApart.MissileModelType;
-import com.nekoadventure.impl.other.mobApart.attackType.AttackType;
+import com.nekoadventure.api.entity.missile.AbstractMissileEntity;
+import com.nekoadventure.api.entity.missile.MissileModelType;
+import com.nekoadventure.api.entity.missile.attackType.AttackType;
 import com.nekoadventure.impl.sound.ModSoundEvents;
 import net.minecraft.client.item.TooltipContext;
 import net.minecraft.entity.Entity;
@@ -43,8 +45,8 @@ public class BrimStone extends AbstractNekoAttackItem {
         World world=player.getWorld();
         int range=0;
         double damage=0;
-        if (NekoPackageItem.isCanUseNekoPackage(player)) {
-            NekoPackageItem nekoPackage = (NekoPackageItem) NekoPackageItem.getNekoPackage(player).getItem();
+        if (NekoPackageItemToolsManager.isCanUseNekoPackage(player)) {
+            NekoPackageItem nekoPackage = (NekoPackageItem) NekoPackageItemToolsManager.getNekoPackage(player).getItem();
             damage=nekoPackage.getStrength(player);
             range= (int) nekoPackage.getAttackRange(player);
         }
@@ -95,10 +97,10 @@ public class BrimStone extends AbstractNekoAttackItem {
         double attackSpeed = finalData != null ? finalData[3] : 0;
         int cooldown = (int) (200 - (attackSpeed / NekoPackageDataManager.MAX_ATTACK_SPEED) * 200);
         cooldown = Math.max(60, Math.min(200, cooldown));
-        player.getItemCooldownManager().set(NekoPackageItem.getNekoPackage(player).getItem(), cooldown);
+        player.getItemCooldownManager().set(NekoPackageItemToolsManager.getNekoPackage(player).getItem(), cooldown);
     }
     @Override
-    public void changeOffAttackType(PlayerEntity player,MissileEntity missile,float yaw) {
+    public void changeOffAttackType(PlayerEntity player,AbstractMissileEntity missile,float yaw) {
             World world=player.getWorld();
             double damage=1;
             double attackRange = 3;
@@ -107,11 +109,11 @@ public class BrimStone extends AbstractNekoAttackItem {
                     missile.getBoundingBox().expand(8),
                     entity-> Objects.equals(entity.getOwner(), missile) && AttackTypes.BRIMSTONE.equals(entity.getAttackType())
             );
-        if (NekoPackageItem.isCanUseNekoPackage(player)) {
-            NekoPackageItem nekoPackage = (NekoPackageItem) NekoPackageItem.getNekoPackage(player).getItem();
+        if (NekoPackageItemToolsManager.isCanUseNekoPackage(player)) {
+            NekoPackageItem nekoPackage = (NekoPackageItem) NekoPackageItemToolsManager.getNekoPackage(player).getItem();
             damage=nekoPackage.getStrength(player);
             attackRange = nekoPackage.getAttackRange(player);
-            ArrayList<AbstractNekoItem> attackItems=NekoPackageItem.getNekoItems(NekoPackageItem.getNekoPackage(player),true,3);
+            ArrayList<AbstractNekoItem> attackItems=NekoPackageItem.getNekoItems(NekoPackageItemToolsManager.getNekoPackage(player),true,3);
             if (attackItems.get(attackItems.size()-1).equals(ModItems.BRIMSTONE)) return;
             if (attackItems.get(attackItems.size()-1).equals(ModItems.MISSILE)) {
                 if (missile.age == 63&&brimStones.size()<=12) {
@@ -145,7 +147,7 @@ public class BrimStone extends AbstractNekoAttackItem {
         }
     }
 
-    private void specialAttackWithMissile(PlayerEntity player, MissileEntity missile, World world, double damage) {
+    private void specialAttackWithMissile(PlayerEntity player, AbstractMissileEntity missile, World world, double damage) {
         double range= Math.min(missile.getRange(), 12);
         double spacing = 1.0;
         double cubeSize = 0.5;
@@ -173,9 +175,9 @@ public class BrimStone extends AbstractNekoAttackItem {
                 SoundCategory.PLAYERS, 1.0F, 1.0F);
     }
 
-    private float getCalculateYawFromNekoItems(PlayerEntity player,MissileEntity missile,int t) {
-        if (NekoPackageItem.isCanUseNekoPackage(player)) {
-            List<AbstractNekoItem> attackItems = NekoPackageItem.getNekoItems(NekoPackageItem.getNekoPackage(player), true, 0);
+    private float getCalculateYawFromNekoItems(PlayerEntity player,AbstractMissileEntity missile,int t) {
+        if (NekoPackageItemToolsManager.isCanUseNekoPackage(player)) {
+            List<AbstractNekoItem> attackItems = NekoPackageItem.getNekoItems(NekoPackageItemToolsManager.getNekoPackage(player), true, 0);
             int count=0;
             float addYaw=0;
             for(int l=attackItems.size()-1;l>=0;l--){
@@ -230,7 +232,7 @@ public class BrimStone extends AbstractNekoAttackItem {
 
         return  missile;
     }
-    private @NotNull MissileEntity getMissileEntity(MissileEntity owner, double range, double damage, PlayerEntity realOwner) {
+    private @NotNull MissileEntity getMissileEntity(AbstractMissileEntity owner, double range, double damage, PlayerEntity realOwner) {
         AttackType brimstoneType = AttackTypes.BRIMSTONE;
         int time=owner.getTime()<=10? 3:30;
         MissileEntity missile= new MissileEntity(ModEntities.MISSILE,

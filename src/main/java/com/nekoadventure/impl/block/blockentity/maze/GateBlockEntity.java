@@ -1,7 +1,7 @@
 package com.nekoadventure.impl.block.blockentity.maze;
 
 import com.nekoadventure.api.block.blockentity.maze.AbstractGateBlockEntity;
-import com.nekoadventure.api.tool.mazeapart.MazeBlockToolManager;
+import com.nekoadventure.api.tool.mazeApart.MazeBlockToolManager;
 import com.nekoadventure.impl.block.blockentity.ModBlockEntityTypes;
 import com.nekoadventure.impl.effect.ModStatusEffects;
 import net.minecraft.block.BlockState;

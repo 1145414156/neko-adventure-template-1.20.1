@@ -1,6 +1,8 @@
 package com.nekoadventure.impl.other.mobApart.attackType;
 
-import com.nekoadventure.impl.entity.missile.MissileEntity;
+import com.nekoadventure.api.entity.missile.AbstractMissileEntity;
+import com.nekoadventure.api.entity.missile.attackType.AttackTargetSelector;
+import com.nekoadventure.api.entity.missile.attackType.AttackType;
 import com.nekoadventure.impl.other.mobApart.AttackTypes;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.util.math.Vec3d;
@@ -9,7 +11,12 @@ import java.util.List;
 
 public class SingularityAttackType extends AttackType {
     @Override
-    public void executeMovement(MissileEntity entity, double range, double speed) {
+    public boolean survivesBlockCollision() {
+        return true;
+    }
+
+    @Override
+    public void executeMovement(AbstractMissileEntity entity, double range, double speed) {
         if (blockCollision(entity) || entityCollision(entity)) {
             entity.setVelocity(Vec3d.ZERO);
             entity.setAttackType(AttackTypes.SINGULARITY_HOLD);
@@ -20,7 +27,7 @@ public class SingularityAttackType extends AttackType {
         bulletMovement(entity, entity.getSpeed());
     }
 
-    protected static void singularPull(MissileEntity entity, double range) {
+    protected static void singularPull(AbstractMissileEntity entity, double range) {
         if (range <= 0) {
             return;
         }

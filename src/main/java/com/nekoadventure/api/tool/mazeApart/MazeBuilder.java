@@ -1,4 +1,4 @@
-package com.nekoadventure.api.tool.mazeapart;
+package com.nekoadventure.api.tool.mazeApart;
 
 import com.nekoadventure.api.tool.NekoAdventureConstants;
 import net.minecraft.block.Block;
@@ -16,6 +16,9 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.World;
 
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 import java.util.Optional;
 import java.util.Random;
 
@@ -112,12 +115,17 @@ public abstract class MazeBuilder {
     }
 
     public int detectRoomDistanceByStructureName(World world) {
-        String DATA_NAMESPACE = NekoAdventureConstants.MOD_ID;
-        RegistryKey<World> worldKey = world.getRegistryKey();
-        String dimensionPath = worldKey.getValue().getPath();
-        Identifier structureId = new Identifier(DATA_NAMESPACE, dimensionPath + "/" + "level/" + "1-2/" + "start_room/" + "start1");
         if (!(world instanceof ServerWorld serverWorld)) {
             return 32;
+        }
+        RegistryKey<World> worldKey = world.getRegistryKey();
+        String dimensionPath = worldKey.getValue().getPath();
+        String structurePath = dimensionPath + "/level/1-2/start_room/start1";
+        //结构文件夹的命名空间不固定，按优先级跨命名空间查找
+        Identifier structureId = MazeBlockToolManager.findStructureId(serverWorld, structurePath);
+        if (structureId == null) {
+            NekoAdventureConstants.LOGGER.error("detect room distance by structure failed, structure not found: {}", structurePath);
+            return 8;
         }
         StructureTemplateManager templateManager = serverWorld.getStructureTemplateManager();
         Optional<StructureTemplate> optional = templateManager.getTemplate(structureId);
@@ -136,18 +144,33 @@ public abstract class MazeBuilder {
 
     private Identifier getPoolPath(World world) {
         int levelData = getLevelData(world);
-        String DATA_NAMESPACE = NekoAdventureConstants.MOD_ID;
-        RegistryKey<World> worldKey = world.getRegistryKey();
-        String dimensionPath = worldKey.getValue().getPath();
+        String dimensionPath = world.getRegistryKey().getValue().getPath();
+        String levelPath;
         //偶
         if (levelData % 2 == 0) {
-            int levelData1 = levelData - 1;
-            return new Identifier(DATA_NAMESPACE, dimensionPath+"/level/" + levelData1 + "-" + levelData + "/start_room/setting");
+            levelPath = (levelData - 1) + "-" + levelData;
         }
         //奇
         else {
-            int levelData1 = levelData + 1;
-            return new Identifier(DATA_NAMESPACE, dimensionPath+"/level/" + levelData + "-" + levelData1 + "/start_room/setting");
+            levelPath = levelData + "-" + (levelData + 1);
         }
+        String poolPath = dimensionPath + "/level/" + levelPath + "/start_room/setting";
+        if (world instanceof ServerWorld serverWorld) {
+            //模板池的命名空间同样不固定，遍历所有模板池按路径匹配
+            Registry<StructurePool> poolRegistry = serverWorld.getRegistryManager().get(RegistryKeys.TEMPLATE_POOL);
+            List<Identifier> candidates = new ArrayList<>();
+            for (RegistryKey<StructurePool> poolKey : poolRegistry.getKeys()) {
+                Identifier poolId = poolKey.getValue();
+                if (poolId.getPath().equals(poolPath)) {
+                    candidates.add(poolId);
+                }
+            }
+            if (!candidates.isEmpty()) {
+                candidates.sort(Comparator.comparing(Identifier::getNamespace, MazeBlockToolManager.namespacePriority(serverWorld)));
+                return candidates.get(0);
+            }
+        }
+        //找不到时返回维度命名空间下的路径，由调用方 containsId 检查并报错
+        return new Identifier(world.getRegistryKey().getValue().getNamespace(), poolPath);
     }
 }

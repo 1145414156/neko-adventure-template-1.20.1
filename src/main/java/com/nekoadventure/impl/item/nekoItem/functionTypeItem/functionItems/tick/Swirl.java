@@ -1,6 +1,6 @@
 package com.nekoadventure.impl.item.nekoItem.functionTypeItem.functionItems.tick;
 
-import com.nekoadventure.impl.item.nekoItem.functionTypeItem.functionItems.AbstractNekoFunctionItem;
+import com.nekoadventure.api.item.nekoItem.functionItem.AbstractNekoFunctionItem;
 import net.minecraft.text.Text;
 
 public class Swirl extends AbstractNekoFunctionItem {

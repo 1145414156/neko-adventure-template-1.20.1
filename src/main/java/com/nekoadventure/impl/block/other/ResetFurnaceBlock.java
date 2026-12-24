@@ -2,8 +2,8 @@ package com.nekoadventure.impl.block.other;
 
 import com.nekoadventure.impl.block.blockentity.other.ResetFurnaceBlockEntity;
 import com.nekoadventure.impl.item.ModItems;
-import com.nekoadventure.impl.item.nekoItem.AbstractNekoItem;
-import com.nekoadventure.impl.item.soulItem.AbstractSoulItem;
+import com.nekoadventure.api.item.nekoItem.AbstractNekoItem;
+import com.nekoadventure.api.item.soulItem.AbstractSoulItem;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockEntityProvider;
 import net.minecraft.block.BlockState;

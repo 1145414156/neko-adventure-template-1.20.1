@@ -1,6 +1,6 @@
-package com.nekoadventure.impl.item.nekoItem.functionTypeItem.functionItems;
+package com.nekoadventure.api.item.nekoItem.functionItem;
 
-import com.nekoadventure.impl.item.nekoItem.AbstractNekoItem;
+import com.nekoadventure.api.item.nekoItem.AbstractNekoItem;
 import net.minecraft.client.item.TooltipContext;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;

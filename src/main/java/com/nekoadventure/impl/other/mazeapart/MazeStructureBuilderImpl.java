@@ -1,11 +1,11 @@
 package com.nekoadventure.impl.other.mazeapart;
 
-import com.nekoadventure.api.tool.mazeapart.MazeStructureBuilder;
+import com.nekoadventure.api.tool.mazeApart.MazeStructureBuilder;
 import com.nekoadventure.impl.block.ModBlocks;
 import com.nekoadventure.api.block.specialroomblock.AbstractRoomBlock;
 import com.nekoadventure.impl.item.ModItems;
-import com.nekoadventure.impl.item.nekoItem.AbstractNekoItem;
-import com.nekoadventure.impl.item.soulItem.AbstractSoulItem;
+import com.nekoadventure.api.item.nekoItem.AbstractNekoItem;
+import com.nekoadventure.api.item.soulItem.AbstractSoulItem;
 import net.minecraft.block.Block;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;

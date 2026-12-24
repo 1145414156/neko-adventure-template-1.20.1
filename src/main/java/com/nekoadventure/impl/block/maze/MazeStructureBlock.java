@@ -3,8 +3,9 @@ package com.nekoadventure.impl.block.maze;
 import com.nekoadventure.api.tool.NekoAdventureConstants;
 import com.nekoadventure.impl.block.ModBlocks;
 import com.nekoadventure.impl.block.blockentity.maze.GateBlockEntity;
-import com.nekoadventure.api.tool.mazeapart.MazeDataManager;
-import com.nekoadventure.api.tool.mazeapart.MazePosNBTCompound;
+import com.nekoadventure.api.tool.mazeApart.MazeBlockToolManager;
+import com.nekoadventure.api.tool.mazeApart.MazeDataManager;
+import com.nekoadventure.api.tool.mazeApart.MazePosNBTCompound;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -13,17 +14,13 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.decoration.ArmorStandEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemPlacementContext;
-import net.minecraft.registry.RegistryKeys;
-import net.minecraft.registry.tag.TagKey;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.state.StateManager;
-import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
-import net.minecraft.world.dimension.DimensionType;
 
 import java.util.List;
 
@@ -131,10 +128,6 @@ public class MazeStructureBlock extends Block {
         };
     }
     private boolean isMazeDimension(ServerWorld world) {
-        TagKey<DimensionType> isMazeTag = TagKey.of(
-                RegistryKeys.DIMENSION_TYPE,
-                new Identifier(NekoAdventureConstants.MOD_ID, "is_maze")
-        );
-        return world.getDimensionEntry().isIn(isMazeTag);
+        return MazeBlockToolManager.isMazeDimension(world);
     }
 }

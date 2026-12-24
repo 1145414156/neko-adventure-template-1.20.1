@@ -1,16 +1,18 @@
 package com.nekoadventure.impl.item.other;
 
-import com.nekoadventure.api.tool.NekoAdventureConstants;
-import com.nekoadventure.impl.client.ShiftKeyHelper;
+import com.nekoadventure.api.item.other.AbstractNekoPackageItem;
+import com.nekoadventure.api.tool.ShiftKeyHelper;
+import com.nekoadventure.api.tool.itemApart.NekoPackageItemToolsManager;
+import com.nekoadventure.api.tool.mazeApart.MazeBlockToolManager;
 import com.nekoadventure.impl.entity.missile.MissileEntity;
 import com.nekoadventure.impl.item.ModItems;
-import com.nekoadventure.impl.item.nekoItem.AbstractNekoItem;
-import com.nekoadventure.impl.item.nekoItem.attackTypeItem.AbstractNekoAttackItem;
-import com.nekoadventure.impl.item.nekoItem.attackTypeItem.AbstractNekoSpecificItem;
-import com.nekoadventure.impl.item.nekoItem.functionTypeItem.functionItems.AbstractNekoFunctionItem;
+import com.nekoadventure.api.item.nekoItem.AbstractNekoItem;
+import com.nekoadventure.api.item.nekoItem.attacktypeItem.AbstractNekoAttackItem;
+import com.nekoadventure.api.item.nekoItem.attacktypeItem.AbstractNekoSpecificItem;
+import com.nekoadventure.api.item.nekoItem.functionItem.AbstractNekoFunctionItem;
 import com.nekoadventure.impl.network.item.NekoPackageDataNetworking;
 import com.nekoadventure.impl.other.itemApart.NekoPackageDataManager;
-import com.nekoadventure.api.tool.mazeapart.MazeDataManager;
+import com.nekoadventure.api.tool.mazeApart.MazeDataManager;
 import net.minecraft.client.item.TooltipContext;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
@@ -22,8 +24,8 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
-import net.minecraft.registry.tag.TagKey;
 import net.minecraft.screen.slot.Slot;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -32,16 +34,16 @@ import net.minecraft.text.Text;
 import net.minecraft.util.ClickType;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Rarity;
+import net.minecraft.world.GameMode;
 import net.minecraft.world.World;
-import net.minecraft.world.dimension.DimensionType;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
 
-public class NekoPackageItem extends Item {
+public class NekoPackageItem extends AbstractNekoPackageItem{
 
-    //0=调试模式，1=未完成地牢，2=完成地牢
-    public static final String FINISHED_KEY = "getIsFinished";
+    //belong_maze=null的纸盒来自创造模式物品栏（不会被清除），非null时记录所属迷宫世界的id（带命名空间）
+    public static final String BELONG_MAZE_KEY = "belong_maze";
 
     private static final UUID HEALTH_MODIFIER_UUID = UUID.fromString("550e8400-e29b-41d4-a716-446655440000");
     private static final UUID SPEED_MODIFIER_UUID = UUID.fromString("550e8400-e29b-41d4-a716-446655440001");
@@ -54,9 +56,6 @@ public class NekoPackageItem extends Item {
 
     @Override
     public boolean onStackClicked(ItemStack stack, Slot slot, ClickType clickType, PlayerEntity player) {
-        if (getIsFinished(stack)==2) {
-            return false;
-        }
         if (clickType == ClickType.RIGHT && !player.isSneaking()) {
             ItemStack slotStack = slot.getStack();
             if (!slotStack.isEmpty()) {
@@ -75,18 +74,32 @@ public class NekoPackageItem extends Item {
     @Override
     public void inventoryTick(ItemStack stack, World world, Entity entity, int slot, boolean selected) {
         super.inventoryTick(stack, world, entity, slot, selected);
-        //未通关的纸盒离开迷宫维度时，且迷宫内没有玩家的时候，非创造模式玩家将自动清除（通关后的纸盒保留，但功能被禁用）
-        if (world instanceof ServerWorld serverWorld && getIsFinished(stack)==1
-                && !isMazeDimension(serverWorld) && hasNoPlayerInMaze(serverWorld)
-                && entity instanceof PlayerEntity player && !player.isCreative()) {
-            stack.decrement(1);
+        if (!(world instanceof ServerWorld serverWorld) || !(entity instanceof ServerPlayerEntity player)) {
             return;
         }
-        //通关的纸盒进入维度，且玩家为生存模式会被自动清除
-        if (world instanceof ServerWorld serverWorld&& getIsFinished(stack)==2&&
-                entity instanceof PlayerEntity player && !player.isCreative()&& isMazeDimension(serverWorld)){
-            stack.decrement(1);
+        //belong_maze=null的纸盒来自创造模式物品栏，不会被清除
+        Identifier belongMaze = NekoPackageItemToolsManager.getBelongMaze(stack);
+        if (belongMaze == null) {
+            return;
         }
+        //在纸盒所属迷宫世界的生存模式下保留纸盒
+        if (belongMaze.equals(serverWorld.getRegistryKey().getValue())
+                && player.interactionManager.getGameMode() == GameMode.SURVIVAL) {
+            return;
+        }
+        //除非有其他玩家还在探索那个迷宫：直接读取对应迷宫世界的自定义nbt判断
+        MinecraftServer server = serverWorld.getServer();
+        if (server != null) {
+            ServerWorld mazeWorld = server.getWorld(RegistryKey.of(RegistryKeys.WORLD, belongMaze));
+            if (mazeWorld != null) {
+                MazeDataManager mazeDataManager = MazeDataManager.get(mazeWorld);
+                if (mazeDataManager != null && mazeDataManager.isMazeVisited()) {
+                    return;
+                }
+            }
+        }
+        //不在所属迷宫世界的生存模式且迷宫已无人探索时直接清除
+        stack.decrement(1);
     }
 
     //这个方法是在服务端玩家tick中统一计算并应用纸盒数据
@@ -107,7 +120,7 @@ public class NekoPackageItem extends Item {
                 EntityAttributes.GENERIC_ATTACK_SPEED
         );
 
-        if (isCanUseNekoPackage(player)) {
+        if (NekoPackageItemToolsManager.isCanUseNekoPackage(player)) {
             NekoPackageDataManager.PlayerNekoData data = NekoPackageDataManager.getOrCreate(player);
 
             if (data.recycleTime < 100) {
@@ -118,9 +131,9 @@ public class NekoPackageItem extends Item {
                 addNekoItemData(player);
                 applyData(player, damageAttr, speedAttr, healthAttr, attackSpeedAttr);
             }
-            applyFunction(getNekoPackage(player), player, 1);
+            applyFunction(NekoPackageItemToolsManager.getNekoPackage(player), player, 1);
             NekoPackageDataManager.decayTickData(player);
-            applySpecificTick(getNekoPackage(player), player);
+            applySpecificTick(NekoPackageItemToolsManager.getNekoPackage(player), player);
         } else {
             NekoPackageDataManager.PlayerNekoData data = NekoPackageDataManager.get(player);
             if (data != null) {
@@ -134,7 +147,7 @@ public class NekoPackageItem extends Item {
     private static void addNekoItemData(PlayerEntity player) {
         {
             NekoPackageDataManager.PlayerNekoData data = NekoPackageDataManager.getOrCreate(player);
-            ArrayList items= getNekoItems(NekoPackageItem.getNekoPackage(player),true,0);
+            ArrayList items= getNekoItems(NekoPackageItemToolsManager.getNekoPackage(player),true,0);
             for (Object item : items) {
                 AbstractNekoItem nekoItem = (AbstractNekoItem) item;
                 data.nekoData[0] += nekoItem.getHealth();
@@ -211,7 +224,7 @@ public class NekoPackageItem extends Item {
         if (player instanceof ServerPlayerEntity serverPlayer) {
             //发送当前楼层数据给client端
             int level = -1;
-            if (serverPlayer.getWorld() instanceof ServerWorld serverWorld && isMazeDimension(serverWorld)) {
+            if (serverPlayer.getWorld() instanceof ServerWorld serverWorld && MazeBlockToolManager.isMazeDimension(serverWorld)) {
                 MazeDataManager mazeDataManager = MazeDataManager.get(serverWorld);
                 if (mazeDataManager != null) {
                     level = mazeDataManager.getLevelData();
@@ -300,8 +313,8 @@ public class NekoPackageItem extends Item {
     //这个方法是用来应用主攻击方式
     public static void applyMainAttackTypeItem(PlayerEntity player) {
         AbstractNekoAttackItem finalAttackMainItem = null;
-        if (!isCanUseNekoPackage(player)) {return;}
-        ItemStack stack = NekoPackageItem.getNekoPackage(player);
+        if (!NekoPackageItemToolsManager.isCanUseNekoPackage(player)) {return;}
+        ItemStack stack = NekoPackageItemToolsManager.getNekoPackage(player);
         NbtCompound nbt = stack.getOrCreateNbt();
         if (!nbt.contains("Items")) {
             nbt.put("Items", new NbtList());
@@ -322,8 +335,8 @@ public class NekoPackageItem extends Item {
     }
     //按键触发的主要攻击入口
     public static void tryApplyMainAttackType(PlayerEntity player) {
-        if (!isCanUseNekoPackage(player)) {return;}
-        ItemStack stack = NekoPackageItem.getNekoPackage(player);
+        if (!NekoPackageItemToolsManager.isCanUseNekoPackage(player)) {return;}
+        ItemStack stack = NekoPackageItemToolsManager.getNekoPackage(player);
         if (!getNekoItems(stack, false, 3).isEmpty()) {
             applyMainAttackTypeItem(player);
         }
@@ -332,8 +345,8 @@ public class NekoPackageItem extends Item {
     public static void applyOffAttackTypeItem(PlayerEntity player, MissileEntity missileEntity, float yaw) {
         AbstractNekoAttackItem finalAttackOffItem=null;
         AbstractNekoAttackItem finalAttackMainItem = null;
-        if (!isCanUseNekoPackage(player)) {return;}
-        ItemStack stack = NekoPackageItem.getNekoPackage(player);
+        if (!NekoPackageItemToolsManager.isCanUseNekoPackage(player)) {return;}
+        ItemStack stack = NekoPackageItemToolsManager.getNekoPackage(player);
         NbtCompound nbt = stack.getOrCreateNbt();
         if (!nbt.contains("Items")) {
             nbt.put("Items", new NbtList());
@@ -555,51 +568,4 @@ public class NekoPackageItem extends Item {
         bag.setNbt(nbt);
     }
 
-    @Override
-    public ItemStack getDefaultStack() {
-        ItemStack stack = super.getDefaultStack();
-        stack.getOrCreateNbt().putInt(FINISHED_KEY, 1);
-        return stack;
-    }
-
-    public void setFinished(ItemStack stack, int count) {
-        stack.getOrCreateNbt().putInt(FINISHED_KEY, count);
-    }
-
-    public static int getIsFinished(ItemStack stack) {
-        NbtCompound nbt = stack.getNbt();
-        if (nbt==null){
-            return 2;
-        }
-        return nbt.getInt(FINISHED_KEY);
-    }
-
-    private static boolean isMazeDimension(ServerWorld world) {
-        TagKey<DimensionType> isMazeTag = TagKey.of(
-                RegistryKeys.DIMENSION_TYPE,
-                new Identifier(NekoAdventureConstants.MOD_ID, "is_maze")
-        );
-        return world.getDimensionEntry().isIn(isMazeTag);
-    }
-
-    //这个方法是用来判断所有的迷宫维度内是否已经没有玩家
-    private static boolean hasNoPlayerInMaze(ServerWorld world) {
-        MinecraftServer server = world.getServer();
-        for (ServerWorld serverWorld : server.getWorlds()) {
-            if (isMazeDimension(serverWorld) && !serverWorld.getPlayers().isEmpty()) {
-                return false;
-            }
-        }
-        return true;
-    }
-
-    //这个方法是检测纸盒是否在对应位置的统一调度
-    public static boolean isCanUseNekoPackage(PlayerEntity player){
-        ItemStack nekoPackageStack =getNekoPackage(player);
-        return nekoPackageStack.getItem() instanceof NekoPackageItem&&NekoPackageItem.getIsFinished(nekoPackageStack)!=2;
-    }
-    //这个方法是用来获取纸盒的统一调度
-    public static ItemStack getNekoPackage(PlayerEntity player) {
-        return player.getOffHandStack();
-    }
 }

@@ -1,6 +1,7 @@
 package com.nekoadventure.impl.item.nekoItem.functionTypeItem.functionItems.tick;
 
-import com.nekoadventure.impl.item.nekoItem.functionTypeItem.functionItems.AbstractNekoFunctionItem;
+import com.nekoadventure.api.item.nekoItem.functionItem.AbstractNekoFunctionItem;
+import com.nekoadventure.api.tool.itemApart.NekoPackageItemToolsManager;
 import com.nekoadventure.impl.item.other.NekoPackageItem;
 import com.nekoadventure.impl.other.itemApart.NekoPackageDataManager;
 import net.minecraft.entity.player.PlayerEntity;
@@ -21,9 +22,9 @@ public class LunchBox extends AbstractNekoFunctionItem {
     @Override
     public void applyTickFunction(PlayerEntity player, ItemStack stack) {
         if (player.getWorld().isClient()) return;
-        if (!NekoPackageItem.isCanUseNekoPackage(player)) return;
-        NekoPackageItem nekoPackage = (NekoPackageItem) NekoPackageItem.getNekoPackage(player).getItem();
-        int haveFoodItem = NekoPackageItem.getNekoItems(NekoPackageItem.getNekoPackage(player), true, 0).stream()
+        if (!NekoPackageItemToolsManager.isCanUseNekoPackage(player)) return;
+        NekoPackageItem nekoPackage = (NekoPackageItem) NekoPackageItemToolsManager.getNekoPackage(player).getItem();
+        int haveFoodItem = NekoPackageItem.getNekoItems(NekoPackageItemToolsManager.getNekoPackage(player), true, 0).stream()
                 .filter(Item::isFood)
                 .toList()
                 .size();

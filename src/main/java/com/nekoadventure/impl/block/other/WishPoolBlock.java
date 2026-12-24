@@ -1,7 +1,7 @@
 package com.nekoadventure.impl.block.other;
 
 import com.nekoadventure.impl.item.ModItems;
-import com.nekoadventure.impl.item.nekoItem.AbstractNekoItem;
+import com.nekoadventure.api.item.nekoItem.AbstractNekoItem;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.Entity;

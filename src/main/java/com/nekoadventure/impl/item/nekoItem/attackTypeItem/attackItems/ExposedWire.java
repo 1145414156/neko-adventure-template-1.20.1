@@ -1,15 +1,17 @@
 package com.nekoadventure.impl.item.nekoItem.attackTypeItem.attackItems;
 
-import com.nekoadventure.impl.client.ShiftKeyHelper;
+import com.nekoadventure.api.tool.ShiftKeyHelper;
+import com.nekoadventure.api.tool.itemApart.NekoPackageItemToolsManager;
 import com.nekoadventure.impl.entity.ModEntities;
 import com.nekoadventure.impl.entity.missile.MissileEntity;
-import com.nekoadventure.impl.item.nekoItem.attackTypeItem.AbstractNekoAttackItem;
+import com.nekoadventure.api.item.nekoItem.attacktypeItem.AbstractNekoAttackItem;
 import com.nekoadventure.impl.item.other.NekoPackageItem;
 import com.nekoadventure.impl.other.itemApart.NekoPackageDataManager;
 import com.nekoadventure.impl.other.mobApart.AttackTypes;
-import com.nekoadventure.impl.other.mobApart.MissileModelType;
-import com.nekoadventure.impl.other.mobApart.attackType.AttackTargetSelector;
-import com.nekoadventure.impl.other.mobApart.attackType.AttackType;
+import com.nekoadventure.api.entity.missile.AbstractMissileEntity;
+import com.nekoadventure.api.entity.missile.MissileModelType;
+import com.nekoadventure.api.entity.missile.attackType.AttackTargetSelector;
+import com.nekoadventure.api.entity.missile.attackType.AttackType;
 import com.nekoadventure.impl.sound.ModSoundEvents;
 import net.minecraft.client.item.TooltipContext;
 import net.minecraft.entity.Entity;
@@ -44,8 +46,8 @@ public class ExposedWire extends AbstractNekoAttackItem {
         World world = player.getWorld();
         double attackRange = 3;
         double strength = 1;
-        if (NekoPackageItem.isCanUseNekoPackage(player)) {
-            NekoPackageItem nekoPackage = (NekoPackageItem) NekoPackageItem.getNekoPackage(player).getItem();
+        if (NekoPackageItemToolsManager.isCanUseNekoPackage(player)) {
+            NekoPackageItem nekoPackage = (NekoPackageItem) NekoPackageItemToolsManager.getNekoPackage(player).getItem();
             attackRange = nekoPackage.getAttackRange(player);
             strength = nekoPackage.getStrength(player);
         }
@@ -70,16 +72,16 @@ public class ExposedWire extends AbstractNekoAttackItem {
         double attackSpeed = finalData != null ? finalData[3] : 0;
         int cooldown = (int) (60 - (attackSpeed / NekoPackageDataManager.MAX_ATTACK_SPEED) * 60);
         cooldown = Math.max(4, Math.min(60, cooldown));
-        player.getItemCooldownManager().set(NekoPackageItem.getNekoPackage(player).getItem(), cooldown);
+        player.getItemCooldownManager().set(NekoPackageItemToolsManager.getNekoPackage(player).getItem(), cooldown);
     }
 
     @Override
-    public void changeOffAttackType(PlayerEntity player,MissileEntity missileEntity,float yaw) {
+    public void changeOffAttackType(PlayerEntity player,AbstractMissileEntity missileEntity,float yaw) {
         if (canExecute(player, missileEntity, 10)){
             World world = player.getWorld();
             double attackRange = 3;
-            if (NekoPackageItem.isCanUseNekoPackage(player)) {
-                NekoPackageItem nekoPackage = (NekoPackageItem) NekoPackageItem.getNekoPackage(player).getItem();
+            if (NekoPackageItemToolsManager.isCanUseNekoPackage(player)) {
+                NekoPackageItem nekoPackage = (NekoPackageItem) NekoPackageItemToolsManager.getNekoPackage(player).getItem();
                 attackRange = nekoPackage.getAttackRange(player);
             }
             if (missileEntity != null && Objects.equals(missileEntity.getRealOwner(), player)) {
@@ -113,8 +115,8 @@ public class ExposedWire extends AbstractNekoAttackItem {
             playerEntity = missile.getOwner();
         }
         if (playerEntity instanceof PlayerEntity player
-                && NekoPackageItem.isCanUseNekoPackage(player)) {
-            return ((NekoPackageItem) NekoPackageItem.getNekoPackage(player).getItem()).getStrength(player);
+                && NekoPackageItemToolsManager.isCanUseNekoPackage(player)) {
+            return ((NekoPackageItem) NekoPackageItemToolsManager.getNekoPackage(player).getItem()).getStrength(player);
         }
         return 1;
     }

@@ -1,6 +1,6 @@
-package com.nekoadventure.impl.item.nekoItem.attackTypeItem;
+package com.nekoadventure.api.item.nekoItem.attacktypeItem;
 
-import com.nekoadventure.impl.item.nekoItem.AbstractNekoItem;
+import com.nekoadventure.api.item.nekoItem.AbstractNekoItem;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;

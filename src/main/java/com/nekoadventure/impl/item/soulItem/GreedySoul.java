@@ -1,7 +1,8 @@
 package com.nekoadventure.impl.item.soulItem;
 
+import com.nekoadventure.api.item.soulItem.AbstractSoulItem;
 import com.nekoadventure.impl.item.ModItems;
-import com.nekoadventure.impl.item.nekoItem.AbstractNekoItem;
+import com.nekoadventure.api.item.nekoItem.AbstractNekoItem;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.text.Text;
@@ -10,7 +11,7 @@ import net.minecraft.world.World;
 import java.util.ArrayList;
 import java.util.List;
 
-public class GreedySoul extends AbstractSoulItem{
+public class GreedySoul extends AbstractSoulItem {
     public GreedySoul(Settings settings, int maxCharge) {
         super(settings, maxCharge);
         text= Text.of("使用时，删除背包内的全部道具，每一个道具都会生成0~7个缠魂物质");

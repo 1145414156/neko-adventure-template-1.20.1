@@ -1,6 +1,6 @@
 package com.nekoadventure.api.block.specialroomblock;
 
-import com.nekoadventure.api.tool.mazeapart.MazeDataManager;
+import com.nekoadventure.api.tool.mazeApart.MazeDataManager;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.LivingEntity;

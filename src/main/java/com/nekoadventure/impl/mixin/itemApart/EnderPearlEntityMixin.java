@@ -1,17 +1,12 @@
 package com.nekoadventure.impl.mixin.itemApart;
 
-import com.nekoadventure.api.tool.NekoAdventureConstants;
+import com.nekoadventure.api.tool.mazeApart.MazeBlockToolManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.thrown.EnderPearlEntity;
-import net.minecraft.registry.RegistryKeys;
-import net.minecraft.registry.tag.TagKey;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.Identifier;
 import net.minecraft.util.hit.HitResult;
-import net.minecraft.world.dimension.DimensionType;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -24,18 +19,10 @@ public class EnderPearlEntityMixin {
         EnderPearlEntity pearl = (EnderPearlEntity)(Object)this;
         Entity owner = pearl.getOwner();
         if (owner instanceof PlayerEntity) {
-            if (pearl.getWorld() instanceof ServerWorld serverWorld&&isMazeDimension(serverWorld)) {
+            if (pearl.getWorld() instanceof ServerWorld serverWorld && MazeBlockToolManager.isMazeDimension(serverWorld)) {
                 ci.cancel();
                 pearl.discard();
             }
         }
-    }
-    @Unique
-    private boolean isMazeDimension(ServerWorld world) {
-        TagKey<DimensionType> isMazeTag = TagKey.of(
-                RegistryKeys.DIMENSION_TYPE,
-                new Identifier(NekoAdventureConstants.MOD_ID, "is_maze")
-        );
-        return world.getDimensionEntry().isIn(isMazeTag);
     }
 }

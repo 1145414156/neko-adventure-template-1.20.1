@@ -1,4 +1,4 @@
-package com.nekoadventure.api.tool.mazeapart;
+package com.nekoadventure.api.tool.mazeApart;
 
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;

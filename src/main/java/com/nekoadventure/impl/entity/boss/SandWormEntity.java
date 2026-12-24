@@ -3,13 +3,14 @@ package com.nekoadventure.impl.entity.boss;
 import com.nekoadventure.api.screenfx.ScreenEffects;
 import com.nekoadventure.impl.effect.ModStatusEffects;
 import com.nekoadventure.impl.entity.ModEntities;
+import com.nekoadventure.api.entity.missile.AbstractMissileEntity;
 import com.nekoadventure.impl.entity.missile.MissileEntity;
 import com.nekoadventure.impl.item.ModItems;
-import com.nekoadventure.impl.other.itemApart.SpawnRandomSoulItems;
+import com.nekoadventure.api.tool.itemApart.SpawnRandomSoulItems;
 import com.nekoadventure.impl.other.mobApart.AttackTypes;
-import com.nekoadventure.impl.other.mobApart.BulletEffectHandler;
-import com.nekoadventure.impl.other.mobApart.MissileModelType;
-import com.nekoadventure.impl.other.mobApart.attackType.AttackType;
+import com.nekoadventure.api.entity.missile.BulletEffectHandler;
+import com.nekoadventure.api.entity.missile.MissileModelType;
+import com.nekoadventure.api.entity.missile.attackType.AttackType;
 import com.nekoadventure.impl.sound.ModSoundEvents;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -343,7 +344,10 @@ public class SandWormEntity extends HostileEntity implements Monster, BulletEffe
     }
 
     @Override
-    public void applyBulletEffect(MissileEntity bullet){
+    public void applyBulletEffect(AbstractMissileEntity rawBullet){
+        if (!(rawBullet instanceof MissileEntity bullet)) {
+            return;
+        }
         //技能5
         if (bullet.getFlag()==5&&bullet.age%3==0&&bullet.getMissileModelType()!=MissileModelType.LARGE_BRIMSTONE){
             if (this.getWorld()instanceof ServerWorld serverWorld){

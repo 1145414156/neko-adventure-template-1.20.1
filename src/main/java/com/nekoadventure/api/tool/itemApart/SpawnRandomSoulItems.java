@@ -1,6 +1,6 @@
-package com.nekoadventure.impl.other.itemApart;
+package com.nekoadventure.api.tool.itemApart;
 
-import com.nekoadventure.impl.item.soulItem.AbstractSoulItem;
+import com.nekoadventure.api.item.soulItem.AbstractSoulItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.registry.Registries;
 import net.minecraft.world.World;

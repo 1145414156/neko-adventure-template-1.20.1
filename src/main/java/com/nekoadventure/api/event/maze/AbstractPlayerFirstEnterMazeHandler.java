@@ -2,16 +2,17 @@ package com.nekoadventure.api.event.maze;
 
 import com.nekoadventure.api.screenfx.ScreenBlackEffectPacket;
 import com.nekoadventure.api.tool.NekoAdventureConstants;
-import com.nekoadventure.api.tool.mazeapart.MazeBlockToolManager;
-import com.nekoadventure.api.tool.mazeapart.MazeBuilder;
-import com.nekoadventure.api.tool.mazeapart.MazeDataManager;
-import com.nekoadventure.api.tool.mazeapart.MazePosNBTCompound;
-import com.nekoadventure.api.tool.mazeapart.MazeStructureBuilder;
+import com.nekoadventure.api.tool.mazeApart.MazeBlockToolManager;
+import com.nekoadventure.api.tool.mazeApart.MazeBuilder;
+import com.nekoadventure.api.tool.mazeApart.MazeDataManager;
+import com.nekoadventure.api.tool.mazeApart.MazePosNBTCompound;
+import com.nekoadventure.api.tool.mazeApart.MazeStructureBuilder;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
+import net.minecraft.registry.tag.TagKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -21,6 +22,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
+import net.minecraft.world.dimension.DimensionType;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -57,6 +59,18 @@ public abstract class AbstractPlayerFirstEnterMazeHandler {
      */
     protected abstract void applyMazeStructureBlock(World world, BlockPos pos);
 
+    // ===================== 可选重写 =====================
+
+    /**
+     * 获取本处理器监听的迷宫维度标签。
+     * 默认只监听主模组的 neko-adventure:is_maze，附属模组创建自定义的 <namespace>:is_maze 标签时
+     * 主模组不会自动生成（由附属模组自行实现迷宫生成系统）；
+     * 附属模组如需让主模组的生成流程处理自己的维度标签，可重写此方法返回自己的标签。
+     */
+    protected TagKey<DimensionType> getMazeDimensionTag() {
+        return MazeBlockToolManager.DEFAULT_MAZE_TAG;
+    }
+
     // ===================== 延迟任务数据 =====================
 
     /** 为指定维度安排一个延迟任务（同一维度同时只保留一个任务） */
@@ -75,7 +89,7 @@ public abstract class AbstractPlayerFirstEnterMazeHandler {
     }
 
     private void tickWorld(ServerWorld world) {
-        if (!MazeBlockToolManager.isMazeDimension(world)) return;
+        if (!MazeBlockToolManager.isMazeDimension(world, getMazeDimensionTag())) return;
         Identifier dimensionId = world.getRegistryKey().getValue();
         if (delayedTasks.containsKey(dimensionId)) {
             int remaining = delayedTasks.get(dimensionId) - 1;
@@ -86,7 +100,6 @@ public abstract class AbstractPlayerFirstEnterMazeHandler {
                     try {
                         action.run();
                     } catch (Exception e) {
-                        //延迟任务异常不能泄漏到服务端 tick 线程，兜底解除黑屏
                         NekoAdventureConstants.LOGGER.error("maze delayed task failed: dimension={}", dimensionId, e);
                         restoreBlackScreen(world);
                     }
