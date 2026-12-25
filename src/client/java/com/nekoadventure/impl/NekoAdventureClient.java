@@ -21,6 +21,7 @@ import com.nekoadventure.impl.network.maze.ClientStoredMobBlockNetworking;
 import com.nekoadventure.api.tool.itemApart.SpawnRandomNekoItems;
 import com.nekoadventure.impl.particle.ModClientParticle;
 import com.nekoadventure.impl.sound.BossMusicHandler;
+import com.nekoadventure.impl.ui.NekoBossBars;
 import com.nekoadventure.impl.ui.NekoPackageScreen;
 import com.nekoadventure.impl.ui.PropPrototypePoolScreen;
 import net.fabricmc.api.ClientModInitializer;
@@ -92,6 +93,7 @@ public class NekoAdventureClient implements ClientModInitializer {
 		ScreenEffectsClient.register();
 		ClientNekoPackageDataHandler.init();
 		ModClientParticle.init();
+		NekoBossBars.init();
 		BossMusicHandler.init();
 
 		ModEntityRenderer.register();

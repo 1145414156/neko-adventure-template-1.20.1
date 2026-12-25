@@ -1,4 +1,4 @@
-package com.nekoadventure.impl.ui;
+package com.nekoadventure.api.ui;
 
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
@@ -8,7 +8,7 @@ import net.minecraft.item.ItemStack;
 
 import java.util.List;
 
-//给道具原胚画物品图标用的
+//画物品图标用的，传入一个List<Item>就能绘制
 public class PoolPreviewComponent implements TooltipComponent {
     public static final int ICON_SIZE = 16;
 

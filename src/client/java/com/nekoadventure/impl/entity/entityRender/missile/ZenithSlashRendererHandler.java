@@ -1,19 +1,20 @@
 package com.nekoadventure.impl.entity.entityRender.missile;
 
+import com.nekoadventure.api.entity.missile.AbstractMissileEntity;
 import com.nekoadventure.api.tool.NekoAdventureConstants;
-import com.nekoadventure.impl.entity.missile.MissileEntity;
 import net.minecraft.client.render.*;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import org.jetbrains.annotations.UnknownNullability;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 
 //天顶剑刀光拖尾渲染
 //通过强行计算运动逻辑的刀光渲染
 //该类由AI辅助完成
-public final class ZenithSlashRenderer {
+public final class ZenithSlashRendererHandler {
 
     private static final Identifier SLASH_TEXTURE =
             new Identifier(NekoAdventureConstants.MOD_ID, "textures/particle/zenith_particle.png");
@@ -42,9 +43,9 @@ public final class ZenithSlashRenderer {
     //刀光内弧半宽
     private static final float INNER_WIDTH = 0.75f;
 
-    private ZenithSlashRenderer() {
+    private ZenithSlashRendererHandler() {
     }
-    public static void render(MissileEntity entity, MatrixStack matrices,
+    public static void render(@UnknownNullability AbstractMissileEntity entity, MatrixStack matrices,
                               VertexConsumerProvider vertexConsumers, float tickDelta) {
         double time = Math.max(1, entity.getTime());
         double a = entity.getRange() / 2.0;

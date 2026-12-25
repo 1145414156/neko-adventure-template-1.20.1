@@ -1,7 +1,11 @@
 package com.nekoadventure.impl.entity.entityRender.missile;
 
 
+import com.nekoadventure.api.entity.missile.AbstractMissileEntity;
 import com.nekoadventure.api.tool.NekoAdventureConstants;
+import com.nekoadventure.api.tool.entityApart.mssileRenderer.BrimstoneBeamRendererHandler;
+import com.nekoadventure.api.tool.entityApart.mssileRenderer.BrimstoneBeamTextureRenderHandler;
+import com.nekoadventure.api.tool.entityApart.mssileRenderer.ItemTextureBakedModelHandler;
 import com.nekoadventure.impl.entity.ModEntityModelLayers;
 import com.nekoadventure.impl.entity.missile.MissileEntity;
 import com.nekoadventure.impl.entity.model.missile.BoomerangModel;
@@ -115,12 +119,12 @@ public class MissileEntityRenderer extends EntityRenderer<MissileEntity> {
                 float inner = halfWidth * (1.0f - eased);
                 Identifier texture = laser
                         ? resolveTexture(entity)
-                        : BrimstoneBeamTextureResolver.resolve(entity, entity.age % 5 / 2);
+                        : BrimstoneBeamTextureRenderHandler.resolve(entity, entity.age % 5 / 2);
 
                 VertexConsumer consumer = vertexConsumers.getBuffer(
                         RenderLayer.getEntityTranslucentEmissive(texture));
-                MissileEntity next = BrimstoneBeamRenderer.findNext(entity);
-                BrimstoneBeamRenderer.render(entity, next, look, tickDelta, inner, baseNormal, matrices,
+                AbstractMissileEntity next = BrimstoneBeamRendererHandler.findNext(entity);
+                BrimstoneBeamRendererHandler.render(entity, next, look, tickDelta, inner, baseNormal, matrices,
                         consumer, uMid, this.dispatcher.camera.getPos());
                if (!laser && entity.getWorld() instanceof ClientWorld clientWorld
                         && (entity.getFlag() > 2 || entity.getFlag() < 1)
@@ -170,7 +174,7 @@ public class MissileEntityRenderer extends EntityRenderer<MissileEntity> {
         }
 
         else if (entity.getMissileModelType() == MissileModelType.ITEM_TEXTURE) {
-            BakedModel model = ItemTextureBakedModel.get(resolveTexture(entity));
+            BakedModel model = ItemTextureBakedModelHandler.get(resolveTexture(entity));
             matrices.push();
             this.applyItemBladeOrientation(entity, tickDelta, matrices);
             float size = 0.75f;
@@ -304,7 +308,7 @@ public class MissileEntityRenderer extends EntityRenderer<MissileEntity> {
         else if (entity.getMissileModelType() == MissileModelType.ZENITH) {
             boolean isLeft = entity.getFlag() < 11;
 
-            ZenithSlashRenderer.render(entity, matrices, vertexConsumers, tickDelta);
+            ZenithSlashRendererHandler.render(entity, matrices, vertexConsumers, tickDelta);
             Identifier modelId = new Identifier(NekoAdventureConstants.MOD_ID,
                     "item/zenith_sword_" + MathHelper.clamp(entity.getFlag(), 0, 20));
             BakedModel model = MinecraftClient.getInstance().getBakedModelManager()

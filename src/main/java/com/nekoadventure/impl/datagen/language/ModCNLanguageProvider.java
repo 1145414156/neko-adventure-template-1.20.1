@@ -87,6 +87,7 @@ public class ModCNLanguageProvider extends FabricLanguageProvider {
         translationBuilder.add(ModItems.ZENITH,"天顶剑");
         translationBuilder.add(ModItems.SHORT_HOOK,"短勾");
         translationBuilder.add(ModItems.BULLET,"弹幕发射器");
+        translationBuilder.add(ModItems.SPIRIT_SIPHON,"虹吸");
         translationBuilder.add(ModItems.PIERCING_DIAMOND,"锐利钻石");
         translationBuilder.add(ModItems.CAT_CLAW,"猫爪");
         translationBuilder.add(ModItems.THE_THIRD_EYE,"第三只眼");

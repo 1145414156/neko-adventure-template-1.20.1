@@ -1,11 +1,11 @@
-// 1.20.1	2026-12-06T21:31:00.1749952	Neko Adventure/Tags for minecraft:item
-845105b5b9086de6fc7cb8c0e7acf966951ffe79 data\neko-adventure\tags\items\conceal_pool.json
-57d37afd3c9d15af5861f73ebf476fe5450dbbf6 data\neko-adventure\tags\items\boss_pool.json
-ae40b31d85b73cd579af1c2744c708e33d613a3d data\neko-adventure\tags\items\forge_pool.json
-a9ab0337037e9ad0caa0b411f1a5b98aaa4015bd data\neko-adventure\tags\items\soul_item.json
-9570c3b85f2b7758f944021eb536ec56296b9914 data\neko-adventure\tags\items\shop_pool.json
-b40ee254a32ccf4b6d7bf5ba95c8667bf6c56b79 data\neko-adventure\tags\items\food_pool.json
-34ac083b935fbeb2e15fe1b2e82896d29703150d data\neko-adventure\tags\items\all_item_pool.json
-d965e412a8caa06a2524b798c5ea79f36f72713e data\neko-adventure\tags\items\gamble_pool.json
-63a7f30cccdbf5ffab8cbc0e1531d83a61aeb813 data\neko-adventure\tags\items\treasure_pool.json
-b449e83fd46169fffa0ec0c391a81d787243a172 data\neko-adventure\tags\items\soul_pool.json
+// 1.20.1	2026-12-25T16:08:20.7613789	Neko Adventure/Tags for minecraft:item
+65e1fd5a42a9cf11e0329af8399b3f0416eddea2 data\neko-adventure\tags\items\conceal_pool.json
+1b059bc929a226d19118fd1f39e96564060c2aad data\neko-adventure\tags\items\boss_pool.json
+9eb27e4e3dc9d04f488097e3a417ae6ac2adc46a data\neko-adventure\tags\items\forge_pool.json
+c503de116b0128e04ccab98707177658b0f8cbf2 data\neko-adventure\tags\items\soul_item.json
+852b7ab2fc3b2d4ffb6fcb4478596f4d81421809 data\neko-adventure\tags\items\shop_pool.json
+82a708621529c81d32f1c79f9aad75bde882fd3a data\neko-adventure\tags\items\food_pool.json
+4c4a964e3ed8be200f1bdd28773456a6045fc7ed data\neko-adventure\tags\items\all_item_pool.json
+579a983ebfb2243b70c54369677543d19f141af7 data\neko-adventure\tags\items\gamble_pool.json
+43d3e44503f4f64e5393136e33a77fae9bccf89c data\neko-adventure\tags\items\treasure_pool.json
+be8562e8edc51d17838364b585f1e816ae4a4edf data\neko-adventure\tags\items\soul_pool.json

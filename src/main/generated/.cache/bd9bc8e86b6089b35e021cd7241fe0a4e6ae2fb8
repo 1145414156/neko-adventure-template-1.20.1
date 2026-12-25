@@ -1,4 +1,4 @@
-// 1.20.1	2026-12-06T21:31:00.17734	Neko Adventure/Model Definitions
+// 1.20.1	2026-12-25T16:08:20.7638493	Neko Adventure/Model Definitions
 7afe4d8c6089f3177ee73cb28d10bb5f448423a4 assets\neko-adventure\models\item\shirt.json
 5be4c41acb316f88968dc8467261454714c9b20c assets\neko-adventure\models\item\brimstone.json
 f9bde985c5f13600da679e2599556ae58832c82a assets\neko-adventure\models\item\venomous_fang.json
@@ -15,13 +15,14 @@ d3705985bc8ed5afbd1884528ab5bff93ccab096 assets\neko-adventure\blockstates\spawn
 90ac8bcb77879a5b142cce7d0ecd5b991cb27be7 assets\neko-adventure\models\item\lava_walker.json
 1f2ed1c407759067a4ba5302d96dd338563778cc assets\neko-adventure\models\item\a_piece_of_cake.json
 3c91a849831e93a2f9762d183ca1de14f32d4f7b assets\neko-adventure\models\item\umbrella.json
+629b3895a402efe9c3f386b3c3f8e7cd0f087ec0 assets\neko-adventure\models\item\spirit_siphon.json
 6f0a117e6f75d16a1701d210ba59df44241dd8a7 assets\neko-adventure\blockstates\monument_block.json
 d3b2195f2140f8245c926ccf3f5783224fc12c3f assets\neko-adventure\models\item\get_forge_pool_soul.json
 68edbf3049567863ccec798f6deb8f823b8362a5 assets\neko-adventure\models\item\cloud_boots.json
 63ec6c618a3a23eab4cab9c52d7d3250de9b516e assets\neko-adventure\models\item\treasure_hunter_spawn_egg.json
 e5aa9d2629a138e143196a4c68f9843a68a47001 assets\neko-adventure\models\item\catnip.json
-fbc3802289a1cb56b14b44709c9441c399dc02b9 assets\neko-adventure\models\item\tactical_vest.json
 2cf553bfd32e0b2cc257aef24626512bde709ab7 assets\neko-adventure\models\item\discount_soul.json
+fbc3802289a1cb56b14b44709c9441c399dc02b9 assets\neko-adventure\models\item\tactical_vest.json
 7f6742ffde1e84b57bca554698feaae098141eda assets\neko-adventure\models\item\oil_bottle.json
 f5847c7bf92d1c617e20c903984584e8cc4d3232 assets\neko-adventure\models\item\crushed_ice.json
 e1069c3fe741ea199bfe3886a8177c93ecfadc60 assets\neko-adventure\models\item\damaged_bracer.json
@@ -69,8 +70,8 @@ c338792929cf24c743a92da6126d350e6d2715b4 assets\neko-adventure\models\item\get_f
 210b64b52b1a4fecef2daa40aa04af4e2080e550 assets\neko-adventure\models\item\broken_mask.json
 0563f20db354027fadc5f0e2dd25420571ae666f assets\neko-adventure\models\item\skeleton_priest_chin.json
 63ec6c618a3a23eab4cab9c52d7d3250de9b516e assets\neko-adventure\models\item\sand_worm_spawn_egg.json
-dc8cd562b8e47eb9a6c46699d467d52a4dc127c9 assets\neko-adventure\models\block\gate_block.json
 3d8eddaef52b0353fe00cd69d0b9fe31ac01c1ce assets\neko-adventure\models\item\acceleration.json
+dc8cd562b8e47eb9a6c46699d467d52a4dc127c9 assets\neko-adventure\models\block\gate_block.json
 c986017c5700473c6f649b34b36e992e71e21af3 assets\neko-adventure\models\item\toast.json
 b68182438cd7b1bcd57c9d090f036e8ed6a4b993 assets\neko-adventure\models\item\stored_mob_block.json
 7738e4e6a40e059f4611c6e857e96345c17f4e90 assets\neko-adventure\models\item\soul_room_block.json
@@ -92,9 +93,9 @@ cafb27ccd50aaa1d6215877a7c854cbc501c81c5 assets\neko-adventure\models\item\red_s
 7d8b779cd6ca9acdb4cb5d7885d2b91ac2483f74 assets\neko-adventure\models\item\purple_juice.json
 7aa05064f8d773c64fe2a8c0ab21c4448988fbb2 assets\neko-adventure\models\item\withered_rose_petals.json
 23aa556e4bba217472c592b74b30fb58b98a9c53 assets\neko-adventure\models\item\delicious_dried_fish.json
+63ec6c618a3a23eab4cab9c52d7d3250de9b516e assets\neko-adventure\models\item\dust_husk_spawn_egg.json
 4ddbaf031a49ab5c34df6ca960c77c552f2fb00d assets\neko-adventure\models\item\sticky_ball.json
 3f26b261e4111869cdc189b55b02cab618c60f20 assets\neko-adventure\models\item\tp_dungeon_block.json
-63ec6c618a3a23eab4cab9c52d7d3250de9b516e assets\neko-adventure\models\item\dust_husk_spawn_egg.json
 36703679c2e05ea137c503fa2dd48014cf7859f4 assets\neko-adventure\models\item\bloodstained_cross.json
 63ec6c618a3a23eab4cab9c52d7d3250de9b516e assets\neko-adventure\models\item\scarab_beetle_spawn_egg.json
 2eda04ebc43de0b1cddac19387fbc47acd784e7b assets\neko-adventure\models\item\reset_furnace_block.json

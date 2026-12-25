@@ -1,15 +1,16 @@
 {
   "replace": false,
   "values": [
-    "neko-adventure:strange_potion",
-    "neko-adventure:strength_potion_injector",
-    "neko-adventure:pureness_soul",
-    "neko-adventure:night_vision",
+    "neko-adventure:soul_jar",
     "neko-adventure:spiriting_away",
-    "neko-adventure:broken_soul",
-    "neko-adventure:enchanted_golden_apple_slice",
-    "neko-adventure:bloodstained_cross",
+    "neko-adventure:strength_potion_injector",
+    "neko-adventure:spirit_siphon",
     "neko-adventure:battery",
-    "neko-adventure:soul_jar"
+    "neko-adventure:night_vision",
+    "neko-adventure:strange_potion",
+    "neko-adventure:bloodstained_cross",
+    "neko-adventure:broken_soul",
+    "neko-adventure:pureness_soul",
+    "neko-adventure:enchanted_golden_apple_slice"
   ]
 }

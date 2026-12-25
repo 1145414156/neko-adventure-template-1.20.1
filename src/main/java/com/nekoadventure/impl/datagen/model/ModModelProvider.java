@@ -163,6 +163,7 @@ public class ModModelProvider extends FabricModelProvider {
         itemModelGenerator.register(ModItems.SINGULARITY,Models.GENERATED);
         itemModelGenerator.register(ModItems.THIRD_ATTACKS,Models.GENERATED);
         itemModelGenerator.register(ModItems.MISSILE,Models.GENERATED);
+        itemModelGenerator.register(ModItems.SPIRIT_SIPHON,Models.GENERATED);
 
         itemModelGenerator.register(ModItems.INSTANCE_HEALTH_SOUL,Models.GENERATED);
         itemModelGenerator.register(ModItems.TP_START_ROOM_SOUL,Models.GENERATED);

@@ -123,6 +123,7 @@ public class ModItemTagsProvider extends FabricTagProvider<Item> {
         treasurePoolItems.add(ModItems.MISSILE);
         treasurePoolItems.add(ModItems.SINGULARITY);
         treasurePoolItems.add(ModItems.THIRD_ATTACKS);
+        treasurePoolItems.add(ModItems.SPIRIT_SIPHON);
 
         return treasurePoolItems;
     }
@@ -327,6 +328,7 @@ public class ModItemTagsProvider extends FabricTagProvider<Item> {
         soulPoolItems.add(ModItems.BROKEN_SOUL);
         soulPoolItems.add(ModItems.BLOODSTAINED_CROSS);
         soulPoolItems.add(ModItems.BATTERY);
+        soulPoolItems.add(ModItems.SPIRIT_SIPHON);
 
         return soulPoolItems;
     }

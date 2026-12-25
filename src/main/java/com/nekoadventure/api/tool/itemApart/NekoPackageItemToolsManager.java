@@ -1,6 +1,6 @@
 package com.nekoadventure.api.tool.itemApart;
 
-import com.nekoadventure.api.item.nekoItem.AbstractNekoItem;
+import com.nekoadventure.api.item.other.AbstractNekoPackageItem;
 import com.nekoadventure.impl.item.ModItems;
 import com.nekoadventure.impl.item.other.NekoPackageItem;
 import net.minecraft.entity.player.PlayerEntity;
@@ -16,7 +16,7 @@ public final class NekoPackageItemToolsManager {
     //这个方法是检测纸盒是否在对应位置的统一调度
     public static boolean isCanUseNekoPackage(PlayerEntity player){
         ItemStack nekoPackageStack =getNekoPackage(player);
-        return nekoPackageStack.getItem() instanceof NekoPackageItem;
+        return nekoPackageStack.getItem() instanceof AbstractNekoPackageItem;
     }
     //这个方法是用来获取纸盒的统一调度
     public static ItemStack getNekoPackage(PlayerEntity player) {

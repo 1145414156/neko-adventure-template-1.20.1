@@ -1,18 +1,18 @@
-package com.nekoadventure.impl.entity.entityRender.missile;
+package com.nekoadventure.api.tool.entityApart.mssileRenderer;
 
+import com.nekoadventure.api.entity.missile.AbstractMissileEntity;
 import com.nekoadventure.api.tool.NekoAdventureConstants;
-import com.nekoadventure.impl.entity.missile.MissileEntity;
 import net.minecraft.util.Identifier;
 
 /**
  * 硫磺火光柱的逐帧材质：首节与末节各用一套材质，中段按帧序号循环。
  */
-public final class BrimstoneBeamTextureResolver {
+public final class BrimstoneBeamTextureRenderHandler {
 
-    private BrimstoneBeamTextureResolver() {
+    private BrimstoneBeamTextureRenderHandler() {
     }
 
-    public static Identifier resolve(MissileEntity entity, int frame) {
+    public static Identifier resolve(AbstractMissileEntity entity, int frame) {
         if (entity.getFlag() == 1) {
             return texture("brimstone_start" + frame);
         }

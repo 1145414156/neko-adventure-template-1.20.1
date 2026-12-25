@@ -1,6 +1,6 @@
-package com.nekoadventure.impl.entity.entityRender.missile;
+package com.nekoadventure.api.tool.entityApart.mssileRenderer;
 
-import com.nekoadventure.impl.entity.missile.MissileEntity;
+import com.nekoadventure.api.entity.missile.AbstractMissileEntity;
 import com.nekoadventure.api.entity.missile.MissileModelType;
 import net.minecraft.client.render.LightmapTextureManager;
 import net.minecraft.client.render.OverlayTexture;
@@ -18,7 +18,7 @@ import java.util.List;
  * 为硫磺火/激光光柱制作的专门的弧形段渲染。
  * 每节以自身位置为起点、沿自身视野出发，弯向下一节：终点取下一节视野前方一格，
  */
-public final class BrimstoneBeamRenderer {
+public final class BrimstoneBeamRendererHandler {
 
     //弧线细分数
     private static final int SEGMENTS = 6;
@@ -27,10 +27,10 @@ public final class BrimstoneBeamRenderer {
     //尾段沿自身视野向前收尾的长度
     private static final double TAIL_LENGTH = 1.0;
 
-    private BrimstoneBeamRenderer() {
+    private BrimstoneBeamRendererHandler() {
     }
     @Nullable
-    public static MissileEntity findNext(MissileEntity entity) {
+    public static AbstractMissileEntity findNext(AbstractMissileEntity entity) {
         if (!(entity.getMissileModelType()==MissileModelType.BRIMSTONE||
                 entity.getMissileModelType()==MissileModelType.VERTICAL_TEXTURE )|| entity.getFlag() >= (int) entity.getRange()) {
             return null;
@@ -38,8 +38,8 @@ public final class BrimstoneBeamRenderer {
         MissileModelType type = entity.getMissileModelType();
         int nextFlag = entity.getFlag() + 1;
         Entity owner = entity.getOwner();
-        List<MissileEntity> candidates = entity.getWorld().getEntitiesByClass(
-                MissileEntity.class,
+        List<? extends AbstractMissileEntity> candidates = entity.getWorld().getEntitiesByClass(
+                AbstractMissileEntity.class,
                 entity.getBoundingBox().expand(SEARCH_RADIUS),
                 e -> e != entity
                         && e.getMissileModelType() == type
@@ -50,7 +50,7 @@ public final class BrimstoneBeamRenderer {
                 .min(Comparator.comparingDouble(e -> e.squaredDistanceTo(entity)))
                 .orElse(null);
     }
-    public static void render(MissileEntity entity, @Nullable MissileEntity next, Vec3d look, float tickDelta,
+    public static void render(AbstractMissileEntity entity, @Nullable AbstractMissileEntity next, Vec3d look, float tickDelta,
                               float inner, Matrix3f baseNormal, MatrixStack matrices,
                               VertexConsumer consumer, float uMid, Vec3d cameraPos) {
         Vec3d origin = entity.getLerpedPos(tickDelta);

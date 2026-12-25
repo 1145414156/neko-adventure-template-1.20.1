@@ -1,4 +1,4 @@
-package com.nekoadventure.impl.entity.entityRender.missile;
+package com.nekoadventure.api.tool.entityApart.mssileRenderer;
 
 import net.minecraft.block.BlockState;
 import net.minecraft.client.MinecraftClient;
@@ -25,16 +25,16 @@ import java.util.Map;
  * 供 MissileModelType.ITEM_TEXTURE 通过 ItemRenderer 按物品方式渲染。
  * 该类由AI完成
  */
-public class ItemTextureBakedModel implements BakedModel {
+public class ItemTextureBakedModelHandler implements BakedModel {
     private static final float BACK_Z = 7.5f / 16.0f;
     private static final float FRONT_Z = 8.5f / 16.0f;
 
-    private static final Map<Identifier, ItemTextureBakedModel> CACHE = new HashMap<>();
+    private static final Map<Identifier, ItemTextureBakedModelHandler> CACHE = new HashMap<>();
 
     private final Sprite sprite;
     private final List<BakedQuad> quads;
 
-    private ItemTextureBakedModel(Sprite sprite) {
+    private ItemTextureBakedModelHandler(Sprite sprite) {
         this.sprite = sprite;
         SpriteContents contents = sprite.getContents();
         int width = Math.max(1, contents.getWidth());
@@ -65,11 +65,11 @@ public class ItemTextureBakedModel implements BakedModel {
         SpriteAtlasTexture atlas = MinecraftClient.getInstance().getBakedModelManager()
                 .getAtlas(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE);
         Sprite sprite = atlas.getSprite(spriteId);
-        ItemTextureBakedModel cached = CACHE.get(spriteId);
+        ItemTextureBakedModelHandler cached = CACHE.get(spriteId);
         if (cached != null && cached.sprite == sprite) {
             return cached;
         }
-        ItemTextureBakedModel model = new ItemTextureBakedModel(sprite);
+        ItemTextureBakedModelHandler model = new ItemTextureBakedModelHandler(sprite);
         CACHE.put(spriteId, model);
         return model;
     }

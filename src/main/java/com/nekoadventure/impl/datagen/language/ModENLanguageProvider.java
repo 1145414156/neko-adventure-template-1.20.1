@@ -127,6 +127,7 @@ public class ModENLanguageProvider extends FabricLanguageProvider {
         translationBuilder.add(ModItems.SINGULARITY,"singularity");
         translationBuilder.add(ModItems.THIRD_ATTACKS,"third_attacks");
         translationBuilder.add(ModItems.MISSILE,"missile");
+        translationBuilder.add(ModItems.SPIRIT_SIPHON,"spirit_siphon");
 
         translationBuilder.add(ModItems.INSTANCE_HEALTH_SOUL,"instance_health_soul");
         translationBuilder.add(ModItems.TP_START_ROOM_SOUL,"tp_start_room_soul");
